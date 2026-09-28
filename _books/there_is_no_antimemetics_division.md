@@ -11,6 +11,7 @@ wikidata_qid: Q138634286
 isbn: 978-0-593-98375-1
 date_published: 2025-11-11
 same_as_urls:
+  - "https://www.wikidata.org/wiki/Q138634286"
   - "https://openlibrary.org/books/OL58038489M/There_Is_No_Antimemetics_Division"
   - "https://www.isfdb.org/cgi-bin/title.cgi?3501161"
   - "https://www.librarything.com/work/34592252/t/There-Is-No-Antimemetics-Division-%7BRevised%7D"
