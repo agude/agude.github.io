@@ -303,59 +303,6 @@ AWARD_FAMILIES: dict[str, str] = {
 ENGLISH_LANGUAGE_QID = "Q1860"
 
 
-def get_earliest_edition_isbn(work_qid: str) -> str | None:
-    """Find an ISBN from the editions of a work via the Wikidata API.
-
-    Uses P747 (has edition or translation) on the work entity to find
-    edition Q-IDs, fetches them in batches, and returns an ISBN found on an
-    English-language (P407) edition if one exists, otherwise the first ISBN
-    found in any language. Prefers ISBN-13 (P212) over ISBN-10 (P957).
-    """
-    # Get edition Q-IDs from the work entity.
-    work = fetch_entity(work_qid)
-    edition_qids = get_claim_entity_ids(work, "P747")
-
-    if not edition_qids:
-        log.debug("No editions found for %s", work_qid)
-        return None
-
-    log.debug("Checking %d editions for ISBN", len(edition_qids))
-
-    fallback_isbn = None
-
-    # Fetch editions in batches of 50 (API limit).
-    for i in range(0, len(edition_qids), 50):
-        batch = edition_qids[i : i + 50]
-        data = api_get(
-            {
-                "action": "wbgetentities",
-                "ids": "|".join(batch),
-                "props": "claims",
-            }
-        )
-        for qid in batch:
-            entity = data.get("entities", {}).get(qid, {})
-            isbn_list = get_claim_strings(entity, "P212") or get_claim_strings(entity, "P957")
-            if not isbn_list:
-                continue
-            if fallback_isbn is None:
-                fallback_isbn = isbn_list[0]
-            language_qids = get_claim_entity_ids(entity, "P407")
-            if ENGLISH_LANGUAGE_QID in language_qids:
-                log.debug(
-                    "Found English-language ISBN %s in edition %s",
-                    isbn_list[0],
-                    qid,
-                )
-                return isbn_list[0]
-
-    if fallback_isbn:
-        log.debug("No English-language edition found; using ISBN %s", fallback_isbn)
-        return fallback_isbn
-
-    return None
-
-
 def resolve_qid(identifier: str) -> str:
     """Validate an explicitly supplied Q-ID without searching or selecting."""
     return require_qid(identifier)

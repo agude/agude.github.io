@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 import list_editions as list_editions_module
-from list_editions import format_editions, list_editions, pick_selected_isbn
+from list_editions import format_editions, list_editions
 
 
 class TestListEditions:
@@ -77,49 +77,22 @@ class TestListEditions:
             assert result == [{"qid": "Q1", "label": "", "isbn": None, "is_english": False}]
 
 
-class TestPickSelectedIsbn:
-    def test_prefers_english_edition(self):
-        editions = [
-            {"qid": "Q1", "label": "French", "isbn": "978-2-000-00000-0", "is_english": False},
-            {"qid": "Q2", "label": "English", "isbn": "978-0-000-00000-0", "is_english": True},
-        ]
-        assert pick_selected_isbn(editions) == "978-0-000-00000-0"
-
-    def test_falls_back_to_first_isbn(self):
-        editions = [
-            {"qid": "Q1", "label": "French", "isbn": "978-2-000-00000-0", "is_english": False},
-            {"qid": "Q2", "label": "German", "isbn": "978-3-000-00000-0", "is_english": False},
-        ]
-        assert pick_selected_isbn(editions) == "978-2-000-00000-0"
-
-    def test_no_isbns_returns_none(self):
-        editions = [
-            {"qid": "Q1", "label": "No ISBN", "isbn": None, "is_english": False},
-        ]
-        assert pick_selected_isbn(editions) is None
-
-    def test_empty_list_returns_none(self):
-        assert pick_selected_isbn([]) is None
-
-
 class TestFormatEditions:
     def test_no_editions_message(self):
-        result = format_editions("Q0", [], None)
+        result = format_editions("Q0", [])
         assert result == "No editions (P747) found for Q0."
 
-    def test_marks_selected_isbn(self):
+    def test_does_not_select_an_edition(self):
         editions = [
             {"qid": "Q1", "label": "French", "isbn": "978-2-000-00000-0", "is_english": False},
             {"qid": "Q2", "label": "English", "isbn": "978-0-000-00000-0", "is_english": True},
         ]
-        result = format_editions("Q0", editions, "978-0-000-00000-0")
-        lines = result.splitlines()
-        assert "<- selected" not in lines[1]
-        assert "<- selected" in lines[2]
+        result = format_editions("Q0", editions)
+        assert "selected" not in result
 
     def test_edition_without_isbn_not_marked_selected(self):
         editions = [{"qid": "Q1", "label": "No ISBN", "isbn": None, "is_english": False}]
-        result = format_editions("Q0", editions, None)
+        result = format_editions("Q0", editions)
         assert "<- selected" not in result
         assert "(no ISBN)" in result
 
@@ -128,7 +101,7 @@ class TestFormatEditions:
             {"qid": "Q1", "label": "French", "isbn": "978-2-0", "is_english": False},
             {"qid": "Q2", "label": "English", "isbn": "978-0-0", "is_english": True},
         ]
-        result = format_editions("Q0", editions, None)
+        result = format_editions("Q0", editions)
         assert "[?] Q1" in result
         assert "[en] Q2" in result
 

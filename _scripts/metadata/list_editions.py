@@ -9,10 +9,8 @@ Example: Q302026
 
 Given a Wikidata Q-ID or a book title, queries the Wikidata API for all
 editions (P747) of the work and prints each edition's Q-ID, label,
-language, and ISBN. Flags the edition that
-`update_book_metadata.py`/`get_earliest_edition_isbn` would select, so a
-mismatch (e.g. a foreign-language ISBN) can be caught and corrected by
-hand.
+language, and ISBN. It does not select an edition; the operator must verify
+which entity represents the reviewed version.
 
 Usage:
     # By Q-ID (preferred, unambiguous):
@@ -72,32 +70,15 @@ def list_editions(work_qid: str) -> list[dict]:
     return editions
 
 
-def pick_selected_isbn(editions: list[dict]) -> str | None:
-    """Pick the ISBN that get_earliest_edition_isbn would select.
-
-    Prefers English-language editions; falls back to the first ISBN found.
-    """
-    fallback = None
-    for ed in editions:
-        if ed["isbn"] is None:
-            continue
-        if fallback is None:
-            fallback = ed["isbn"]
-        if ed["is_english"]:
-            return ed["isbn"]
-    return fallback
-
-
-def format_editions(work_qid: str, editions: list[dict], selected_isbn: str | None) -> str:
+def format_editions(work_qid: str, editions: list[dict]) -> str:
     if not editions:
         return f"No editions (P747) found for {work_qid}."
 
     lines = [f"Editions of {work_qid}:"]
     for ed in editions:
-        marker = " <- selected" if ed["isbn"] and ed["isbn"] == selected_isbn else ""
         lang = "en" if ed["is_english"] else "?"
         isbn = ed["isbn"] or "(no ISBN)"
-        lines.append(f"  [{lang}] {ed['qid']}  {ed['label']}  {isbn}{marker}")
+        lines.append(f"  [{lang}] {ed['qid']}  {ed['label']}  {isbn}")
     return "\n".join(lines)
 
 
@@ -114,8 +95,7 @@ def main() -> None:
     qid = resolve_qid(arg)
 
     editions = list_editions(qid)
-    selected_isbn = pick_selected_isbn(editions)
-    print(format_editions(qid, editions, selected_isbn))
+    print(format_editions(qid, editions))
 
 
 if __name__ == "__main__":

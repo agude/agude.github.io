@@ -3,17 +3,21 @@
 # requires-python = ">=3.10"
 # dependencies = ["requests"]
 # ///
-"""Fetch book metadata from Wikidata for book review front matter.
+"""Fetch book edition metadata from Wikidata for review front matter.
 
 Example: Q302026
 
-Given a Wikidata Q-ID or a book title, queries the Wikidata API and
-extracts isbn, date_published, and same_as_urls suitable for book front
-matter.
+The positional Q-ID is a work/research key. Edition-specific claims are
+returned only when an edition Q-ID is explicitly supplied with --edition-qid.
+The operator must verify that the selected entity represents the reviewed
+edition or version; Wikidata entity types do not reliably distinguish these.
 
 Usage:
-    # By Q-ID (preferred, unambiguous):
+    # Search for a work or inspect a work-level research entity:
     uv run fetch_book_metadata.py Q302026
+
+    # Fetch claims from an explicitly selected edition/version:
+    uv run fetch_book_metadata.py Q302026 --edition-qid Q123456
 
     # By title (prints candidates for explicit Q-ID selection):
     uv run fetch_book_metadata.py "Hyperion"
@@ -21,6 +25,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import sys
 
 from wikidata_utils import (
@@ -28,7 +33,6 @@ from wikidata_utils import (
     fetch_entity,
     get_claim_strings,
     get_claim_time,
-    get_earliest_edition_isbn,
     is_qid,
     print_entity_candidates,
     resolve_qid,
@@ -36,19 +40,9 @@ from wikidata_utils import (
     yaml_quoted,
 )
 
-# Wikidata properties that map to useful book URLs.
-BOOK_PROPERTY_MAP: list[tuple[str, str, str | None]] = [
-    ("P856", "official website", None),
-    ("P2969", "Goodreads (work)", "https://www.goodreads.com/work/editions/{value}"),
-    ("P648", "Open Library", "https://openlibrary.org/works/{value}"),
-    ("P1233", "ISFDB (title)", "https://www.isfdb.org/cgi-bin/title.cgi?{value}"),
-    ("P1274", "ISFDB (title ID)", "https://www.isfdb.org/cgi-bin/title.cgi?{value}"),
-    ("P1417", "Britannica", "https://www.britannica.com/{value}"),
-    ("P7400", "LibraryThing", "https://www.librarything.com/work/{value}"),
-    ("P1085", "LibraryThing (work ID)", "https://www.librarything.com/work/{value}"),
-    ("P646", "Freebase", "https://www.google.com/search?kgmid={value}"),
-    ("P8947", "Google KG", "https://www.google.com/search?kgmid={value}"),
-]
+# Work-catalog identifiers are intentionally excluded. The shared extractor
+# still emits the explicitly verified Wikidata entity and its sitelink.
+EDITION_PROPERTY_MAP: list[tuple[str, str, str | None]] = []
 
 
 def format_yaml(
@@ -75,35 +69,37 @@ def format_yaml(
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: uv run fetch_book_metadata.py <Q-ID or book title>", file=sys.stderr)
-        sys.exit(1)
-
-    arg = " ".join(sys.argv[1:])
+    parser = argparse.ArgumentParser(description="Fetch verified book edition metadata.")
+    parser.add_argument("query", nargs="+", help="Work Q-ID or title")
+    parser.add_argument(
+        "--edition-qid",
+        help="Explicit Wikidata Q-ID for the reviewed edition/version",
+    )
+    args = parser.parse_args()
+    arg = " ".join(args.query)
     if not is_qid(arg):
         print_entity_candidates(search_entity(arg))
         return
 
-    qid = resolve_qid(arg)
+    work_qid = resolve_qid(arg)
+    work = fetch_entity(work_qid)
+    title = work.get("labels", {}).get("en", {}).get("value", "")
 
-    entity = fetch_entity(qid)
-    title = entity.get("labels", {}).get("en", {}).get("value", "")
-
-    # ISBN — try the work entity first (P212 then P957), then fall back
-    # to SPARQL over edition entities (P629).  Take the first available
-    # ISBN regardless of type; old books only have ISBN-10.
-    isbn_list = get_claim_strings(entity, "P212") or get_claim_strings(entity, "P957")
-    isbn = isbn_list[0] if isbn_list else None
-
-    if not isbn:
-        print("No ISBN on work entity, querying editions...", file=sys.stderr)
-        isbn = get_earliest_edition_isbn(qid)
-
-    # Publication date (P577)
-    date_published = get_claim_time(entity, "P577")
-
-    # sameAs URLs
-    urls = extract_same_as_urls(entity, qid, BOOK_PROPERTY_MAP)
+    if args.edition_qid:
+        edition_qid = resolve_qid(args.edition_qid)
+        entity = fetch_entity(edition_qid)
+        title = entity.get("labels", {}).get("en", {}).get("value", "") or title
+        isbn_list = get_claim_strings(entity, "P212") or get_claim_strings(entity, "P957")
+        isbn = isbn_list[0] if isbn_list else None
+        date_published = get_claim_time(entity, "P577")
+        urls = extract_same_as_urls(entity, edition_qid, EDITION_PROPERTY_MAP)
+    else:
+        print(
+            "No edition metadata fetched. Supply --edition-qid after verifying the reviewed version.",
+            file=sys.stderr,
+        )
+        isbn = date_published = None
+        urls = []
 
     print(format_yaml(isbn, date_published, urls, title))
 

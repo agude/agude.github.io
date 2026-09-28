@@ -7,9 +7,10 @@
 
 Example: ../../_books/matter.md
 
-Reads a _books/*.md file, fetches metadata from Wikidata, and writes
-the results (wikidata_qid, isbn, date_published, awards, same_as_urls)
-directly into the file's YAML front matter.
+Reads a _books/*.md file and writes work-level research metadata plus
+optional, explicitly selected edition metadata into its YAML front matter.
+The existing wikidata_qid is a work/research key. ISBN, date_published, and
+same_as_urls are fetched only from an explicit --edition-qid.
 
 By default, only adds missing fields. Use --force to overwrite all, or
 --only to refresh specific fields. Never overwrites existing values with
@@ -18,6 +19,7 @@ null (protects manually curated data).
 Usage:
     uv run update_book_metadata.py _books/matter.md
     uv run update_book_metadata.py _books/matter.md --qid Q302026
+    uv run update_book_metadata.py _books/matter.md --edition-qid Q123456
     uv run update_book_metadata.py _books/matter.md --force
     uv run update_book_metadata.py _books/matter.md --only awards
     uv run update_book_metadata.py _books/matter.md --only awards,isbn
@@ -32,7 +34,7 @@ import re
 import sys
 from pathlib import Path
 
-from fetch_book_metadata import BOOK_PROPERTY_MAP
+from fetch_book_metadata import EDITION_PROPERTY_MAP
 from wikidata_utils import (
     EntityCandidate,
     extract_same_as_urls,
@@ -40,7 +42,6 @@ from wikidata_utils import (
     fetch_entity,
     get_claim_strings,
     get_claim_time,
-    get_earliest_edition_isbn,
     print_entity_candidates,
     resolve_qid,
     search_entity,
@@ -157,26 +158,21 @@ def format_field(key: str, value) -> str:
     return f"{key}: {value}"
 
 
-def fetch_metadata(qid: str) -> dict:
-    """Fetch book metadata from Wikidata, returning a dict of field values."""
+def fetch_metadata(qid: str, edition_qid: str | None = None) -> dict:
+    """Fetch work metadata and edition claims only for an explicit edition Q-ID."""
     log.debug("Fetching metadata for %s", qid)
-    entity = fetch_entity(qid)
-
-    # ISBN
-    isbn_list = get_claim_strings(entity, "P212") or get_claim_strings(entity, "P957")
-    isbn = isbn_list[0] if isbn_list else None
-    if not isbn:
-        log.info("No ISBN on work entity, querying editions...")
-        isbn = get_earliest_edition_isbn(qid)
-
-    # Publication date
-    date_published = get_claim_time(entity, "P577")
-
-    # Awards
+    # Awards describe the research work and remain attached to the work Q-ID.
     awards = fetch_awards(qid)
 
-    # sameAs URLs
-    urls = extract_same_as_urls(entity, qid, BOOK_PROPERTY_MAP)
+    # Edition claims must come from a version the operator explicitly selected.
+    isbn = date_published = None
+    urls = []
+    if edition_qid:
+        edition = fetch_entity(edition_qid)
+        isbn_list = get_claim_strings(edition, "P212") or get_claim_strings(edition, "P957")
+        isbn = isbn_list[0] if isbn_list else None
+        date_published = get_claim_time(edition, "P577")
+        urls = extract_same_as_urls(edition, edition_qid, EDITION_PROPERTY_MAP)
 
     log.debug(
         "Fetched: isbn=%s date=%s awards=%s urls=%d",
@@ -198,7 +194,11 @@ def fetch_metadata(qid: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update book front matter with Wikidata metadata.")
     parser.add_argument("file", help="Path to a _books/*.md file")
-    parser.add_argument("--qid", help="Wikidata Q-ID (skips search)")
+    parser.add_argument("--qid", help="Work/research Wikidata Q-ID (skips search)")
+    parser.add_argument(
+        "--edition-qid",
+        help="Explicit Wikidata Q-ID for the reviewed edition/version; enables ISBN, date, and sameAs fetching",
+    )
     parser.add_argument(
         "--force",
         action="store_true",
@@ -241,7 +241,7 @@ def main() -> None:
     existing = extract_front_matter_keys(front_matter)
     log.debug("Existing keys: %s", list(existing.keys()))
 
-    # Resolve Q-ID: --qid flag → front matter → search by title.
+    # Resolve the work/research Q-ID: --qid flag → front matter → search by title.
     existing_qid = existing.get("wikidata_qid")
     if args.qid:
         qid = resolve_qid(args.qid)
@@ -263,20 +263,23 @@ def main() -> None:
         log.error("No Q-ID selected; rerun with --qid <Q-ID> after reviewing candidates")
         sys.exit(1)
 
-    # Fetch metadata.
-    metadata = fetch_metadata(qid)
+    # Never interpret the work/research Q-ID as an edition identifier.
+    edition_qid = resolve_qid(args.edition_qid) if args.edition_qid else None
+    metadata = fetch_metadata(qid, edition_qid)
 
     # Determine which fields to write.
     if args.force or only_fields:
         candidates = list(only_fields) if only_fields else list(MANAGED_FIELDS)
         # Never overwrite existing non-null values with null.
-        fields_to_write = [f for f in candidates if metadata[f] is not None or f not in existing]
+        fields_to_write = [f for f in candidates if metadata[f] is not None]
         # Strip only the fields we're updating.
         for field in fields_to_write:
             if field in existing:
                 front_matter = _strip_field(front_matter, field)
     else:
-        fields_to_write = [f for f in MANAGED_FIELDS if f not in existing]
+        fields_to_write = [
+            f for f in MANAGED_FIELDS if f not in existing and metadata[f] is not None
+        ]
 
     if not fields_to_write:
         log.info("All fields already present. Nothing to do.")

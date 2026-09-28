@@ -4,7 +4,7 @@ import sys
 from unittest.mock import patch
 
 import fetch_book_metadata
-from fetch_book_metadata import BOOK_PROPERTY_MAP, format_yaml
+from fetch_book_metadata import EDITION_PROPERTY_MAP, format_yaml
 
 
 class TestFormatYaml:
@@ -71,21 +71,6 @@ class TestFormatYaml:
         assert result.startswith("# Some Book Title")
 
 
-class TestBookPropertyMap:
-    def test_all_entries_have_three_elements(self):
-        for entry in BOOK_PROPERTY_MAP:
-            assert len(entry) == 3
-
-    def test_property_ids_start_with_p(self):
-        for prop_id, _, _ in BOOK_PROPERTY_MAP:
-            assert prop_id.startswith("P")
-
-    def test_templates_contain_value_placeholder(self):
-        for _, _, template in BOOK_PROPERTY_MAP:
-            if template is not None:
-                assert "{value}" in template
-
-
 class TestMain:
     def test_title_search_only_prints_candidates(self, monkeypatch, capsys):
         candidates = [
@@ -116,3 +101,50 @@ class TestMain:
             fetch_book_metadata.main()
 
         search_mock.assert_called_once_with("Q-not-valid")
+
+    def test_work_qid_does_not_emit_edition_claims(self, monkeypatch, capsys):
+        monkeypatch.setattr(sys, "argv", ["fetch_book_metadata.py", "Q1"])
+        work = {"labels": {"en": {"value": "Test Work"}}}
+
+        with (
+            patch("fetch_book_metadata.fetch_entity", return_value=work) as fetch_mock,
+            patch("fetch_book_metadata.get_claim_strings") as isbn_mock,
+            patch("fetch_book_metadata.get_claim_time") as date_mock,
+            patch("fetch_book_metadata.extract_same_as_urls") as urls_mock,
+        ):
+            fetch_book_metadata.main()
+
+        fetch_mock.assert_called_once_with("Q1")
+        isbn_mock.assert_not_called()
+        date_mock.assert_not_called()
+        urls_mock.assert_not_called()
+        output = capsys.readouterr()
+        assert output.out == "# Test Work\n"
+        assert "No edition metadata fetched" in output.err
+
+    def test_explicit_edition_qid_emits_only_edition_claims(self, monkeypatch, capsys):
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["fetch_book_metadata.py", "Q1", "--edition-qid", "Q2"],
+        )
+        work = {"labels": {"en": {"value": "Test Work"}}}
+        edition = {"labels": {"en": {"value": "Test Edition"}}}
+
+        with (
+            patch("fetch_book_metadata.fetch_entity", side_effect=[work, edition]),
+            patch("fetch_book_metadata.get_claim_strings", return_value=["978-0-123-45678-9"]),
+            patch("fetch_book_metadata.get_claim_time", return_value="2020-01"),
+            patch(
+                "fetch_book_metadata.extract_same_as_urls",
+                return_value=["https://www.wikidata.org/wiki/Q2"],
+            ) as urls_mock,
+        ):
+            fetch_book_metadata.main()
+
+        urls_mock.assert_called_once_with(edition, "Q2", EDITION_PROPERTY_MAP)
+        output = capsys.readouterr().out
+        assert "# Test Edition" in output
+        assert "isbn: 978-0-123-45678-9" in output
+        assert "date_published: 2020-01" in output
+        assert "https://www.wikidata.org/wiki/Q2" in output

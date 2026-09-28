@@ -311,7 +311,7 @@ class TestMetadataSelection:
         book_file.write_text("---\ntitle: Hyperion\n---\nReview text.\n", encoding="utf-8")
         metadata = {
             "wikidata_qid": "Q1",
-            "isbn": "978-0-553-28368-3",
+            "isbn": None,
             "date_published": None,
             "awards": None,
             "same_as_urls": None,
@@ -325,10 +325,43 @@ class TestMetadataSelection:
         with patch("update_book_metadata.fetch_metadata", return_value=metadata) as fetch_mock:
             update_book_metadata.main()
 
-        fetch_mock.assert_called_once_with("Q1")
+        fetch_mock.assert_called_once_with("Q1", None)
+        content = book_file.read_text(encoding="utf-8")
+        assert "wikidata_qid: Q1" in content
+        assert "isbn:" not in content
+
+    def test_explicit_edition_qid_enables_edition_metadata(self, tmp_path, monkeypatch):
+        book_file = tmp_path / "book.md"
+        book_file.write_text("---\ntitle: Hyperion\n---\nReview text.\n", encoding="utf-8")
+        metadata = {
+            "wikidata_qid": "Q1",
+            "isbn": "978-0-553-28368-3",
+            "date_published": "1989-05",
+            "awards": None,
+            "same_as_urls": ["https://www.wikidata.org/wiki/Q2"],
+        }
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "update_book_metadata.py",
+                str(book_file),
+                "--qid",
+                "Q1",
+                "--edition-qid",
+                "Q2",
+            ],
+        )
+
+        with patch("update_book_metadata.fetch_metadata", return_value=metadata) as fetch_mock:
+            update_book_metadata.main()
+
+        fetch_mock.assert_called_once_with("Q1", "Q2")
         content = book_file.read_text(encoding="utf-8")
         assert "wikidata_qid: Q1" in content
         assert "isbn: 978-0-553-28368-3" in content
+        assert "date_published: 1989-05" in content
+        assert "https://www.wikidata.org/wiki/Q2" in content
 
     def test_non_null_overwrites_existing(self):
         metadata = {"awards": ["hugo"], "isbn": "978-0-123"}

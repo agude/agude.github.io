@@ -45,24 +45,32 @@ escaping yourself.
 
 ## Resolve the Wikidata work
 
-Use a work-level QID when one exists. It identifies the original literary work
-and normally has more complete metadata than an edition or translation.
+Use `wikidata_qid` as a work/research QID when one exists. It identifies the
+literary work and can supply work-level awards. It does not identify the
+edition being reviewed and must not supply the Book's ISBN, publication date,
+or `same_as_urls`.
 
 ```bash
 (cd _scripts/metadata && uv run fetch_book_metadata.py "Book Title")
 ```
 
 The script lists candidates on stderr and never selects one, even when the
-search returns exactly one result. Inspect the candidates, choose the correct
-work explicitly, and rerun the command with its QID:
+search returns exactly one result. Inspect the candidates and select the
+correct work explicitly:
 
 ```bash
 (cd _scripts/metadata && uv run fetch_book_metadata.py Q_WORK_ID)
 ```
 
-Use that same explicit QID with the stub command below. If no candidate is
-correct, do not select a fallback; continue without a QID and report that the
-metadata still needs manual entry.
+Use that work QID with the stub command below. If no candidate is correct, do
+not select a fallback; continue without a QID and report that the metadata
+still needs manual entry.
+
+To add edition metadata, identify the exact edition/version represented by
+the review and verify its Wikidata entity manually. Entity type alone is not
+enough to establish that it represents the reviewed version. If no exact
+entity can be verified, omit edition metadata; do not borrow an ISBN, date, or
+links from the work or an arbitrary translation.
 
 Use the metadata scripts rather than an ad hoc Wikidata request. They include
 the required `User-Agent`; raw `requests` or `urllib` calls can receive a 403.
@@ -105,31 +113,40 @@ When the file has a reliable QID, populate its metadata:
     _books/the_honor_of_the_queen.md)
 ```
 
-By default, the updater only adds missing values. It manages
-`wikidata_qid`, `isbn`, `date_published`, `awards`, and `same_as_urls`; do not
-use `--force` unless replacing a manually curated value is intentional. Use
-`--only` to refresh a specific field.
+By default, the updater only adds missing values. With the work QID in
+front matter, it can populate `awards`; it will not infer edition metadata
+from that QID. Pass `--edition-qid` only after verifying the reviewed edition
+entity. The updater then reads `isbn`, `date_published`, and `same_as_urls`
+from that entity. Automatic `same_as_urls` output is limited to the verified
+Wikidata entity and its sitelink; add other edition-specific catalog links
+only after checking them manually. Do not use `--force` unless replacing a
+manually curated value is intentional. Use `--only` to refresh a specific
+field.
 
 Review the result before treating it as final:
 
-- Refine a year-only `date_published` value to `YYYY-MM` or `YYYY-MM-DD` when
-  Goodreads, a publisher, or another reliable source supports a more precise
-  date.
-- The updater prefers an ISBN-13 on the work. If the work has none, it checks
-  editions and prefers the first English-language ISBN it finds, then falls
-  back to the first available ISBN. Check that the selected ISBN describes the
-  intended edition, and prefer a 13-digit ISBN (`978-...`) when one is
-  available. To inspect editions, run:
+- Refine a year-only `date_published` value to `YYYY-MM` or `YYYY-MM-DD` when a
+  reliable source supports a more precise date for the reviewed edition.
+- The updater never searches related editions for an ISBN. To inspect
+  candidates, run:
 
   ```bash
   (cd _scripts/metadata && uv run list_editions.py Q_WORK_ID)
   ```
 
+  After verifying the reviewed version, pass its QID explicitly:
+
+  ```bash
+  (cd _scripts/metadata && uv run update_book_metadata.py \
+      _books/the_honor_of_the_queen.md --edition-qid Q_EDITION_ID)
+  ```
+
 - For an anthology, inspect awards for the individual stories as well as the
   collection. The updater only looks up awards attached to the book’s QID;
   add verified Hugo, Nebula, or Locus awards for its contents to `awards`.
-- Check that `same_as_urls` came from a work-level QID. An edition QID often
-  has fewer useful links.
+- Verify that each `same_as_urls` value identifies the reviewed edition or
+  version. Omit work-level links, including catalog links that identify only
+  the literary work.
 
 ## Create supporting pages
 

@@ -22,3 +22,27 @@ _books/hyperion/review-2023-10-17.md    ← archived  (canonical_url: /books/hyp
 target also has `canonical_url` set (see **Build Validators**).
 The link resolver filters archived reviews by rejecting entries with a
 local `canonical_url`.
+
+## JSON-LD metadata for shared Book IDs
+
+`BookIdentityResolver` gives every review in a local family the canonical
+review URL as its Book `@id`. Each review still supplies its own Book metadata,
+so `BookMetadataConsistencyValidator` checks published family members during
+the link-cache build and stops the build when explicit ISBN, language, or
+publication-date values conflict.
+
+- ISBN punctuation is ignored, ISBN-10 and its equivalent `978` ISBN-13 are
+  treated as the same identifier, and distinct ISBNs fail validation.
+- An omitted language emits `en`, so it conflicts with an explicit language
+  other than English.
+- Publication dates may use different precision (`1989` and `1989-06` are
+  compatible). Shared year, month, or day components must agree.
+- Missing ISBN or publication-date values are allowed. A review with less
+  metadata is incomplete, but does not contradict a value on another review.
+- `same_as_urls` lists may contain different subsets of valid links. The
+  validator does not infer a conflict from differing sets because a subset
+  can still identify the same entity. Review these links for edition accuracy
+  when editing book metadata.
+
+Unrelated books without a local `canonical_url` relationship keep independent
+Book IDs and are not compared.
