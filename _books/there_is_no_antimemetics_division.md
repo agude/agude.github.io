@@ -15,6 +15,7 @@ same_as_urls:
   - "https://openlibrary.org/books/OL58038489M/There_Is_No_Antimemetics_Division"
   - "https://www.isfdb.org/cgi-bin/title.cgi?3501161"
   - "https://www.librarything.com/work/34592252/t/There-Is-No-Antimemetics-Division-%7BRevised%7D"
+  - "https://www.google.com/search?kgmid=/g/11n033mg8k"
 ---
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
