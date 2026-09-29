@@ -57,6 +57,31 @@ class TestBookMetadataConsistencyValidator < Minitest::Test
     validator([canonical, archived]).validate
   end
 
+  def test_different_wikidata_entities_for_shared_book_id_raise
+    canonical = book({ 'same_as_urls' => ['https://www.wikidata.org/wiki/Q123'] }, '/books/a/')
+    archived = book({ 'canonical_url' => '/books/a/', 'same_as_urls' => ['https://www.wikidata.org/entity/Q456'] }, '/books/a/old/')
+
+    error = assert_raises(Jekyll::Errors::FatalException) { validator([canonical, archived]).validate }
+    assert_includes error.message, 'same_as_urls'
+    assert_includes error.message, 'Q123'
+    assert_includes error.message, 'Q456'
+  end
+
+  def test_different_work_qids_for_shared_book_id_raise
+    canonical = book({ 'wikidata_qid' => 'Q123' }, '/books/a/')
+    archived = book({ 'canonical_url' => '/books/a/', 'wikidata_qid' => 'Q456' }, '/books/a/old/')
+
+    error = assert_raises(Jekyll::Errors::FatalException) { validator([canonical, archived]).validate }
+    assert_includes error.message, 'wikidata_qid'
+  end
+
+  def test_different_non_wikidata_links_do_not_raise
+    canonical = book({ 'same_as_urls' => ['https://catalog.example/a'] }, '/books/a/')
+    archived = book({ 'canonical_url' => '/books/a/', 'same_as_urls' => ['https://catalog.example/b'] }, '/books/a/old/')
+
+    validator([canonical, archived]).validate
+  end
+
   def test_integration_conflicting_family_metadata_breaks_site_creation
     canonical = book({ 'isbn' => '9780306406157' }, '/books/a/')
     archived = book({ 'canonical_url' => '/books/a/', 'isbn' => '9781402894626' }, '/books/a/old/')

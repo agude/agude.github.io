@@ -95,6 +95,18 @@ def extract_front_matter_keys(front_matter: str) -> dict[str, str]:
     return result
 
 
+def is_missing_field(existing: dict[str, str], field: str) -> bool:
+    """Treat YAML nulls as missing without mistaking populated lists for nulls."""
+    if field not in existing:
+        return True
+
+    value = existing[field].strip()
+    if value.casefold() == "null" or value == "~":
+        return True
+
+    return not value and field not in {"awards", "same_as_urls"}
+
+
 def parse_file(path: str) -> tuple[str, str, str]:
     """Split a Jekyll file into (front_matter_text, closing_marker, body).
 
@@ -272,14 +284,14 @@ def main() -> None:
         candidates = list(only_fields) if only_fields else list(MANAGED_FIELDS)
         # Never overwrite existing non-null values with null.
         fields_to_write = [f for f in candidates if metadata[f] is not None]
-        # Strip only the fields we're updating.
-        for field in fields_to_write:
-            if field in existing:
-                front_matter = _strip_field(front_matter, field)
     else:
         fields_to_write = [
-            f for f in MANAGED_FIELDS if f not in existing and metadata[f] is not None
+            f for f in MANAGED_FIELDS if is_missing_field(existing, f) and metadata[f] is not None
         ]
+
+    for field in fields_to_write:
+        if field in existing:
+            front_matter = _strip_field(front_matter, field)
 
     if not fields_to_write:
         log.info("All fields already present. Nothing to do.")

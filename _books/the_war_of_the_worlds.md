@@ -13,7 +13,7 @@ same_as_urls:
   - "https://www.wikidata.org/wiki/Q213019"
   - "https://en.wikipedia.org/wiki/The_War_of_the_Worlds"
   - "https://www.isfdb.org/cgi-bin/title.cgi?895"
-  - "https://openlibrary.org/books/OL33225306M/The_war_of_the_worlds"
+  - "https://openlibrary.org/books/OL28341651M/The_War_of_the_Worlds"
   - "https://www.britannica.com/topic/The-War-of-the-Worlds-novel-by-Wells"
   - "https://www.librarything.com/work/11494"
   - "https://www.google.com/search?kgmid=/m/0276mtb"

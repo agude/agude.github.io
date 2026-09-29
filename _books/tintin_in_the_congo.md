@@ -13,7 +13,7 @@ same_as_urls:
   - "https://www.wikidata.org/wiki/Q636870"
   - "https://en.wikipedia.org/wiki/Tintin_in_the_Congo"
   - "https://www.tintin.com/en/albums/tintin-in-the-congo"
-  - "https://openlibrary.org/books/OL8406613M/Tintin_in_the_Congo"
+  - "https://openlibrary.org/books/OL27459733M/Tintin_in_the_Congo"
   - "https://www.librarything.com/work/289572"
   - "https://www.google.com/search?kgmid=/m/02nc1_"
 ---

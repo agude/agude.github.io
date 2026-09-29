@@ -11,6 +11,7 @@ from update_book_metadata import (
     _strip_field,
     extract_front_matter_keys,
     format_field,
+    is_missing_field,
     strip_managed_fields,
 )
 
@@ -217,31 +218,17 @@ class TestOnlyFlagBehavior:
         assert invalid == {"invalid_field"}
 
 
-class TestNeverOverwriteWithNull:
-    """Tests for the never-overwrite-with-null logic."""
+class TestMissingField:
+    def test_null_and_absent_fields_are_missing(self):
+        existing = {"isbn": "null", "wikidata_qid": "~"}
+        assert is_missing_field(existing, "isbn")
+        assert is_missing_field(existing, "wikidata_qid")
+        assert is_missing_field(existing, "date_published")
 
-    def test_null_skipped_when_existing(self):
-        metadata = {"awards": None, "isbn": "978-0-123"}
-        existing = {"awards": ""}  # awards key exists
-
-        # Should skip awards (would overwrite with null), include isbn
-        fields_to_write = [
-            f for f in ["awards", "isbn"] if metadata[f] is not None or f not in existing
-        ]
-        assert "awards" not in fields_to_write
-        assert "isbn" in fields_to_write
-
-    def test_null_allowed_when_not_existing(self):
-        metadata = {"awards": None, "isbn": None}
-        existing = {}  # No existing fields
-
-        # Both would be candidates (null but not overwriting)
-        fields_to_write = [
-            f for f in ["awards", "isbn"] if metadata[f] is not None or f not in existing
-        ]
-        # But format_field returns "" for awards=None, so it gets filtered later
-        assert "awards" in fields_to_write
-        assert "isbn" in fields_to_write
+    def test_list_header_is_not_missing(self):
+        existing = {"same_as_urls": "", "awards": ""}
+        assert not is_missing_field(existing, "same_as_urls")
+        assert not is_missing_field(existing, "awards")
 
 
 class TestMetadataSelection:
@@ -361,6 +348,40 @@ class TestMetadataSelection:
         assert "wikidata_qid: Q1" in content
         assert "isbn: 978-0-553-28368-3" in content
         assert "date_published: 1989-05" in content
+        assert "https://www.wikidata.org/wiki/Q2" in content
+
+    def test_default_update_replaces_null_fields_without_duplicate_keys(
+        self, tmp_path, monkeypatch
+    ):
+        book_file = tmp_path / "book.md"
+        book_file.write_text(
+            "---\ntitle: Hyperion\nwikidata_qid: null\nisbn: null\nsame_as_urls: null\n"
+            "date_published: 1989-06\n---\nReview text.\n",
+            encoding="utf-8",
+        )
+        metadata = {
+            "wikidata_qid": "Q1",
+            "isbn": "978-0-553-28368-3",
+            "date_published": "1989-05",
+            "awards": None,
+            "same_as_urls": ["https://www.wikidata.org/wiki/Q2"],
+        }
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["update_book_metadata.py", str(book_file), "--qid", "Q1", "--edition-qid", "Q2"],
+        )
+
+        with patch("update_book_metadata.fetch_metadata", return_value=metadata):
+            update_book_metadata.main()
+
+        content = book_file.read_text(encoding="utf-8")
+        assert content.count("wikidata_qid:") == 1
+        assert content.count("isbn:") == 1
+        assert content.count("same_as_urls:") == 1
+        assert "wikidata_qid: Q1" in content
+        assert "isbn: 978-0-553-28368-3" in content
+        assert "date_published: 1989-06" in content
         assert "https://www.wikidata.org/wiki/Q2" in content
 
     def test_non_null_overwrites_existing(self):

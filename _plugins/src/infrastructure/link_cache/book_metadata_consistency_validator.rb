@@ -8,9 +8,11 @@ module Jekyll
       # metadata; only two explicit, incompatible values are a conflict.
       #
       # @validator Published reviews sharing a local canonical book URL have
-      #   conflicting ISBN, language, or publication-date metadata.
+      #   conflicting ISBN, language, publication-date, or Wikidata identity
+      #   metadata.
       class BookMetadataConsistencyValidator
-        FIELDS = %w[isbn language date_published].freeze
+        FIELDS = %w[isbn language date_published wikidata_qid].freeze
+        WIKIDATA_ENTITY_URL = %r{\Ahttps?://(?:www\.)?wikidata\.org/(?:wiki|entity)/(Q[1-9]\d*)/?\z}i
 
         def initialize(site)
           @site = site
@@ -42,7 +44,7 @@ module Jekyll
         end
 
         def errors_for_family(books)
-          FIELDS.flat_map do |field|
+          field_errors = FIELDS.flat_map do |field|
             values = books.filter_map do |book|
               value = normalized_value(field, book.data[field])
               [book, value] unless value.nil?
@@ -52,6 +54,20 @@ module Jekyll
             urls = values.map { |book, value| "#{book.url}=#{Array(value).join(',')}" }.join('; ')
             ["#{field} for #{books.map(&:url).join(', ')}: #{urls}"]
           end
+          field_errors + wikidata_identity_errors(books)
+        end
+
+        def wikidata_identity_errors(books)
+          identities = books.flat_map do |book|
+            Array(book.data['same_as_urls']).filter_map do |url|
+              qid = WIKIDATA_ENTITY_URL.match(url.to_s.strip)&.captures&.first
+              [book.url, qid.upcase] if qid
+            end
+          end
+          return [] if identities.map(&:last).uniq.length < 2
+
+          details = identities.map { |url, qid| "#{url}=#{qid}" }.join('; ')
+          ["same_as_urls identifies different Wikidata entities: #{details}"]
         end
 
         def normalized_value(field, value)
@@ -62,6 +78,8 @@ module Jekyll
             normalize_language(value)
           when 'date_published'
             normalize_date(value)
+          when 'wikidata_qid'
+            normalize_text(value)&.upcase
           end
         end
 
