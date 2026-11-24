@@ -75,7 +75,7 @@ RANKING_TOOL := _scripts/ranking/elo_calculator.html
 OPEN := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null)
 
 # Tier 1: Daily drivers
-.PHONY: serve build test test-scripts lint lint-scripts format-scripts clean debug scripts
+.PHONY: serve build bench test test-scripts lint lint-scripts format-scripts clean debug scripts
 
 # Tier 2: Command variants
 .PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-refs check-liquid check-images check-colors doc-index doc-show
@@ -167,6 +167,15 @@ build: image-build
 	@echo "Building site for production..."
 	@docker run --rm $(DOCKER_RUN_OPTS) -v $(PWD):$(MOUNT) -w $(MOUNT) -e JEKYLL_ENV=production $(IMAGE) \
 		bundle exec jekyll build --config _config.yml,.jekyll-cache/production.yml
+
+# Measure clean and cached production builds plus incremental serve rebuilds.
+RUNS ?= 5
+REF ?=
+PROFILE_ONLY ?= 0
+bench: image-build
+	@python3 _scripts/diagnostics/bench.py --runs "$(RUNS)" --ref "$(REF)" \
+		--image "$(IMAGE)" --mount "$(MOUNT)" --uid "$(USER_ID)" --gid "$(GROUP_ID)" \
+		$(if $(filter 1,$(PROFILE_ONLY)),--profile-only)
 
 .PHONY: golden
 # Compare production output with `make golden BASE=<ref>`. Mount the git archive
