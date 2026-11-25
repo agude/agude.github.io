@@ -7,7 +7,6 @@ book_number: 3
 is_anthology: false
 rating: 3
 image: /books/covers/a_trade_of_blood.jpg
-qid: Q140866199
 wikidata_qid: Q140866199
 isbn: "978-0-593-72385-2"
 date_published: 2026-08-04
