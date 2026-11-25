@@ -1,0 +1,147 @@
+# JSON Schema (draft 2020-12) for front matter, checked by
+# _plugins/src/seo/front_matter_schema.rb after Jekyll reads the site.
+#
+# The check sees `doc.data`: the file's front matter merged with `defaults:`
+# from _config.yml and the keys Jekyll adds itself (slug, ext, categories,
+# tags, draft, excerpt, and a post's date). Those keys are declared in
+# `x-common-properties`, which each type merges into its own `properties`
+# (YAML `<<:`), so `additionalProperties: false` rejects only keys nobody
+# set on purpose. A `$ref` to a shared schema would need
+# `unevaluatedProperties`, which reports every key as unevaluated once any
+# one of them fails.
+#
+# Values are converted to JSON types first: Time and Date become ISO 8601
+# strings, and other Ruby objects (Jekyll::Excerpt) become their class name.
+#
+# Required fields, title entities, and the ISBN type stay in
+# front_matter_validator.rb, which runs later, at :pre_render.
+$schema: https://json-schema.org/draft/2020-12/schema
+
+# Keys Jekyll, jekyll-redirect-from, jekyll-sitemap, and the site's
+# plugins read on any document or page.
+x-common-properties: &common
+  layout: {$ref: '#/$defs/nonempty_string'}
+  title: {type: string}
+  description: {type: string}
+  image:
+    type: string
+    minLength: 1
+    x-error:
+      type: >-
+        Front-matter image must be a string path or URL, got %{instance}.
+        Put alt text in the top-level image_alt key.
+  image_alt: {type: string}
+  seo_title: {$ref: '#/$defs/nonempty_string'}
+  date: {type: string, format: date-time}
+  last_modified_at: {type: string}
+  published: {type: boolean}
+  permalink: {$ref: '#/$defs/nonempty_string'}
+  redirect_from: {$ref: '#/$defs/string_or_list'}
+  redirect_to: {$ref: '#/$defs/nonempty_string'}
+  sitemap: {type: boolean}
+  markdown_output: {type: boolean}
+  categories: {type: [array, 'null'], items: {type: string}}
+  tags: {type: [array, 'null'], items: {type: string}}
+  # Added by Jekyll.
+  slug: {type: string}
+  ext: {type: string}
+  draft: {type: boolean}
+  excerpt: {type: string}
+
+$defs:
+  nonempty_string: {type: string, minLength: 1}
+  string_list: {type: array, items: {$ref: '#/$defs/nonempty_string'}}
+  # Type-specific keywords apply only to values of that type: minLength to
+  # the string, items to the list.
+  string_or_list:
+    type: [string, array]
+    minLength: 1
+    items: {$ref: '#/$defs/nonempty_string'}
+
+  wikidata_qid:
+    type: string
+    pattern: '^Q[1-9][0-9]*$'
+    x-error: >-
+      wikidata_qid '%{instance}' is not a Wikidata item ID
+      (Q followed by a number, e.g. Q190159).
+
+  # The build generates the Wikidata link from wikidata_qid. `null` is the
+  # empty `same_as_urls:` that _scripts make_pages.py writes.
+  same_as_urls:
+    type: [array, 'null']
+    x-error:
+      type: same_as_urls must be a list, got '%{instance}'.
+    items:
+      type: string
+      not:
+        pattern: wikidata\.org
+      x-error:
+        not: >-
+          same_as_urls lists Wikidata (%{instance}). Remove it: the
+          build generates the Wikidata link from wikidata_qid.
+
+  book:
+    type: object
+    additionalProperties: false
+    properties:
+      <<: *common
+      book_authors: {$ref: '#/$defs/string_or_list'}
+      # A number (0 for a prequel), or text for a book outside the series
+      # order ("unassigned").
+      book_number: {type: [number, string], minimum: 0, minLength: 1}
+      rating: {type: integer, minimum: 1, maximum: 5}
+      wikidata_qid: {$ref: '#/$defs/wikidata_qid'}
+      same_as_urls: {$ref: '#/$defs/same_as_urls'}
+      # Type checked by front_matter_validator.rb, whose message explains
+      # YAML's integer coercion.
+      isbn: true
+      # A year, a year and month, or a full date.
+      date_published:
+        type: [integer, string]
+        minimum: 1000
+        maximum: 9999
+        pattern: '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$'
+      series: {type: [string, 'null']}
+      is_anthology: {type: boolean}
+      awards: {$ref: '#/$defs/string_list'}
+      canonical_url: {$ref: '#/$defs/nonempty_string'}
+
+  post:
+    type: object
+    additionalProperties: false
+    properties:
+      <<: *common
+      hide_lead_image: {type: boolean}
+      # The year a favorites-list post covers.
+      is_favorites_list: {type: integer, minimum: 1000, maximum: 9999}
+      gab41: {type: string, format: uri}
+      book_authors: {$ref: '#/$defs/string_or_list'}
+      ranked_list: {$ref: '#/$defs/string_list'}
+      review:
+        type: object
+        additionalProperties: false
+        properties:
+          item_name: {type: string}
+          item_url: {type: string}
+          item_description: {type: string}
+      # Carried over from jekyll-seo-tag. No plugin or template reads it.
+      seo:
+        type: object
+        additionalProperties: false
+        properties:
+          date_modified: {type: string}
+
+  author_page:
+    type: object
+    additionalProperties: false
+    properties:
+      <<: *common
+      wikidata_qid: {$ref: '#/$defs/wikidata_qid'}
+      same_as_urls: {$ref: '#/$defs/same_as_urls'}
+      pen_names: {type: [array, 'null'], items: {$ref: '#/$defs/nonempty_string'}}
+
+  series_page:
+    type: object
+    additionalProperties: false
+    properties:
+      <<: *common

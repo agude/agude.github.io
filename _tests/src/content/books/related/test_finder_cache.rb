@@ -46,7 +46,10 @@ class TestRelatedBooksFinderCache < RelatedBookFinderTestCase
     assert_equal [books[1].url], finder.new(site, books[0], 1).find[:books].map(&:url)
 
     books[1].data['published'] = false
-    Jekyll::Hooks.trigger(:site, :post_read, site)
+    # The mock books are not real front matter, so skip the schema hook.
+    Jekyll::SEO::FrontMatterSchema.stub(:validate_site, nil) do
+      Jekyll::Hooks.trigger(:site, :post_read, site)
+    end
 
     assert_equal [books[2].url], finder.new(site, books[0], 1).find[:books].map(&:url)
   end

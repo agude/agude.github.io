@@ -175,6 +175,7 @@ require 'src/ui/tags/units_tag'
 
 # --- Top-Level Generators and Filters ---
 require 'src/infrastructure/environment_setter'
+require 'src/seo/front_matter_schema'
 require 'src/seo/front_matter_validator'
 require 'src/seo/json_ld_injector'
 require 'src/seo/standard_site_well_known_generator'

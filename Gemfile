@@ -23,6 +23,9 @@ gem 'nokogiri', '~> 1.19'
 # Raster image sizes (and EXIF orientation) for <img> width/height
 gem 'fastimage', '~> 2.4'
 
+# Front matter schemas (_plugins/schemas/)
+gem 'json_schemer', '~> 2.4'
+
 # Tests
 group :development, :test do
   gem 'html-proofer', '~> 5.2'

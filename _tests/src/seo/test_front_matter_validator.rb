@@ -193,8 +193,8 @@ class TestFrontMatterValidator < Minitest::Test
   #
   # wikidata_qid is the single source of a book's Wikidata link: the JSON-LD
   # generator builds https://www.wikidata.org/wiki/<QID> from it. Every book
-  # needs one, and same_as_urls must not repeat the link, or the two copies
-  # drift apart.
+  # needs one. Its format and the same_as_urls rules are checked by
+  # FrontMatterSchema (test_front_matter_schema.rb).
 
   def test_default_config_requires_wikidata_qid_for_books
     doc = create_book_doc('wikidata_qid' => nil)
@@ -206,54 +206,6 @@ class TestFrontMatterValidator < Minitest::Test
     doc = create_book_doc
     Jekyll.stub :logger, @silent_logger_stub do
       assert_nil Jekyll::SEO::FrontMatterValidator.validate_document(doc)
-    end
-  end
-
-  def test_malformed_wikidata_qid_raises_error
-    ['Q', 'q190159', '190159', 'Q0190159', 'Q190159 ', 'P50', 'https://www.wikidata.org/wiki/Q190159'].each do |qid|
-      err = assert_validation_error(create_book_doc('wikidata_qid' => qid))
-      assert_match 'wikidata_qid', err.message, "QID #{qid.inspect}"
-      assert_match qid.inspect, err.message, "QID #{qid.inspect}"
-    end
-  end
-
-  def test_wikidata_url_in_same_as_urls_raises_error
-    doc = create_book_doc(
-      'same_as_urls' => ['https://en.wikipedia.org/wiki/Dune_(novel)', 'https://www.wikidata.org/wiki/Q190159'],
-    )
-    err = assert_validation_error(doc)
-    assert_match 'same_as_urls', err.message
-    assert_match 'https://www.wikidata.org/wiki/Q190159', err.message
-    assert_match 'wikidata_qid', err.message
-  end
-
-  def test_wikidata_checks_skip_unconfigured_collections
-    with_validator_config({ @post_collection_label => @required_for_posts }) do
-      doc = create_book_doc('wikidata_qid' => 'bad', 'same_as_urls' => ['https://www.wikidata.org/wiki/Q1'])
-      Jekyll.stub :logger, @silent_logger_stub do
-        assert_nil Jekyll::SEO::FrontMatterValidator.validate_document(doc)
-      end
-    end
-  end
-
-  # same_as_urls must be a list. The link cache and JSON-LD builder read it
-  # as one, and a scalar would slip a Wikidata URL past the check above.
-  def test_scalar_same_as_urls_raises_error
-    [
-      create_book_doc('same_as_urls' => 'https://en.wikipedia.org/wiki/Dune_(novel)'),
-      create_author_page('same_as_urls' => 'https://www.wikidata.org/wiki/Q2'),
-    ].each do |doc|
-      err = assert_validation_error(doc)
-      assert_match 'same_as_urls must be a list', err.message
-    end
-  end
-
-  def test_empty_same_as_urls_passes
-    # make_pages.py author stubs write an empty `same_as_urls:` (nil).
-    [create_book_doc('same_as_urls' => nil), create_author_page('same_as_urls' => nil)].each do |doc|
-      Jekyll.stub :logger, @silent_logger_stub do
-        assert_nil Jekyll::SEO::FrontMatterValidator.validate_document(doc)
-      end
     end
   end
 
@@ -296,19 +248,6 @@ class TestFrontMatterValidator < Minitest::Test
     Jekyll.stub :logger, @silent_logger_stub do
       assert_nil Jekyll::SEO::FrontMatterValidator.validate_document(create_author_page)
     end
-  end
-
-  def test_malformed_author_wikidata_qid_raises_error
-    err = assert_validation_error(create_author_page('wikidata_qid' => 'q188987'))
-    assert_match 'wikidata_qid', err.message
-    assert_match '"q188987"', err.message
-  end
-
-  def test_wikidata_url_in_author_same_as_urls_raises_error
-    page = create_author_page('same_as_urls' => ['https://www.wikidata.org/wiki/Q188987'])
-    err = assert_validation_error(page)
-    assert_match 'same_as_urls', err.message
-    assert_match 'https://www.wikidata.org/wiki/Q188987', err.message
   end
 
   # --- Tests for title entity validation ---
