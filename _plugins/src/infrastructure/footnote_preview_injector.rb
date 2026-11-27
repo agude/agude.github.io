@@ -139,7 +139,7 @@ module Jekyll
       private_class_method :extract_content
 
       # Headings inside footnotes carry anchor-link icons (an <a> holding
-      # svg.anchor-link-img, added by _includes/anchor_headings.html). They
+      # svg.anchor-link-img, added by HeadingPermalinksFilter). They
       # are navigation chrome, not content — remove them from the copy.
       def self.remove_heading_anchors(node)
         node.css('svg.anchor-link-img').each do |svg|

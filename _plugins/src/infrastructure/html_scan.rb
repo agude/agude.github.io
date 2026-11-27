@@ -35,7 +35,7 @@ module Jekyll
     #   `#{...}` starts a comment and silently drops the rest of the line.
     #   Escape it (`\#`), and a literal space too (`\ `), or use `\s`.
     #
-    # Used by ImageDimensionsInjector, CodeBlockRegionInjector,
+    # Used by ImageDimensionsInjector, CodeBlockRegionInjector, HeadingPermalinksFilter,
     # InlineSvgValidator, and EagerCardImages. HtmlAttributes reads the
     # attributes of a tag found this way.
     module HtmlScan
