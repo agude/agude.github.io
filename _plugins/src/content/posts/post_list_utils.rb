@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative '../../infrastructure/plugin_logger_utils'
-require_relative '../../infrastructure/text_processing_utils' # Potentially for sorting by title if needed
 
 module Jekyll
   module Posts
@@ -16,6 +15,18 @@ module Jekyll
       # @return [Hash] A hash containing :posts (Array of Jekyll::Document) and :log_messages (String).
       def self.get_posts_by_category(site:, category_name:, context:, exclude_url: nil)
         CategoryFetcher.new(site, category_name, context, exclude_url).fetch
+      end
+
+      # Returns the index's nonempty categories by name, with posts in Jekyll's date order.
+      def self.topics_with_posts(categories)
+        categories.sort.filter_map do |name, posts|
+          published = published_posts(posts)
+          [name, published] unless published.empty?
+        end
+      end
+
+      def self.published_posts(posts)
+        posts.reject { |post| post.data['published'] == false }
       end
 
       # Helper class to handle category post fetching logic
@@ -69,7 +80,7 @@ module Jekyll
         end
 
         def filter_posts(posts)
-          processed = posts.reject { |post| post.data['published'] == false }
+          processed = PostListUtils.published_posts(posts)
           processed.reject! { |post| post.url == @exclude_url } if @exclude_url && !@exclude_url.to_s.strip.empty?
           processed
         end

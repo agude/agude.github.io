@@ -3,6 +3,7 @@
 require_relative '../../../test_helper'
 require_relative '../../../../_plugins/src/infrastructure/markdown_whitespace_normalizer'
 require_relative '../../../../_plugins/src/content/markdown_output/markdown_html_converter'
+require_relative '../../../../_plugins/src/content/posts/topic_index_filter'
 
 # Tests for Markdown and HTML output from shared content includes.
 class TestMarkdownOutputIncludes < Minitest::Test
@@ -163,28 +164,32 @@ class TestMarkdownOutputIncludes < Minitest::Test
   end
 
   def test_topics_page_markdown_keeps_topic_anchors_and_post_links
-    root = File.expand_path('../../../..', __dir__)
-    content = File.read(File.join(root, 'topics/index.md')).sub(/\A---\n.*?\n---\n/m, '')
-    post = create_doc({ 'title' => 'Example post' }, '/blog/example/')
-    payload = {
-      'site' => { 'categories' => { 'data-science' => [post] } },
-      'page' => { 'url' => '/topics/' },
-      'render_mode' => 'html',
-    }
-    result = { posts: [post], log_messages: '' }
-    body = Jekyll::Posts::PostListUtils.stub(:get_posts_by_category, ->(**_args) { result }) do
-      Jekyll::MarkdownOutput::MarkdownBodyHook.render_markdown_body(content, @site, payload)
-    end
+    payload = topic_index_payload
+    body = Jekyll::MarkdownOutput::MarkdownBodyHook.render_markdown_body(topic_index_source, @site, payload)
     markdown = WhitespaceNormalizer.normalize(body)
 
     refute_match(%r{</?(?:ul|li|span|h3)\b}i, markdown)
     html = render_markdown(markdown)
-    assert_equal '#data-science (1)', html.at_css('ul > li > a[href="#data-science"]').text
+    assert_equal ['#data-science (1)', '#python (1)'], html.css('ul > li a[href^="#"]').map(&:text)
     assert_equal '#data-science', html.at_css('h3#data-science a').text
     assert_equal '/topics/data-science/', html.at_css('h3#data-science a')['href']
     assert_equal 'Example post', html.at_css('a[href="/blog/example/"]').text
+    assert_equal(%w[data-science python], html.css('h3').map { |heading| heading['id'] })
+    refute_includes markdown, '/blog/unpublished/'
     assert_empty html.css('pre, code')
     assert_equal 'html', payload['render_mode']
+  end
+
+  def test_topics_page_html_counts_the_posts_it_displays
+    output = Liquid::Template.parse(topic_index_source).render!(topic_index_payload, registers: { site: @site })
+    html = render_markdown(output)
+
+    assert_equal ['#data-science (1)', '#python (1)'], html.css('ul > li > a[href^="#"]').map(&:text)
+    assert_equal(%w[data-science python], html.css('h3').map { |heading| heading['id'] })
+    grids = html.css('ul.card-grid')
+    assert_equal([1, 1], grids.map { |grid| grid.css('li').size })
+    assert grids.first.at_css('a[href="/blog/example/"]')
+    refute_includes output, '/blog/unpublished/'
   end
 
   def test_chatgpt_markdown_preserves_quotes_and_labels_inside_footnote
@@ -251,6 +256,26 @@ class TestMarkdownOutputIncludes < Minitest::Test
   end
 
   private
+
+  def topic_index_source
+    File.read(File.expand_path('../../../../topics/index.md', __dir__)).sub(/\A---\n.*?\n---\n/m, '')
+  end
+
+  def topic_index_payload
+    post = create_doc({ 'title' => 'Example post', 'description' => 'About data science.' }, '/blog/example/')
+    unpublished = create_doc({ 'title' => 'Unpublished', 'published' => false }, '/blog/unpublished/')
+    {
+      'site' => {
+        'categories' => {
+          'python' => [post],
+          'unpublished-only' => [unpublished],
+          'data-science' => [post, unpublished],
+        },
+      },
+      'page' => { 'url' => '/topics/' },
+      'render_mode' => 'html',
+    }
+  end
 
   def render_markdown(markdown)
     config = Jekyll.configuration('source' => File.expand_path('../../../..', __dir__), 'quiet' => true)

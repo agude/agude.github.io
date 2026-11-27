@@ -34,6 +34,31 @@ class TestPostListUtils < Minitest::Test
     assert_valid_tech_posts_result(result)
   end
 
+  def test_topics_sort_by_name_and_drop_categories_without_published_posts
+    categories = {
+      'Tech' => [@post2_tech_recent, @post4_tech_unpublished, @post1_tech_gadgets],
+      'Unpublished' => [@post4_tech_unpublished],
+      'Empty' => [],
+      'Gadgets' => [@post1_tech_gadgets],
+    }
+    assert_equal(
+      [['Gadgets', [@post1_tech_gadgets]], ['Tech', [@post2_tech_recent, @post1_tech_gadgets]]],
+      Jekyll::Posts::PostListUtils.topics_with_posts(categories),
+    )
+  end
+
+  def test_published_posts_excludes_only_explicitly_unpublished_posts
+    unset_publication = create_doc({ 'title' => 'Publication defaults' }, '/default/')
+    posts = [unset_publication, @post4_tech_unpublished, @post1_tech_gadgets]
+
+    assert_equal [unset_publication, @post1_tech_gadgets], Jekyll::Posts::PostListUtils.published_posts(posts)
+  end
+
+  def test_topic_and_publication_filters_accept_empty_inputs
+    assert_empty Jekyll::Posts::PostListUtils.topics_with_posts({})
+    assert_empty Jekyll::Posts::PostListUtils.published_posts([])
+  end
+
   def test_get_posts_for_existing_category_gadgets_case_insensitive
     result = get_category_posts('gadgets')
     assert_valid_gadgets_posts_result(result)

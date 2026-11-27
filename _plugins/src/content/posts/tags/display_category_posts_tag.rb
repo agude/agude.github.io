@@ -5,9 +5,7 @@ require 'liquid'
 require_relative '../post_list_utils'
 require_relative '../../../infrastructure/tag_argument_utils'
 require_relative '../../../infrastructure/plugin_logger_utils'
-require_relative '../article_card_renderer'
-require_relative '../../card_grid'
-require_relative '../../../ui/cards/markdown_card_utils'
+require_relative '../category_cards'
 require_relative '../../../ui/tags/display_tag_renderable'
 
 # Displays article cards for posts in a specific category/topic.
@@ -57,19 +55,14 @@ module Jekyll
           )
 
           render_display_tag(context, result) do |data|
-            Jekyll::Content::CardGrid.render(data[:posts]) do |post|
-              "#{Jekyll::Posts::ArticleCardRenderer.render(post, context)}\n"
-            end
+            CategoryCards.render_html(data[:posts], context)
           end
         end
 
         private
 
         def render_markdown(result)
-          posts = result[:posts] || []
-          return '' if posts.empty?
-
-          posts.map { |p| MdCards.render_card_md({ title: p.data['title'], url: p.url }) }.join("\n")
+          CategoryCards.render_markdown(result[:posts] || [])
         end
 
         def resolve_topic(context)
