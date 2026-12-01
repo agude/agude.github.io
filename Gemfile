@@ -26,7 +26,7 @@ gem 'fastimage', '~> 2.4'
 # Tests
 group :development, :test do
   gem 'html-proofer', '~> 5.2'
-  gem 'minitest', '~> 6.0'
+  gem 'minitest', '~> 6.1'
   gem 'minitest-mock', '~> 5.27'
   gem 'mutant-minitest', '~> 0.17.0'
   gem 'prop_check', '~> 1.0'
