@@ -1,11 +1,11 @@
 ---
-date: 2026-09-26
+date: 2026-12-01
 title: "Jonathan Strange & Mr Norrell"
 book_authors: Susanna Clarke
 series: "Strange & Norrell"
 book_number: 1
 is_anthology: false
-rating: null
+rating: 2
 image: /books/covers/jonathan_strange_mr_norrell.jpg
 wikidata_qid: Q1474920
 isbn: 978-0-7475-7055-4
