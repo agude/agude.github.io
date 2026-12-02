@@ -288,7 +288,7 @@ GEM
       parser (>= 3.3.0)
       prism (>= 1.5.1)
     webrick (1.9.2)
-    yard (0.9.45)
+    yard (0.9.46)
     yell (2.2.2)
     zeitwerk (2.8.3)
 
