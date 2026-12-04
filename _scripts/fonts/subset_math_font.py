@@ -29,6 +29,13 @@ and a description (name ID 10) of the changes, of the original authors'
 non-support, and of where to get the unmodified font. LICENSE.md repeats this
 for the repository.
 
+To test the page without a system math font, point FONTCONFIG_FILE at a
+fontconfig file whose directories hold no math font (the DejaVu directory
+includes DejaVu Math TeX Gyre). Firefox's content sandbox blocks fonts outside
+the standard directories. Playwright WebKit needs the libevent-2.1-7t64 and
+libavif16 packages. The CDP call CSS.getPlatformFontsForNode reports the font
+a node actually used.
+
 Example: ~/Downloads/latinmodern-math.otf
 """
 

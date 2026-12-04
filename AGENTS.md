@@ -46,7 +46,9 @@ Jekyll-based static site (alexgude.com) running in Docker.
   `TESTS=examples` loads only the example files and skips inline property
   tests; it lists the same subjects as the default `TESTS=all`, prints its
   survivors, and does not apply the dispositions or fail.
-- **Build:** `make build` (Production build to `_site/`).
+- **Build:** `make build` (Production build to `_site/`). `PluginLiquid`
+  warnings such as `RENDER_AUTHOR_LINK_FAILURE` ("Nonexistent Author") come
+  from `test.md`, which exercises failure paths on purpose.
 - **Deps:** `make lock` (Update Gemfile.lock via Docker). It runs
   `bundle lock --update`, which updates every gem. To add one gem without
   updating the others, run `bundle lock` without `--update` in the base Ruby

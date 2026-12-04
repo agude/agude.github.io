@@ -45,6 +45,13 @@ module Jekyll
     #   `:post_render`, writes `.md` static files, and the `llms.txt` tag
     #   indexes eligible documents. Global `enable_markdown_output: false`
     #   or per-item `markdown_output: false` skips generation.
+    # @pattern A Markdown twin must keep (1) exact code bytes, including
+    #   fenced, indented, and nested code in lists and blockquotes; (2) all
+    #   visible text and links; and (3) formatting, converting HTML only where
+    #   Markdown preserves it and leaving raw-HTML regions alone. Prefer a
+    #   Markdown branch in the include over a global regex substitution, and
+    #   start converter changes from a concrete fidelity bug with a failing
+    #   test.
     # @gotcha The Markdown pass must restore the previous `render_mode` before
     #   Jekyll's HTML render. Pages also need the alternate path copied into
     #   `payload['page']` because their Liquid page hash is a snapshot.
