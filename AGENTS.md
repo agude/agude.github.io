@@ -15,7 +15,8 @@ Jekyll-based static site (alexgude.com) running in Docker.
 - **Test:** `make test` (Runs all tests in `_tests/`).
 - **Test File:** `make test TEST=_tests/src/path/to/test.rb`
 - **Ruby properties:** `make test-properties TARGET=html`. Choose `link-cache`,
-  `backlinks`, or `markdown` for another suite. Use `PROFILE=discovery` for
+  `backlinks`, `markdown`, `image-derivatives`, or `isbn` for another suite
+  (`_tests/support/property_test_suites.rb`). Use `PROFILE=discovery` for
   1,000 cases per property. A failure ends with a replay line of the form
   `make test-properties TARGET=<suite> FILTER=<test_method> SEED=<s> CASES=<N+1>`,
   where N is the successful-run count PropCheck reports. Each case depends on
