@@ -21,9 +21,10 @@ book link needs non-title text, use `cite=false` and `link_text=`:
 Named options must use supported keys once each and follow `key=value` syntax;
 malformed, unknown, or repeated options stop Liquid parsing.
 
-Use `book_link` for unreviewed titles too; it records the mention and resolves
-when a review with that title appears. Character names are not titles: leave
-them unlinked.
+Use `book_link` for unreviewed titles too, including poems; it records the
+mention and resolves when a review with that title appears. Character names
+are not titles: leave them unlinked. A title that already links to an external
+scan keeps that link; do not nest a book link inside it.
 
 In `_posts/*favorite_books_of_*.md`, write the `##` book headings with raw
 `<cite class="book-title">`, `<span class="book-series">`, and
@@ -60,9 +61,10 @@ derivatives must be local JPEG or PNG; SVG is allowed but gets no WebP copies.
 Use lowercase extensions. Unsupported files, missing images, and two sources
 that would produce the same derived filename stop the build.
 
-Do not name an image so that it or a derived `-<width>.webp` file contains an
-ad-size pattern such as `_160-600.`: ad-block filter lists (EasyList) hide
-those images. Use underscores between words, as in
+Derived files are named `<stem>-<width>.webp`, so a stem that ends in an
+ad-unit dimension can form an ad size: `clarkesworld_issue_160.jpg` produced
+`clarkesworld_issue_160-600.webp`, which EasyList's `_160-600.` rule blocks in
+uBlock Origin. Put a word after such a number, as in
 `clarkesworld_issue_160_cover.jpg`.
 
 ## Code Blocks

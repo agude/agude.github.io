@@ -6,12 +6,16 @@
 
 Jekyll-based static site (alexgude.com) running in Docker.
 **Crucial:** Always use `make` commands. Never run `jekyll` or `bundle` directly.
+Run `make` from the checkout you mean to build: the Docker recipes mount
+`$(PWD)`, which `make -C <dir>` does not change, so they build the caller's
+directory.
 
 ## Operations
 
 - **Serve:** `make serve` (Live reload at localhost:4000). For a second
-  preview, set `PORT=4001 LIVERELOAD_PORT=35730`. Sending SIGINT to the `make`
-  process can leave the Jekyll container running; stop it with `docker stop`.
+  preview, set `PORT=4001 LIVERELOAD_PORT=35730`. A SIGINT sent only to the
+  `make` process (for example, `kill -INT <pid>`) can leave the Jekyll
+  container running; stop it with `docker stop`.
 - **Test:** `make test` (Runs all tests in `_tests/`).
 - **Test File:** `make test TEST=_tests/src/path/to/test.rb`
 - **Ruby properties:** `make test-properties TARGET=html`. Choose `link-cache`,
@@ -48,8 +52,9 @@ Jekyll-based static site (alexgude.com) running in Docker.
   tests; it lists the same subjects as the default `TESTS=all`, prints its
   survivors, and does not apply the dispositions or fail.
 - **Build:** `make build` (Production build to `_site/`). `PluginLiquid`
-  warnings such as `RENDER_AUTHOR_LINK_FAILURE` ("Nonexistent Author") come
-  from `test.md`, which exercises failure paths on purpose.
+  warnings such as `RENDER_AUTHOR_LINK_FAILURE` ("Nonexistent Author") and the
+  undefined unit `XYZ` come from `test.md`, which exercises failure paths on
+  purpose.
 - **Deps:** `make lock` (Update Gemfile.lock via Docker). It runs
   `bundle lock --update`, which updates every gem. To add one gem without
   updating the others, run `bundle lock` without `--update` in the base Ruby
@@ -58,7 +63,8 @@ Jekyll-based static site (alexgude.com) running in Docker.
 - **Lint Python:** `make lint-scripts` (Ruff check + format check) /
   `make format-scripts` (Ruff autofix + format).
 - **Format MD:** `make prettier <file.md> ...` (Run Prettier on the named
-  files). Do not use `make format-md` to format a change: it runs Prettier on
+  files; Make reports each file as "up to date", and Prettier still runs). Do
+  not use `make format-md` to format a change: it runs Prettier on
   every Markdown file in the repository and rewrites unrelated files. Pass
   `.agents/skills/...` paths: `.claude/skills` is a symlink, and Prettier
   does not format a file through it. Use the `.agents/skills/` paths for

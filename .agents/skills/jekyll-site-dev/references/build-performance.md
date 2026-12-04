@@ -43,6 +43,8 @@ regression. Prefer an existing minifier to a new one.
   removed every footnote preview (see the `@gotcha` on
   `Jekyll::Infrastructure::FootnotePreviewInjector`). Rejected.
 - A Ruby fast path for `compress.html` saved about 0.3 s and was removed.
+- Bypassing compression in the Docker preview saved about 0.31 s per layout
+  edit; `_config_docker.yml` has no bypass.
 - `htmlcompressor`, `jekyll-minifier`, and a Ruby filter behind the existing
   layout were not measured.
 
@@ -73,9 +75,14 @@ A changed fingerprint removes that mode's cache before reuse. Adding or
 deleting a config or plugin also invalidates it. The generated YAML overlays
 select `cache_dir`; Jekyll 4.4.1 rejects a `--cache-dir` command-line option.
 Fingerprints and overlays live beside the cache directories and disappear
-with `make clean`. Ordinary content changes preserve conversions, whose keys
-include their rendered Markdown input; plugins and related lists still run
-for every page at startup.
+with `make clean`. The caches cannot serve stale cross-document output:
+Jekyll's disk cache holds only its config hash and Markdown conversions keyed
+by input, and no plugin uses `Jekyll::Cache`. Targets that build with the
+default config (`check-liquid`, `check-refs`) write the same input-keyed
+entries to `.jekyll-cache/Jekyll/`, which only `make clean` removes. Ordinary
+content changes preserve conversions, whose keys include their rendered
+Markdown input; plugins and related lists still run for every page at
+startup.
 
 ### Measurement and decision
 
