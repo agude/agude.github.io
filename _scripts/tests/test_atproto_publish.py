@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import os
+import subprocess
 import time
 from datetime import UTC, date, datetime, timedelta
 from datetime import time as dt_time
@@ -3312,7 +3314,10 @@ class TestWorkflowDryRun:
 
     def test_real_publish_stays_main_only(self) -> None:
         step = _step(_workflow_steps("build"), "Publish standard.site records")
-        assert step["if"] == "github.ref == 'refs/heads/main' && inputs.skip_publish != true"
+        assert step["if"] == (
+            "github.ref == 'refs/heads/main' && "
+            "steps.current.outputs.value == 'true' && inputs.skip_publish != true"
+        )
         assert "--dry-run" not in step["run"]
         assert step["env"]["BSKY_APP_PASSWORD"] == "${{ secrets.BSKY_APP_PASSWORD }}"
 
@@ -3333,6 +3338,60 @@ class TestWorkflowDryRun:
         commands = [s["run"] for s in steps if "atproto/publish.py" in s.get("run", "")]
         assert len(commands) == 3
         assert all(flag in command for command in commands)
+
+
+class TestWorkflowCommitOrder:
+    @pytest.mark.parametrize("job", ["build", "deploy"])
+    @pytest.mark.parametrize("head", ["current-sha", "older-sha", None])
+    def test_head_check(self, tmp_path: Path, job: str, head: str | None) -> None:
+        step = _step(_workflow_steps(job), "Skip superseded commits")
+        gh = tmp_path / "gh"
+        gh.write_text("#!/bin/sh\n" + (f"echo {head}\n" if head else "exit 1\n"))
+        gh.chmod(0o755)
+        output = tmp_path / "output"
+        result = subprocess.run(
+            ["bash", "-e", "-o", "pipefail", "-c", step["run"]],
+            env={
+                **os.environ,
+                "PATH": f"{tmp_path}:{os.environ['PATH']}",
+                "GITHUB_REPOSITORY": "owner/repo",
+                "GITHUB_SHA": "current-sha",
+                "GITHUB_OUTPUT": str(output),
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if head is None:
+            assert result.returncode != 0
+            assert not output.exists()
+        else:
+            assert result.returncode == 0, result.stderr
+            expected = "true" if head == "current-sha" else "false"
+            assert output.read_text() == f"value={expected}\n"
+
+    def test_side_effects_require_current_commit_inside_both_locks(self) -> None:
+        jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+        for job, names in {
+            "build": [
+                "Publish standard.site records",
+                "Rebuild with document link tags",
+                "Re-check final artifact",
+                "Upload artifact",
+            ],
+            "deploy": ["Deploy to GitHub Pages", "Smoke-test deployed .well-known"],
+        }.items():
+            assert jobs[job]["concurrency"]["cancel-in-progress"] is False
+            assert jobs[job]["concurrency"]["group"]
+            steps = jobs[job]["steps"]
+            check = _step(steps, "Skip superseded commits")
+            assert check["id"] == "current"
+            for name in names:
+                step = _step(steps, name)
+                assert steps.index(check) < steps.index(step)
+                assert "steps.current.outputs.value == 'true'" in step["if"]
+        assert jobs["build"]["outputs"]["current"] == "${{ steps.current.outputs.value }}"
+        assert "needs.build.outputs.current == 'true'" in jobs["deploy"]["if"]
 
 
 # ---------------------------------------------------------------------------
