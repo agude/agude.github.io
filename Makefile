@@ -497,9 +497,12 @@ check-strict: check-liquid
 install-hook: hooks-install
 format-all: lint-fix
 
-# When `make prettier file1 file2` is used, Make treats the files as targets.
-# This catch-all no-ops them. Only active when prettier is the primary goal.
+# File arguments belong to the phony formatting action, not Make's file
+# freshness checks. Give them explicit no-op recipes to suppress status noise.
 ifneq ($(filter prettier,$(MAKECMDGOALS)),)
-%:
+ifneq ($(strip $(PRETTIER_FILES)),)
+.PHONY: $(PRETTIER_FILES)
+$(PRETTIER_FILES):
 	@:
+endif
 endif

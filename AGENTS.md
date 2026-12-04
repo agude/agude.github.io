@@ -63,8 +63,7 @@ directory.
 - **Lint Python:** `make lint-scripts` (Ruff check + format check) /
   `make format-scripts` (Ruff autofix + format).
 - **Format MD:** `make prettier <file.md> ...` (Run Prettier on the named
-  files; Make reports each file as "up to date", and Prettier still runs). Do
-  not use `make format-md` to format a change: it runs Prettier on
+  files). Do not use `make format-md` to format a change: it runs Prettier on
   every Markdown file in the repository and rewrites unrelated files. Pass
   `.agents/skills/...` paths: `.claude/skills` is a symlink, and Prettier
   does not format a file through it. Use the `.agents/skills/` paths for
