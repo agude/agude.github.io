@@ -68,6 +68,13 @@ directory.
   `.agents/skills/...` paths: `.claude/skills` is a symlink, and Prettier
   does not format a file through it. Use the `.agents/skills/` paths for
   `git add` and `git diff` too.
+  The pre-commit hook excludes dot paths, including `.agents/`: Prettier
+  pads compact tables and escapes unprotected kramdown abbreviation
+  definitions. Keep this exclusion. Format skill Markdown manually with
+  `make prettier .agents/skills/<path>.md`, then inspect the diff for Liquid
+  tags, fenced examples, abbreviations, and tables. Put
+  `<!-- prettier-ignore -->` immediately before abbreviation definitions and
+  tables that must stay compact; preserve the compact-table style.
 - **Scripts:** `make scripts` (List available Python scripts with descriptions).
 - **Test Scripts:** `make test-scripts` (Run Python script tests via pytest).
   The sync property tests (`_scripts/tests/test_atproto_publish_properties.py`)
