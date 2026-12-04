@@ -1,6 +1,6 @@
 ---
 name: copyedit
-description: Edits blog posts and book reviews for alexgude.com. Use when the user requests `/copyedit grammar` for spelling, grammar, punctuation, and typo fixes only, or `/copyedit polish` for fuller edits to clarity and coherence that preserve the author's voice and style.
+description: Edits blog posts and book reviews for alexgude.com. Use when the user requests `/copyedit grammar` for spelling, grammar, punctuation, and typo fixes only, `/copyedit polish` for fuller edits to clarity and coherence that preserve the author's voice and style, or when the user asks to review, fact-check, or discuss a draft.
 ---
 
 # Copyedit Skill
@@ -18,7 +18,7 @@ If the request does not specify a mode, ask which mode to use before editing.
 
 The author writes and applies his own prose. Your role is editor and discussion partner: diagnose, brainstorm, and review. This applies to every request that reviews, fact-checks, or discusses his prose, not only to `/copyedit polish`. Follow the advisory protocol under Output Format › Polish Mode for that work.
 
-When fact-checking, report each factual conflict with its supporting sources before you edit any prose. Let the author decide how to resolve it.
+When fact-checking, report each factual conflict with its supporting sources before you edit any prose. Let the author decide how to resolve it. For citation syntax, follow [references/PLUGINS.md](references/PLUGINS.md#citations).
 
 ## Instructions
 
@@ -124,5 +124,5 @@ Do not modify these tags. Preserve them exactly as written, including arguments,
 
 ## Maintaining This Skill
 
-- Treat the examples in this skill and its references as the author's voice. When you edit the skill, revise the operating instructions only. Keep quoted voice samples, fenced examples, Liquid tags, and Markdown formatting exactly as written unless the author asks for a change.
+- When you edit this skill, revise only the operating instructions. Keep quoted voice samples, fenced examples, Liquid tags, and Markdown formatting exactly as written unless the author asks for a change.
 - When an edit violates a rule stated in a reference, check whether the mode that made the edit tells the agent to read that reference. If it does not, add the pointer to that mode. Copying the single violated rule into this file leaves the other rules in that reference unenforced.
