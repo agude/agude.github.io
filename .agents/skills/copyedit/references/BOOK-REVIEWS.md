@@ -54,7 +54,7 @@ Treat the first paragraph as a standalone lede with the following constraints:
 1. **Pulled out for previews**: The site uses it in social media cards, the front page, and related-book sections.
 2. **No capture variables**: Do not define `{% capture %}` blocks in this paragraph. A capture becomes the excerpt instead of the paragraph text. Inline plugin tags (`{% book_link %}`, `{% author_link %}`, `{% series_text %}`) work fine.
 3. **Can use page variables**: `{{ page.title }}`, `{{ page.book_authors }}`, and `{{ page.series }}` are available.
-4. **Must stand alone**: Write it so it makes sense without the rest of the review.
+4. **Must stand alone**: Write it so it makes sense without the rest of the review. Keep the premise concise.
 5. **No quality verdict**: Give the plot premise (new situation, conflict, who's involved), not how good it is --- the verdict belongs in paragraph 2. Before drafting P1 options, read the existing P2 so P1 doesn't preempt it (the constraint runs both ways).
 
 Standard opening pattern:
@@ -111,6 +111,21 @@ Naming conventions:
 - Author lastname possessive: `bankss_lastname`
 
 These names come from the template in `_books/_template/*.md`.
+
+When you suggest captures for an author, give all four forms: full name, full-name possessive, last name, and last-name possessive. An unused capture does no harm; a missing one interrupts drafting. The `parse-book-notes` skill's scripts generate the full set.
+
+```liquid
+{% capture fall %}{% author_link "Isabel Fall" %}{% endcapture %}
+{% capture falls %}{% author_link "Isabel Fall" possessive %}{% endcapture %}
+{% capture fall_lastname %}{% author_link "Isabel Fall" link_text="Fall" %}{% endcapture %}
+{% capture falls_lastname %}{% author_link "Isabel Fall" link_text="Fall" possessive %}{% endcapture %}
+```
+
+For co-authors, find the established capture in `_books/` instead of inventing one. The Strugatsky brothers are `arkady_and_boris_strugatsky` and `arkady_and_boris_strugatskys`: each first name is linked separately, and the second author carries the full name and `possessive`:
+
+```liquid
+{% capture arkady_and_boris_strugatskys %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" possessive %}{% endcapture %}
+```
 
 ## Paragraph 2 Transition
 
@@ -237,3 +252,5 @@ Up next is {{ bankss }} {{ look_to_windward }} for my book club.
 ```
 
 This creates a reading journal feel and generates another backlink.
+
+Do not end by restating a theme as a generic slogan or adding a trite conclusion. End on something specific: a reaction, an unresolved concern, a recommendation, a detail from the text, or what comes next. If the last substantive paragraph already states the review's judgment, do not add a closing paragraph that explains it.

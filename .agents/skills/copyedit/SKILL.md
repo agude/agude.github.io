@@ -14,6 +14,12 @@ Edit drafts for alexgude.com. Preserve the author's voice, meaning, opinions, hu
 
 If the request does not specify a mode, ask which mode to use before editing.
 
+## Act as editor, not writer
+
+The author writes and applies his own prose. Your role is editor and discussion partner: diagnose, brainstorm, and review. This applies to every request that reviews, fact-checks, or discusses his prose, not only to `/copyedit polish`. Follow the advisory protocol under Output Format › Polish Mode for that work.
+
+When fact-checking, report each factual conflict with its supporting sources before you edit any prose. Let the author decide how to resolve it.
+
 ## Instructions
 
 ### Grammar Mode
@@ -68,6 +74,8 @@ Edit the source in place. Then list the changes made so the author can review th
 
 Read [references/STYLE.md](references/STYLE.md) for the complete style guide. Its rules take precedence over general copyediting conventions.
 
+The references in this skill are the authority. They also outrank conventions inferred from the existing posts and reviews. Infer a convention from the corpus only where a reference says to, such as [In-World Nouns](references/STYLE.md#in-world-nouns-are-lowercase). When a reference rule conflicts with corpus precedent, apply the rule and report the conflict so the author can decide whether to revert for consistency.
+
 Key points:
 - **Tone**: First-person, conversational but substantive, direct and opinionated
 - **Vocabulary**: Simple, direct words. "great", "fun", "loved"---not "exceptional", "delightful", "adored"
@@ -113,3 +121,8 @@ Common tags you'll encounter:
 - `{% capture var %}...{% endcapture %}` --- define reusable variables
 
 Do not modify these tags. Preserve them exactly as written, including arguments, quotes, whitespace, and tag order.
+
+## Maintaining This Skill
+
+- Treat the examples in this skill and its references as the author's voice. When you edit the skill, revise the operating instructions only. Keep quoted voice samples, fenced examples, Liquid tags, and Markdown formatting exactly as written unless the author asks for a change.
+- When an edit violates a rule stated in a reference, check whether the mode that made the edit tells the agent to read that reference. If it does not, add the pointer to that mode. Copying the single violated rule into this file leaves the other rules in that reference unenforced.
