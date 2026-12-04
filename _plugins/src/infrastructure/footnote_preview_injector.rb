@@ -49,6 +49,11 @@ module Jekyll
     #   sanitize each body into phrasing-only spans, then inject each preview
     #   into its matching `<sup>` in the original HTML string. Per-reference
     #   anchor names keep repeated footnote previews attached to their own ref.
+    # @gotcha Matching depends on double-quoted attributes: `inject` returns
+    #   early unless the page contains the literal `class="footnote"`, and
+    #   FOOTNOTE_SUP_REGEX requires `id="fnref:..."`. A minifier that unquotes
+    #   attributes, such as `minify_html`, therefore removes every preview
+    #   without an error if it runs before this injector.
     # @gotcha HTML5 parsing can close a `<p>` before a nested `<figure>` and
     #   make it a sibling. Flattening every known block tag in the copied body
     #   preserves the complete copy while keeping the injected preview inline;

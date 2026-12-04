@@ -21,6 +21,18 @@ book link needs non-title text, use `cite=false` and `link_text=`:
 Named options must use supported keys once each and follow `key=value` syntax;
 malformed, unknown, or repeated options stop Liquid parsing.
 
+Use `book_link` for unreviewed titles too; it records the mention and resolves
+when a review with that title appears. Character names are not titles: leave
+them unlinked.
+
+In `_posts/*favorite_books_of_*.md`, write the `##` book headings with raw
+`<cite class="book-title">`, `<span class="book-series">`, and
+`<span class="author-name">` markup, and use the link tags only in body text.
+A link tag in a heading puts its hover-preview text into the generated heading
+ID, which breaks existing fragment links such as `#blindsight-by-peter-watts`.
+An explicit `{#id}` on the heading is not a fix: its syntax leaks into the
+Markdown output.
+
 Use the media title tags for creative works other than books:
 
 | Tag | Example |
@@ -47,6 +59,11 @@ Book cover derivative sources must be JPEG or PNG with lowercase `.jpg`,
 derivatives must be local JPEG or PNG; SVG is allowed but gets no WebP copies.
 Use lowercase extensions. Unsupported files, missing images, and two sources
 that would produce the same derived filename stop the build.
+
+Do not name an image so that it or a derived `-<width>.webp` file contains an
+ad-size pattern such as `_160-600.`: ad-block filter lists (EasyList) hide
+those images. Use underscores between words, as in
+`clarkesworld_issue_160_cover.jpg`.
 
 ## Code Blocks
 
@@ -77,6 +94,14 @@ Unsupported TeX stops the build. Math converts only where kramdown parses
 Markdown; a figure caption works, but raw HTML blocks do not. MathJax-style
 `\(...\)` delimiters are unsupported.
 
+## Quoting Prompts
+
+`{% include chatgpt_edit.html prompt=... output=... %}` shows a prompt with its
+output and supports footnotes. For a prompt without output, nest
+`<div class="chatgpt-prompt-only" markdown="1">` inside
+`<div class="chatgpt-edit-block">` and write the prompt as a Markdown
+blockquote.
+
 ## Kramdown Abbreviations
 
 Kramdown abbreviation definitions such as `*[CERN]: European Organization...`
@@ -100,4 +125,3 @@ validator stops the build for invalid required fields:
   canonical review owns the document.
 - Post `categories:` become record tags. Book reviews receive the fixed
   `book-reviews` tag.
-

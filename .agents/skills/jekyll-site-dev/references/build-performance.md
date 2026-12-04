@@ -32,6 +32,22 @@ the same element structure, prose text across inline tags, and exact `pre`
 contents after normalizing build timestamps and attribute whitespace. The
 extra files include local ignored notes and redirect stubs.
 
+### Rejected replacements
+
+A replacement must render equivalent HTML (not identical bytes) without a gzip
+regression. Prefer an existing minifier to a new one.
+
+- `minify_html` 0.18.1 saved 0.41 s (2.3%) over five alternating builds but
+  changed rendering: `#cycling #data-visualization` lost its space and
+  `Best of: 2025` became `Best of:2025`. It also unquotes attributes, which
+  removed every footnote preview (see the `@gotcha` on
+  `Jekyll::Infrastructure::FootnotePreviewInjector`). Rejected.
+- A Ruby fast path for `compress.html` saved about 0.3 s and was removed.
+- `htmlcompressor`, `jekyll-minifier`, and a Ruby filter behind the existing
+  layout were not measured.
+
+Check this section before proposing a compression change.
+
 ## Conversion caches and full startup renders (D9)
 
 `make build`, `make serve`, `make serve-drafts`, and `make serve-profile`

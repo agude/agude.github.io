@@ -9,7 +9,9 @@ Jekyll-based static site (alexgude.com) running in Docker.
 
 ## Operations
 
-- **Serve:** `make serve` (Live reload at localhost:4000).
+- **Serve:** `make serve` (Live reload at localhost:4000). For a second
+  preview, set `PORT=4001 LIVERELOAD_PORT=35730`. Sending SIGINT to the `make`
+  process can leave the Jekyll container running; stop it with `docker stop`.
 - **Test:** `make test` (Runs all tests in `_tests/`).
 - **Test File:** `make test TEST=_tests/src/path/to/test.rb`
 - **Ruby properties:** `make test-properties TARGET=html`. Choose `link-cache`,
@@ -45,13 +47,19 @@ Jekyll-based static site (alexgude.com) running in Docker.
   tests; it lists the same subjects as the default `TESTS=all`, prints its
   survivors, and does not apply the dispositions or fail.
 - **Build:** `make build` (Production build to `_site/`).
-- **Deps:** `make lock` (Update Gemfile.lock via Docker).
+- **Deps:** `make lock` (Update Gemfile.lock via Docker). It runs
+  `bundle lock --update`, which updates every gem. To add one gem without
+  updating the others, run `bundle lock` without `--update` in the base Ruby
+  image.
 - **Lint:** `make lint` / `make format-all`.
 - **Lint Python:** `make lint-scripts` (Ruff check + format check) /
   `make format-scripts` (Ruff autofix + format).
 - **Format MD:** `make prettier <file.md> ...` (Run Prettier on the named
   files). Do not use `make format-md` to format a change: it runs Prettier on
-  every Markdown file in the repository and rewrites unrelated files.
+  every Markdown file in the repository and rewrites unrelated files. Pass
+  `.agents/skills/...` paths: `.claude/skills` is a symlink, and Prettier
+  does not format a file through it. Use the `.agents/skills/` paths for
+  `git add` and `git diff` too.
 - **Scripts:** `make scripts` (List available Python scripts with descriptions).
 - **Test Scripts:** `make test-scripts` (Run Python script tests via pytest).
   The sync property tests (`_scripts/tests/test_atproto_publish_properties.py`)
@@ -78,7 +86,16 @@ Jekyll-based static site (alexgude.com) running in Docker.
   (`do_not_mutate_patterns` in `_scripts/pyproject.toml`), so put each CLI
   help argument on its own line. `mutants/` and `.mutmut-cache` are
   gitignored.
-- **Hooks:** `make hooks-install` (Install pre-commit hook).
+- **Hooks:** `make hooks-install` (Install pre-commit hook). It copies
+  `_bin/pre-commit.sh`; rerun it after changing that script, or the old copy
+  keeps running.
+- **Output comparison:** `make golden BASE=<ref>` builds `<ref>` (from
+  `git archive`) and the working tree in production mode with the same
+  `site.time`, then lists missing, extra, and changed output files. Add
+  `STANDARD_SITE=1` to include standard.site link tags from a fixture, and
+  `EDGES=1` to add the edge-case content in `_bin/golden_edges/` with drafts,
+  future, and unpublished documents. Use it to show that a refactor leaves
+  the published site unchanged.
 - **Code docs:** `make doc-index` (List code objects tagged `@validator`,
   `@pipeline`, `@pattern`, or `@gotcha`) / `make doc-show OBJ=<Class>` or
   `OBJ='<Class>#<method>'` (Print one docstring with its tags). Read the
@@ -113,6 +130,11 @@ switch. The color tokens are `light-dark()` values, so a lost or overridden
 that. CI runs it; run it locally after changing colors or `color-scheme`.
 
 Why they do not overlap: the header of `_bin/check_reference_links.rb`.
+
+`make check-links`, `make check-images`, and `make check-colors` run
+`make build`, which replaces `_site`. A running `make serve` then serves the
+production build, with production URLs, until it regenerates. Run production
+checks in a separate worktree while a preview is running.
 
 ## Architecture Map
 

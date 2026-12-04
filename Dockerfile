@@ -2,7 +2,10 @@
 
 # Define build argument for Ruby version, default matches .ruby-version
 ARG RUBY_VERSION=3.4
-# Use the specific version provided by the build argument
+# Use the specific version provided by the build argument.
+# Keep the full (non-slim) variant: it ships ImageMagick with WebP support,
+# which _plugins/src/infrastructure/image_derivatives.rb requires. Nothing
+# below installs ImageMagick, so a slim base image breaks `make build`.
 FROM ruby:${RUBY_VERSION}
 
 # Avoid prompt for time zone info.
