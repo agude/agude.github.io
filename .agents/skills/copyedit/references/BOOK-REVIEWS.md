@@ -171,7 +171,12 @@ the mammalian-certainty quote from thesis to evidence.
 Use named comparisons to other authors' works in the main body when they strongly
 match a theme or content, support the review's theme, or show where the author
 was coming from or where their ideas went. Put short, surface-level references
-in the "reminded me of..." paragraph near the end.
+in the "reminded me of..." paragraph near the end. Comparisons support the
+review's own argument; never make a comparison to another book the review's
+structure.
+
+For a fast, light book with few standout ideas, keep the review compact and
+center it on the one observation that mattered. Do not force a grand theme.
 
 ## Reviewing a Sequel
 
@@ -219,7 +224,8 @@ and ending conventions.
 
 The "reminded me" section --- typically the last substantive section before the
 close. It's a **signature** of these reviews (see `STYLE.md`), so a long one is
-fine.
+fine. Omit the section when no other work has a useful connection; do not
+write one to fill the template.
 
 - **Lead-in.** Open with a sentence like `{{ this_book }} reminded me of many
   other books.` (or "several others" / "a few others"). Don't jump straight into
