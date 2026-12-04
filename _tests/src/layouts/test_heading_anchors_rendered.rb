@@ -52,13 +52,13 @@ class TestHeadingAnchorsRendered < Minitest::Test
     @page ||= Nokogiri::HTML5(build_fixture_site)
   end
 
-  def self.build_fixture_site
+  def self.build_fixture_site(post: POST)
     source = Dir.mktmpdir('anchor-site')
     Minitest.after_run { FileUtils.remove_entry(source) }
     %w[_layouts _includes _plugins].each { |dir| File.symlink(File.join(REPO_ROOT, dir), File.join(source, dir)) }
     File.write(File.join(source, '_config.yml'), CONFIG.to_yaml)
     FileUtils.mkdir_p(File.join(source, '_posts'))
-    File.write(File.join(source, '_posts', '2024-01-01-anchor-fixture.md'), POST)
+    File.write(File.join(source, '_posts', '2024-01-01-anchor-fixture.md'), post)
 
     destination = File.join(source, '_site')
     output, status = Open3.capture2e(RbConfig.ruby, '-e', BUILD_SCRIPT, source, destination, chdir: REPO_ROOT)
@@ -84,5 +84,23 @@ class TestHeadingAnchorsRendered < Minitest::Test
     labels = anchors.map { |anchor| anchor['aria-label'] }
 
     assert_includes labels, 'Permalink to Cats & Dogs: a < b and "q"'
+  end
+
+  def test_generated_heading_cannot_take_a_later_explicit_id
+    post = POST + <<~HTML
+      <h2>Intro</h2>
+      <h2 id="intro">Explicit destination</h2>
+    HTML
+    error = assert_raises(RuntimeError) { self.class.build_fixture_site(post: post) }
+    assert_includes error.message, 'HeadingIdValidator'
+    assert_includes error.message, 'intro'
+    assert_includes error.message, 'anchor-fixture.md'
+  end
+
+  def test_generated_heading_cannot_take_the_layout_main_id
+    post = "#{POST}\n<h2>Main Content</h2>\n"
+    error = assert_raises(RuntimeError) { self.class.build_fixture_site(post: post) }
+    assert_includes error.message, 'HeadingIdValidator'
+    assert_includes error.message, 'main-content'
   end
 end

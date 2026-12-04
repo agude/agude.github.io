@@ -2,6 +2,7 @@
 layout: compress
 ---
 
+{% assign main_content_id = "main-content" %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,12 +10,13 @@ layout: compress
 
   <body class="themed">
 
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#{{ main_content_id }}" class="skip-link">Skip to content</a>
 
     {% include sidebar.html %}
 
-    <main id="main-content" class="content container">
-      {% include anchor_headings.html h_min=2 html=content generateId=true
+    <main id="{{ main_content_id }}" class="content container">
+      {% assign checked_content = content | validate_heading_ids: main_content_id %}
+      {% include anchor_headings.html h_min=2 html=checked_content generateId=true
         anchorAttrs='aria-label="Permalink to %heading%"' anchorBody="<svg
         class='anchor-link-img' viewBox='0 0 16 16' version='1.1' width='16'
         height='32' aria-hidden='true'><path fill-rule='evenodd' d='M7.775
