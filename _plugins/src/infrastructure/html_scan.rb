@@ -36,7 +36,7 @@ module Jekyll
     #   Escape it (`\#`), and a literal space too (`\ `), or use `\s`.
     #
     # Used by ImageDimensionsInjector, CodeBlockRegionInjector,
-    # InlineSvgValidator, and EagerCardImages. HtmlAttributes reads the
+    # TableRegionInjector, InlineSvgValidator, and EagerCardImages. HtmlAttributes reads the
     # attributes of a tag found this way.
     module HtmlScan
       # A start tag's attributes, quoted values consumed whole, so a value

@@ -95,8 +95,33 @@ math {
 }
 
 // Tables
+// Every table sits in a .table-scroll region (TableRegionInjector). A table
+// wider than the column scrolls inside it instead of widening the page, as
+// .math-display does for equations. The wrapper carries the bottom margin
+// the table used to have: 1.2em of the table's font size.
+.table-scroll {
+  margin-bottom: 1.2 * $table-font-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+  }
+}
+
+// Posts narrow a short table with `<div class="low-width-table"
+// style="max-width: 20%">`. A table whose min-content width exceeds that
+// box used to spill out of it; inside .table-scroll it would be clipped
+// into a scroller narrower than the table. min-width overrides the inline
+// max-width, so the box grows to the table's min-content width, the width
+// the table already had. Keep such tables narrower than the column: past
+// it, this box widens the page instead of scrolling.
+.low-width-table {
+  min-width: min-content;
+}
+
 table {
-  margin-bottom: 1.2em;
   width: 100%;
   font-size: $table-font-size;
   font-variant-numeric: lining-nums tabular-nums;

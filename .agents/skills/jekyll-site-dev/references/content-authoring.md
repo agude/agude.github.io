@@ -75,6 +75,15 @@ raw `<pre>` is labeled “Code block.” An unsupported language stops the build
 Do not set `tabindex`, `role`, or `aria-label` on `<pre>`; that stops the
 build.
 
+## Tables
+
+Every table is wrapped in a scroll region labeled with its `<caption>` text,
+or “Table” when it has none, so a wide table scrolls instead of widening the
+page. Do not wrap a table in your own scrolling `<div>`. A table inside a
+`low-width-table` div must fit the column: that div grows to the table's
+width and does not scroll. An unclosed `<table>` or a stray `</table>` stops
+the build.
+
 ## Headings, Icons, and External Scripts
 
 - A page needs exactly one `<h1>`, and it must be the first heading. Do not
