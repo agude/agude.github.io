@@ -40,6 +40,7 @@ magic of England in the 19th century.
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture this_series %}{% series_text page.series %}{% endcapture %}
+{% capture piranesi %}{% book_link "Piranesi" %}{% endcapture %}
 
 {% capture grahame %}{% author_link "Kenneth Grahame" %}{% endcapture %}
 {% capture grahames %}{% author_link "Kenneth Grahame" possessive %}{% endcapture %}
@@ -86,16 +87,39 @@ magic of England in the 19th century.
 {% capture austens %}{% author_link "Jane Austen" possessive %}{% endcapture %}
 {% capture austen_lastname %}{% author_link "Jane Austen" link_text="Austen" %}{% endcapture %}
 {% capture austens_lastname %}{% author_link "Jane Austen" link_text="Austen" possessive %}{% endcapture %}
+{% capture pride_and_prejudice %}{% book_link "Pride and Prejudice" %}{% endcapture %}
 
 {% capture sanderson %}{% author_link "Brandon Sanderson" %}{% endcapture %}
 {% capture sandersons %}{% author_link "Brandon Sanderson" possessive %}{% endcapture %}
 {% capture sanderson_lastname %}{% author_link "Brandon Sanderson" link_text="Sanderson" %}{% endcapture %}
 {% capture sandersons_lastname %}{% author_link "Brandon Sanderson" link_text="Sanderson" possessive %}{% endcapture %}
+{% capture mistborn %}{% series_link "Mistborn" %}{% endcapture %}
 
 {% capture keats %}{% author_link "John Keats" %}{% endcapture %}
 {% capture keatss %}{% author_link "John Keats" possessive %}{% endcapture %}
 {% capture keats_lastname %}{% author_link "John Keats" link_text="Keats" %}{% endcapture %}
 {% capture keatss_lastname %}{% author_link "John Keats" link_text="Keats" possessive %}{% endcapture %}
+
+{% capture arthur_clarke %}{% author_link "Arthur C. Clarke" %}{% endcapture %}
+{% capture arthur_clarkes %}{% author_link "Arthur C. Clarke" possessive %}{% endcapture %}
+{% capture arthur_clarke_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" %}{% endcapture %}
+{% capture arthur_clarkes_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" possessive %}{% endcapture %}
+{% capture nine_billion_names %}{% short_story_link "The Nine Billion Names of God" %}{% endcapture %}
+{% capture taboo_link %}[{% short_story_title "SCP-4000: Taboo" no_id %}][taboo]{% endcapture %}
+
+{% capture le_guin %}{% author_link "Ursula K. Le Guin" %}{% endcapture %}
+{% capture le_guins %}{% author_link "Ursula K. Le Guin" possessive %}{% endcapture %}
+{% capture le_guin_lastname %}{% author_link "Ursula K. Le Guin" link_text="Le Guin" %}{% endcapture %}
+{% capture le_guins_lastname %}{% author_link "Ursula K. Le Guin" link_text="Le Guin" possessive %}{% endcapture %}
+{% capture wizard_of_earthsea %}{% book_link "A Wizard of Earthsea" %}{% endcapture %}
+
+{% capture grahame_smith %}{% author_link "Seth Grahame-Smith" %}{% endcapture %}
+{% capture grahame_smiths %}{% author_link "Seth Grahame-Smith" possessive %}{% endcapture %}
+{% capture grahame_smith_lastname %}{% author_link "Seth Grahame-Smith" link_text="Grahame-Smith" %}{% endcapture %}
+{% capture grahame_smiths_lastname %}{% author_link "Seth Grahame-Smith" link_text="Grahame-Smith" possessive %}{% endcapture %}
+{% capture pride_and_zombies %}{% book_link "Pride and Prejudice and Zombies" %}{% endcapture %}
+
+[taboo]: https://scp-wiki.wikidot.com/taboo
 
 {{ this_book }} is a pastiche of 19th century writers---especially {{
 austen_lastname }} and {{ dickens_lastname }}---and it is very successful as
@@ -143,3 +167,27 @@ The symmetry is great, with both being kidnapped by fairies because they were
 nameless and hence unprotected, following the folklore on how christening
 protects a child. In the end, Black embraces it by refusing to learn the true
 name his mother gave him.
+
+{{ this_book }} reminded me of a few other works. The power of names features
+in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
+}} {{ nine_billion_names }}. The way magic prevents things from being
+perceived or remembered, such as the cat that still visits Strange's house
+even though no one else can find it, or how Mr. Segundus can't remember the
+details of his visit to Hurtfew Abbey, is similar to antimemes from {{ qntms
+}} {{ antimemetics }}.[^taboo] When Norrell explains that magicians are always
+tempted to put their power into rings, which are inevitably lost, it's a
+subtle nod to {{ tolkiens_lastname }} {{ the_lord_of_the_rings }}. The
+threatening forest, where the trees are almost more dangerous than the
+inhabitants, is like the Wild Wood in {{ grahames_lastname }} {{
+the_wind_in_the_willows }}; and so is the structure of loose episodes
+connected together. {{ the_authors_lastname_possessive }} almost complete lack
+of magical rules is the opposite of {{ sandersons_lastname }} magic system in
+{{ mistborn }} and others. The regency social novel format plus fantastical
+elements reminded me of {{ grahame_smiths_lastname }} {{ pride_and_zombies }},
+based on {{ austens_lastname }} {{ pride_and_prejudice }}. The King's Roads
+taking the form of a giant, dilapidated house with canals and bridges is
+similar to {{ the_authors_lastname_possessive }} own {{ piranesi }}.
+
+[^taboo]:
+    Another story from the SCP universe, {{ taboo_link }}, has a great take on
+    the land of Faerie and the power of names.
