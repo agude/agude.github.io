@@ -115,13 +115,7 @@ consequently one of the reasons the first volume is so hard to get through),
 my opinion on him changed as he did. I was almost gleeful when it looked like
 he was going to get his comeuppance, sad for him when he destroyed his
 relationship with his only friend and fellow magician Strange, and happy when
-he found some redemption with Strange when they were cursed together. <!--
-Ugg. This following sentence reads horribly. Try hard. --> Norrell only gets
-that chance at redemption because {{ the_author }} cleverly works in the
-importance of names in folklore into her book.
-
-Another things I loved in the novel is how {{ the_author }} uses the
-importance of names in magic from European folklore.
+he found some redemption with Strange when they were cursed together.
 
 Folklore is full of [the magical power of names][true_names], for example
 [Rumpelstiltskin][rumpelstiltskin] where the girl is only freed once she
@@ -145,7 +139,7 @@ later.
 But the name motif is strongest with the pairing of John Uskglass and Stephen
 Black. Uskglass is the human and fairy king of old and the father of English
 magic, while Black is a former slave and now servant to Sir Walter Pole.
-
-I appreciated the symmetry of Uskglass and Black. Both are nameless, and
-therefore able to be kidnapped by fairies, following folklore on how a
-baptized name protects the child.
+The symmetry is great, with both being kidnapped by fairies because they were
+nameless and hence unprotected, following the folklore on how christening
+protects a child. In the end, Black embraces it by refusing to learn the true
+name his mother gave him.
