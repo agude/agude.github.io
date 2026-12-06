@@ -26,6 +26,13 @@ mention and resolves when a review with that title appears. Character names
 are not titles: leave them unlinked. A title that already links to an external
 scan keeps that link; do not nest a book link inside it.
 
+Mention a short story in prose with `short_story_link`, even when no review
+covers it; it renders a plain title until an anthology review adds the story.
+Use `short_story_title` as an anthology review's `###` story heading: it
+emits a `{#id}` anchor, which prints as literal text anywhere else. Inline,
+use it only with `no_id`, and only where a link is wrong: on the story's own
+anthology page, or inside an external link to the story.
+
 In `_posts/*favorite_books_of_*.md`, write the `##` book headings with raw
 `<cite class="book-title">`, `<span class="book-series">`, and
 `<span class="author-name">` markup, and use the link tags only in body text.
@@ -36,6 +43,7 @@ Markdown output.
 
 Use the media title tags for creative works other than books:
 
+<!-- prettier-ignore -->
 | Tag | Example |
 | --- | --- |
 | `movie_title` | `{% movie_title "The Matrix" %}` |
