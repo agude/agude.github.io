@@ -191,3 +191,11 @@ similar to {{ the_authors_lastname_possessive }} own {{ piranesi }}.
 [^taboo]:
     Another story from the SCP universe, {{ taboo_link }}, has a great take on
     the land of Faerie and the power of names.
+
+{{ the_author }} used this book to explore boundaries: northern and southern
+England, gentry and servants, England and Europe, the world and Faerie,
+Norrell's books and Strange's experiments. But as an American reader, the
+British comparisons fell flat. There is a lot that I liked in this
+book---characters, the motifs---but in the end it isn't for me. It's too long,
+too slow, too meandering; perhaps it's too British. I'll be back though, I've
+heard great things about {{ piranesi }}, and thankfully it is a lot shorter.
