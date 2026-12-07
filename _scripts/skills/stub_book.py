@@ -41,6 +41,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _SCRIPT_DIR.parent.parent  # _scripts/skills/ -> project root
 TEMPLATE_PATH = _PROJECT_ROOT / "_books" / "_template" / "book_template.md"
 _QID_PATTERN = re.compile(r"Q[1-9][0-9]*")
+_SPACED_AMPERSAND = re.compile(r"\s&\s")
 
 
 def wikidata_qid(value: str) -> str:
@@ -57,8 +58,16 @@ def wikidata_qid(value: str) -> str:
 
 
 def slugify(title: str) -> str:
-    """Convert title to snake_case filename, preserving unicode letters."""
-    slug = title.lower()
+    """Convert title to snake_case filename, preserving unicode letters.
+
+    The filename sets the review's URL (/books/:path/), so an "&" must not
+    vanish. An "&" with whitespace on both sides becomes "and", matching
+    make_pages.normalize_filename. Any other "&" ("S&N", "S &", "S && N",
+    "S &amp; N") raises ValueError.
+    """
+    slug = _SPACED_AMPERSAND.sub(" and ", title.lower())
+    if "&" in slug:
+        raise ValueError(f"{title!r} has an '&' without whitespace on both sides.")
     slug = re.sub(r"[''']", "", slug)  # Remove apostrophes
     # Normalize unicode and replace non-letter/digit with underscore
     slug = unicodedata.normalize("NFC", slug)
@@ -212,6 +221,12 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    try:
+        slug = slugify(args.title)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
     front_matter = build_front_matter(
         title=args.title,
         author=args.author,
@@ -231,11 +246,7 @@ def main() -> None:
         is_series=bool(args.series),
     )
 
-    if args.output:
-        output_path = Path(args.output)
-    else:
-        slug = slugify(args.title)
-        output_path = _PROJECT_ROOT / "_books" / f"{slug}.md"
+    output_path = Path(args.output) if args.output else _PROJECT_ROOT / "_books" / f"{slug}.md"
 
     write_new_file(output_path, content)
     print(f"Wrote {output_path}", file=sys.stderr)

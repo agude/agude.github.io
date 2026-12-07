@@ -38,6 +38,24 @@ class TestSlugify:
         assert slugify("Tête-à-Tête") == "tête_à_tête"
         assert slugify("José García") == "josé_garcía"
 
+    def test_spaced_ampersand_becomes_and(self):
+        assert slugify("Jonathan Strange & Mr Norrell") == "jonathan_strange_and_mr_norrell"
+
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "Strange&Norrell",
+            "Strange &Norrell",
+            "Strange& Norrell",
+            "Strange &",
+            "Strange && Norrell",
+            "Strange &amp; Norrell",
+        ],
+    )
+    def test_rejects_ampersand_without_whitespace_on_both_sides(self, title):
+        with pytest.raises(ValueError, match="&"):
+            slugify(title)
+
 
 class TestOrdinal:
     def test_first_three(self):
@@ -320,3 +338,53 @@ class TestMain:
         assert error.value.code != 0
         assert not output_path.exists()
         assert "--qid" in capsys.readouterr().err
+
+    def test_default_output_path_spells_out_ampersand(self, tmp_path, monkeypatch):
+        import stub_book
+
+        monkeypatch.setattr(stub_book, "_PROJECT_ROOT", tmp_path)
+        (tmp_path / "_books").mkdir()
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "stub_book.py",
+                "--title",
+                "Jonathan Strange & Mr Norrell",
+                "--author",
+                "Susanna Clarke",
+                "--qid",
+                "Q1474920",
+            ],
+        )
+
+        main()
+
+        output_path = tmp_path / "_books" / "jonathan_strange_and_mr_norrell.md"
+        assert output_path.exists()
+        assert "image: /books/covers/jonathan_strange_and_mr_norrell.jpg" in output_path.read_text()
+
+    def test_unspaced_ampersand_exits_without_writing(self, tmp_path, monkeypatch, capsys):
+        output_path = tmp_path / "new_book.md"
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "stub_book.py",
+                "--title",
+                "Strange&Norrell",
+                "--author",
+                "Susanna Clarke",
+                "--qid",
+                "Q1",
+                "--output",
+                str(output_path),
+            ],
+        )
+
+        with pytest.raises(SystemExit) as error:
+            main()
+
+        assert error.value.code != 0
+        assert not output_path.exists()
+        assert "'&' without whitespace" in capsys.readouterr().err
