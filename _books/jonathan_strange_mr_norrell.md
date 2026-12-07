@@ -141,15 +141,12 @@ he was going to get his comeuppance, sad for him when he destroyed his
 relationship with his only friend and fellow magician Strange, and happy when
 he found some redemption with Strange when they were cursed together.
 
-Folklore is full of [the magical power of names][true_names], for example
-[Rumpelstiltskin][rumpelstiltskin] where the girl is only freed once she
-learns the name of her magical helper.[^atu] The Gentleman with the
-Thistledown Hair is a prime example of this, as he never gives his name, which
-would give the characters power over him. But it's everywhere in the novel.
-Strange is cursed into darkness, but because the curse is directed at "the
-English Magician" instead of his true name, it snares Norrell too once he gets
-close. The same imprecision snags both Uskglass and Stephen Black a few pages
-later.
+I also enjoyed how this book incorporates motifs from folklore, especially
+[the power of names][true_names]. In stories like
+[Rumpelstiltskin][rumpelstiltskin], magical helpers have power over people
+until their names are learned. The Gentleman with the Thistledown Hair is
+exactly this type of being: Norrell summons him to resurrect Lady Pole, he
+never gives his name, and we never learn it.[^atu]
 
 [true_names]: https://en.wikipedia.org/wiki/True_name#Folklore_and_literature
 [rumpelstiltskin]: https://en.wikipedia.org/wiki/Rumpelstiltskin
@@ -160,13 +157,18 @@ later.
 
 [atu_wiki]: https://en.wikipedia.org/wiki/Aarne%E2%80%93Thompson%E2%80%93Uther_Index
 
-But the name motif is strongest with the pairing of John Uskglass and Stephen
-Black. Uskglass is the human and fairy king of old and the father of English
-magic, while Black is a former slave and now servant to Sir Walter Pole. The
-symmetry is great, with both being kidnapped by fairies because they were
-nameless and hence unprotected, following the folklore on how christening
-protects a child. In the end, Black embraces it by refusing to learn the true
-name his mother gave him.
+Magic in this book is very precise about names. Strange is cursed into
+darkness, but because the curse is directed at "the English Magician" instead
+of his true name, it snares Norrell too once he gets close. Similarly, Strange
+and Norrell attempt to locate the Raven King, John Uskglass, by referring to
+him as "the nameless slave", but find Stephen Black, the former slave and now
+servant of Sir Walter Pole. Uskglass and Black are paired in more ways than
+their lack of name. Neither was christened correctly, and that is why both are
+kidnapped by fairies and made servants (another idea from folklore). Both
+become human kings in the land of Faerie. And both cross the many boundaries
+that {{ the_authors_lastname }} explores in this book: Uskglass between the
+world and Faerie, and Black between servant and gentry. Black goes a step
+further: when offered his true name he refuses it.
 
 {{ this_book }} reminded me of a few other works. The power of names features
 in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
@@ -192,10 +194,13 @@ similar to {{ the_authors_lastname_possessive }} own {{ piranesi }}.
     Another story from the SCP universe, {{ taboo_link }}, has a great take on
     the land of Faerie and the power of names.
 
+<!-- This comes out of nowhere with the boundaries... -->
+
 {{ the_author }} used this book to explore boundaries: northern and southern
 England, gentry and servants, England and Europe, the world and Faerie,
-Norrell's books and Strange's experiments. But as an American reader, the
-British comparisons fell flat. There is a lot that I liked in this book---the
-characters, the motifs---but in the end it isn't for me. It's too long, too
-slow, too meandering; perhaps it's too British. I'll be back, though: I've
-heard great things about {{ piranesi }}, and thankfully it is a lot shorter.
+Norrell's books and Strange's experiments. But as an American reader, I found
+the British comparisons fell flat. There is a lot that I liked in this
+book---the characters, the motifs---but in the end it isn't for me. It's too
+long, too slow, too meandering; perhaps it's too British. I'll be back,
+though: I've heard great things about {{ piranesi }}, and thankfully it is a
+lot shorter.
