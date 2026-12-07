@@ -134,13 +134,13 @@ need to read for 30 minutes and then you can go about your day" like I was
 training for a marathon I didn't particularly want to run in. But because I
 was the one who suggested this book for my club, I had to get through it.
 
-But there were things I enjoyed during the slog. The characters are excellent,
-and Norrell particularly is very well done. While I at first found him boring
-(and consequently one of the reasons the first volume is so hard to get
-through), my opinion on him changed as he did. I was almost gleeful when it
-looked like he was going to get his comeuppance, sad for him when he destroyed
-his relationship with his only friend and fellow magician Strange, and happy
-when he found some redemption with Strange when they were cursed together.
+There were things I enjoyed during the slog. The characters are excellent, and
+Norrell particularly is very well done. While I initially found him boring (he
+is the main reason the first volume is hard to get through), my opinion
+changed as he did. I was almost gleeful when it looked like he was going to
+get his comeuppance, sad for him when he destroyed his relationship with his
+only friend and fellow magician, Strange, and happy when he found some
+redemption with Strange after they were cursed together.
 
 I also enjoyed how this book incorporates motifs from folklore, especially
 [the power of names][true_names]. In stories like
@@ -165,7 +165,7 @@ and Norrell attempt to locate the Raven King, John Uskglass, by referring to
 him as "the nameless slave", but find Stephen Black, the former slave and now
 servant of Sir Walter Pole. Uskglass and Black are paired in more ways than
 their lack of name. Neither was christened correctly, and that is why both are
-kidnapped by fairies and made servants (another idea from folklore). Both
+kidnapped by fairies and made to serve them (another idea from folklore). Both
 become human kings in the land of Faerie. And both cross the many boundaries
 that {{ the_authors_lastname }} explores in this book: Uskglass between the
 world and Faerie, and Black between servant and gentry. Black goes a step
@@ -185,23 +185,20 @@ inhabitants, is like the Wild Wood in {{ grahames_lastname }} {{
 the_wind_in_the_willows }}; and so is the structure of loose episodes
 connected together. {{ the_authors_lastname_possessive }} almost complete lack
 of magical rules is the opposite of {{ sandersons_lastname }} magic system in
-{{ mistborn }} and others. The Regency social novel format plus fantastical
-elements reminded me of {{ grahame_smiths_lastname }} {{ pride_and_zombies }},
-based on {{ austens_lastname }} {{ pride_and_prejudice }}. The King's Roads
-taking the form of a giant, dilapidated house with canals and bridges is
-similar to {{ the_authors_lastname_possessive }} own {{ piranesi }}.
+{{ mistborn }} and others. The mix of Regency social novel with fantastical
+elements reminded me of {{ grahame_smiths_lastname }} {{ pride_and_zombies }}.
+The King's Roads taking the form of a giant, dilapidated house with canals and
+bridges is similar to {{ the_authors_lastname_possessive }} own {{ piranesi
+}}.
 
 [^taboo]:
     Another story from the SCP universe, {{ taboo_link }}, has a great take on
     the land of Faerie and the power of names.
 
-<!-- This comes out of nowhere with the boundaries... -->
-
-{{ the_author }} used this book to explore boundaries: northern and southern
-England, gentry and servants, England and Europe, the world and Faerie,
-Norrell's books and Strange's experiments. But as an American reader, I found
-the British comparisons fell flat. There is a lot that I liked in this
-book---the characters, the motifs---but in the end it isn't for me. It's too
-long, too slow, too meandering; perhaps it's too British. I'll be back,
-though: I've heard great things about {{ piranesi }}, and thankfully it is a
-lot shorter.
+This book is full of boundaries: between northern and southern England, gentry
+and servants, England and Europe, the world and Faerie, Norrell's books and
+Strange's experiments. But as an American reader, I found the English ones
+fell flat. There is a lot that I liked in this book---the characters, the
+motifs---but in the end it isn't for me. It's too long, too slow, too
+meandering; perhaps it's too English. I'll be back, though: I've heard great
+things about {{ piranesi }}, with is thankfully a lot shorter.
