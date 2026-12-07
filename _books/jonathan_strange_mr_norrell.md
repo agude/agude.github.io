@@ -24,9 +24,10 @@ same_as_urls:
 ---
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
-is the first book in {% series_text page.series link=false %}. It follows
-Jonathan Strange and Gilbert Norrell as they try to reignite the long-gone
-magic of England in the 19th century.
+is the first book in {% series_text page.series link=false %}. Set in
+19th-century England, it tells how Jonathan Strange and Gilbert Norrell try to
+reignite the country's long-gone magic, and their conflict about the proper
+way to do it.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -122,7 +123,7 @@ magic of England in the 19th century.
 [taboo]: https://scp-wiki.wikidot.com/taboo
 
 {{ this_book }} is a pastiche of 19th-century writers---especially {{
-austen_lastname }} and {{ dickens_lastname }}---and it is very successful as
+austen_lastname }} and {{ dickens_lastname }}---and is very successful as
 such. {{ the_authors_lastname }} nails the format: it's long, it's split into
 three volumes, its pacing is slow, it tries to capture the entire world the
 novel takes place in. And that success is why I didn't love it. I'm not a fan
@@ -133,13 +134,13 @@ need to read for 30 minutes and then you can go about your day" like I was
 training for a marathon I didn't particularly want to run in. But because I
 was the one who suggested this book for my club, I had to get through it.
 
-There were things I enjoyed in the slog. The characters are excellent, and
-Norrell particularly is very well done. While I at first found him boring (and
-consequently one of the reasons the first volume is so hard to get through),
-my opinion on him changed as he did. I was almost gleeful when it looked like
-he was going to get his comeuppance, sad for him when he destroyed his
-relationship with his only friend and fellow magician Strange, and happy when
-he found some redemption with Strange when they were cursed together.
+But there were things I enjoyed during the slog. The characters are excellent,
+and Norrell particularly is very well done. While I at first found him boring
+(and consequently one of the reasons the first volume is so hard to get
+through), my opinion on him changed as he did. I was almost gleeful when it
+looked like he was going to get his comeuppance, sad for him when he destroyed
+his relationship with his only friend and fellow magician Strange, and happy
+when he found some redemption with Strange when they were cursed together.
 
 I also enjoyed how this book incorporates motifs from folklore, especially
 [the power of names][true_names]. In stories like
