@@ -168,10 +168,18 @@ Remove only variants confirmed unused by the completed prose, then run
 ## Other reference types
 
 Do not pass `--series` for a standalone work. Write short-story captures
-manually when a `from_book` disambiguator is needed:
+manually with `short_story_link`, and add `from_book` when the title appears
+in more than one anthology:
 
 ```liquid
 {% capture new_rose_hotel %}{% short_story_link "New Rose Hotel" from_book="Burning Chrome" %}{% endcapture %}
+```
+
+Use `short_story_title` with `no_id` only when the capture wraps the title in
+an external link:
+
+```liquid
+{% capture lena_link %}[{% short_story_title "Lena" no_id %}][lena_story]{% endcapture %}
 ```
 
 ## Treat the notes as source material

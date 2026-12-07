@@ -34,6 +34,7 @@ behavior, read the corresponding source file or directory:
 
 Use the **plugin-navigator** skill to navigate between plugin source files and
 their tests:
+
 - `.claude/skills/plugin-navigator/scripts/test-for-plugin` --- find tests for a plugin
 - `.claude/skills/plugin-navigator/scripts/plugin-for-test` --- find plugin for a test
 - `.claude/skills/plugin-navigator/scripts/coverage-stats` --- see test coverage
@@ -64,6 +65,7 @@ Output: `<cite class="book-title"><a href="...">Book Title</a></cite>`
 ```
 
 Examples:
+
 - `{% author_link "Iain M. Banks" %}` → Iain M. Banks (linked)
 - `{% author_link "Iain M. Banks" possessive %}` → Iain M. Banks's
 - `{% author_link "Iain M. Banks" link_text="Banks" %}` → Banks (linked)
@@ -94,18 +96,29 @@ auto-detected from the name. Use `link=false` for unlinked styled spans.
 
 ## Short Story Links
 
+Use `short_story_link` for every short-story mention in prose, including
+stories no review covers. It links to the story's heading in its anthology
+review when one exists and renders a plain `<cite>` otherwise.
+
 ```liquid
 {% short_story_link "Story Title" %}
 {% short_story_link "Story Title" from_book="Anthology Name" %}  # disambiguate
 ```
 
-## Short Story Titles (no link)
+## Short Story Headings
+
+Use `short_story_title` only for a story's `###` heading in an anthology
+review:
 
 ```liquid
-{% short_story_title "Story Title" %}
+### {% short_story_title "Story Title" %}
 ```
 
-Output: `<cite class="short-story-title">Story Title</cite>`
+It emits a `{#story-title}` anchor that `short_story_link` targets. In prose
+or a capture, that anchor prints as literal text. Use it inline only with
+`no_id`, and only where a link is wrong: a mention of the story on its own
+anthology page, or a title wrapped in an external link
+(`[{% short_story_title "Lena" no_id %}][lena_story]`).
 
 ## Media Titles
 
@@ -145,6 +158,7 @@ Use `citation` for inline citations.
 
 **All citation parameters** (shared by `citation` and `citedquote`):
 
+<!-- prettier-ignore -->
 | Parameter | Purpose |
 |---|---|
 | `author_first` | Author's first name |

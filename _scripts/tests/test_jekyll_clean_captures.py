@@ -164,6 +164,17 @@ class TestProcessFileWrite:
 
         assert path.read_text() == head + tail
 
+    def test_write_removing_whole_group_leaves_one_blank_line(self, tmp_path):
+        keep = "{% capture used %}keep{% endcapture %}\n"
+        group = "{% capture a %}x{% endcapture %}\n{% capture b %}y{% endcapture %}\n"
+        body = "Body {{ used }}.\n\n\n\nEnd.\n"
+        path = tmp_path / "post.md"
+        path.write_text(keep + "\n" + group + "\n" + body)
+
+        process_file(path, dry_run=False)
+
+        assert path.read_text() == keep + "\n" + body
+
     def test_dry_run_leaves_file_unchanged(self, tmp_path):
         original = "{% capture orphan %}x{% endcapture %}\nBody.\n"
         path = tmp_path / "post.md"

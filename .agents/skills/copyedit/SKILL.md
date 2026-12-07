@@ -36,6 +36,7 @@ Do not change word choice, sentence order, paragraph structure, meaning, tone, o
 ### Polish Mode
 
 Follow this prompt and the constraints below:
+
 > Fix errors, make it clearer. Reword to make the arguments and sentences more
 > coherent. Use the same sort of words I'm using, don't substitute fancy
 > synonyms. Maintain my voice.
@@ -65,6 +66,7 @@ After the initial draft, switch to **advisory** mode: diagnose what isn't landin
 - **Offer 2-4 labeled options plus a recommendation** for a given sentence or transition, and let him choose. Do not converge on one rewrite prematurely.
 - **Flag, don't apply, meaning changes.** Any edit that adds interpretation, shifts emphasis, or is a taste call gets flagged for his decision, not applied. Preserve meaning, opinions, humor, and all Liquid tags.
 - **Number your suggestions** so they are easy to reference.
+- **Flag factual errors, not degree.** Report a claim the text contradicts (a wrong name, event, or relationship). Do not flag the author's claims as overstated or understated, and do not suggest hedges, when the text supports his reading. A character's speculation that the plot then bears out counts as support. The interpretation rule in [references/STYLE.md](references/STYLE.md#interpretation-metaphor-voice) governs prose you write, not his claims.
 
 ### Grammar Mode
 
@@ -77,6 +79,7 @@ Read [references/STYLE.md](references/STYLE.md) for the complete style guide. It
 The references in this skill are the authority. They also outrank conventions inferred from the existing posts and reviews. Infer a convention from the corpus only where a reference says to, such as [In-World Nouns](references/STYLE.md#in-world-nouns-are-lowercase). When a reference rule conflicts with corpus precedent, apply the rule and report the conflict so the author can decide whether to revert for consistency.
 
 Key points:
+
 - **Tone**: First-person, conversational but substantive, direct and opinionated
 - **Vocabulary**: Simple, direct words. "great", "fun", "loved"---not "exceptional", "delightful", "adored"
 - **Hedging**: Avoid. Say "I didn't like it" not "I perhaps didn't fully appreciate it"
@@ -105,6 +108,7 @@ Avoid these patterns:
 For book reviews, read [references/BOOK-REVIEWS.md](references/BOOK-REVIEWS.md). For anthologies or short-story collections, also read [references/COLLECTIONS.md](references/COLLECTIONS.md). Treat the structural constraints in those references as requirements.
 
 Key constraints:
+
 - **First paragraph**: Uses inline plugin tags (`{% book_link page.title %}`, `{% author_link page.book_authors %}`, `{% series_text page.series %}`), but no capture variables. This paragraph is pulled out for social media previews, so it must stand alone.
 - **After first paragraph**: `{% capture %}` blocks define template variables, then prose continues using those variables.
 - **Paragraph 2 transition**: Maintain prose flow---do not repeat too much of what paragraph 1 just said. Find a new angle or continue the thought. The author has generally tried to do this already; improve the transition only as much as needed.
@@ -115,6 +119,7 @@ Key constraints:
 Read [references/PLUGINS.md](references/PLUGINS.md) for the full plugin reference before editing Liquid tags.
 
 Common tags you'll encounter:
+
 - `{% book_link "Title" %}` --- link to a book
 - `{% author_link "Name" %}` --- link to an author (supports `possessive`, `link_text=`)
 - `{% series_link "Series" %}` --- link to a series
