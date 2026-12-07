@@ -24,6 +24,9 @@ omemo_fingerprints:
   - device_name: Linux MacBook Gajim
     fingerprint: 11945359 c40ecf1e f76450b9 73831322 c332a606 97d9415a f95c9f1b 63880f5f
     qr_code: null
+  - device_name: MacBook Air Gajim
+    fingerprint: 244d6fcd bce4f2a4 6ef46177 6cec428c 7dbedebd 546be81e 6e54007d caba3265
+    qr_code: /files/omemo/mac-omemo-qr.png
 ---
 
 Below are my OMEMO fingerprints and their corresponding QR codes (where
