@@ -64,13 +64,12 @@ about the proper way to do it.
 [taboo]: https://scp-wiki.wikidot.com/taboo
 
 {{ this_book }} is a pastiche of 19th-century writers---especially {{
-austen_lastname }} and {{ dickens_lastname }}---and is very successful as
-such. {{ the_authors_lastname }} nails the format: it's long, it's split into
-three volumes, its pacing is slow, it tries to capture the entire world in
-prose. And that success is why I didn't love it. I'm not a fan of the
-19th-century novel.
+austen_lastname }} and {{ dickens_lastname }}---and {{ the_authors_lastname }}
+nails the format: it's long, it's split into three volumes, its pacing is
+slow, it tries to capture the entire world in prose. And that success is why I
+didn't love it. I'm not a fan of the 19th-century novel.
 
-Reading the book felt like exercise to me: I would tell myself, "Okay, you
+Reading this book felt like exercise to me: I would tell myself, "Okay, you
 just need to read for 30 minutes and then you can go about your day", like I
 was training for a marathon I didn't particularly want to run. But because I
 was the one who suggested it for my book club, I had to finish.
@@ -79,8 +78,8 @@ There were things I enjoyed during the slog. The characters are excellent,
 especially Norrell. While I initially found him boring (he is the main reason
 the first volume is hard to get through), my opinion changed as he did. I was
 almost gleeful when it looked like he was going to get his comeuppance, sad
-for him when he destroyed his relationship with Strange, his only friend and
-fellow magician, and happy when he found some redemption with Strange after
+for him when he destroyed his relationship with his only friend and fellow
+magician Strange, and happy when he found some redemption with Strange after
 they were cursed together.
 
 I also enjoyed how this book incorporates motifs from folklore, especially
@@ -119,18 +118,18 @@ regional politics feel further from my life than actual magic.
 {{ this_book }} reminded me of a few other works. The power of names features
 in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
 }} {{ nine_billion_names }}. The way magic prevents things from being
-perceived or remembered, such as the cat that still visits Strange's house
-even though no one else can find it, or how Mr. Segundus can't remember the
-details of his visit to Hurtfew Abbey, is similar to antimemes from {{ qntms
-}} {{ antimemetics }}.[^taboo] Norrell's claim that magicians are always
+perceived or remembered, such as how a magicians house becomes impossible to
+find once they're gone (except for cats), or how Mr. Segundus can't remember
+the details of his visit to Hurtfew Abbey, is similar to antimemes from {{
+qntms }} {{ antimemetics }}.[^taboo] Norrell's claim that magicians are always
 tempted to put their power into rings, which are inevitably lost, is a subtle
 nod to {{ tolkiens_lastname }} {{ the_lord_of_the_rings }}. The threatening
 forest, where the trees are almost more dangerous than the inhabitants, is
 like the Wild Wood in {{ grahames_lastname }} {{ the_wind_in_the_willows }},
 and so is the structure of loosely connected episodes. {{
 the_authors_lastname_possessive }} almost complete lack of magical rules is
-the opposite of {{ sandersons_lastname }} magic system in {{ mistborn }} and
-his other series. The mix of a Regency social novel with fantastical elements
+the opposite of {{ sandersons_lastname }} magic system in his {{ mistborn }}
+and other series. The mix of a Regency social novel with fantastical elements
 reminded me of {{ grahame_smiths_lastname }} {{ pride_and_zombies }}. The
 King's Roads taking the form of a giant, dilapidated house with canals and
 bridges is similar to {{ the_authors_lastname_possessive }} own {{ piranesi
