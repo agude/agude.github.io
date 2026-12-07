@@ -96,16 +96,22 @@ def find_unused_captures(content):
 
 
 def remove_blocks(content, matches):
-    """Return `content` without the matched blocks and each block's newline."""
-    pieces = []
+    """Return `content` without the matched blocks and each block's newline.
+
+    When removing a group of blocks leaves a blank line directly after
+    another blank line, the extra blank line is dropped too. Only these
+    gaps change: blank-line runs elsewhere in the file are kept as written.
+    """
+    output = ""
     position = 0
     for match in sorted(matches, key=lambda m: m.start()):
-        pieces.append(content[position : match.start()])
+        output += content[position : match.start()]
         position = match.end()
         if content.startswith("\n", position):
             position += 1
-    pieces.append(content[position:])
-    return "".join(pieces)
+        if output.endswith("\n\n") and content.startswith("\n", position):
+            position += 1
+    return output + content[position:]
 
 
 def process_file(file_path, dry_run=True):
