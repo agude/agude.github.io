@@ -15,7 +15,6 @@ awards:
   - locus
 same_as_urls:
   - "https://en.wikipedia.org/wiki/Jonathan_Strange_%26_Mr_Norrell"
-  - "http://www.jonathanstrange.com/"
   - "https://www.goodreads.com/work/editions/3921305"
   - "https://openlibrary.org/works/OL5703428W"
   - "https://www.isfdb.org/cgi-bin/title.cgi?153332"
