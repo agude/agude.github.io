@@ -119,14 +119,14 @@ regional politics feel further from my life than actual magic.
 in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
 }} {{ nine_billion_names }}. The way magic prevents things from being
 perceived or remembered, such as how a magicians house becomes impossible to
-find once they're gone (except for cats), or how Mr. Segundus can't remember
-the details of his visit to Hurtfew Abbey, is similar to antimemes from {{
-qntms }} {{ antimemetics }}.[^taboo] Norrell's claim that magicians are always
-tempted to put their power into rings, which are inevitably lost, is a subtle
-nod to {{ tolkiens_lastname }} {{ the_lord_of_the_rings }}. The threatening
-forest, where the trees are almost more dangerous than the inhabitants, is
-like the Wild Wood in {{ grahames_lastname }} {{ the_wind_in_the_willows }},
-and so is the structure of loosely connected episodes. {{
+find once they're gone, or how Mr. Segundus can't remember the details of his
+visit to Hurtfew Abbey, is similar to antimemes from {{ qntms }} {{
+antimemetics }}.[^taboo] Norrell's claim that magicians are always tempted to
+put their power into rings, which are inevitably lost, is a subtle nod to {{
+tolkiens_lastname }} {{ the_lord_of_the_rings }}. The threatening forest,
+where the trees are almost more dangerous than the inhabitants, is like the
+Wild Wood in {{ grahames_lastname }} {{ the_wind_in_the_willows }}, and so is
+the structure of loosely connected episodes. {{
 the_authors_lastname_possessive }} almost complete lack of magical rules is
 the opposite of {{ sandersons_lastname }} magic system in his {{ mistborn }}
 and other series. The mix of a Regency social novel with fantastical elements
