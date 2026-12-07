@@ -159,13 +159,13 @@ never gives his name, and we never learn it.[^atu]
 [atu_wiki]: https://en.wikipedia.org/wiki/Aarne%E2%80%93Thompson%E2%80%93Uther_Index
 
 Magic in this book is very precise about names. Strange is cursed into
-darkness, but because the curse is directed at "the English Magician" instead
+darkness, but because the curse is directed at "the English magician" instead
 of his true name, it snares Norrell too once he gets close. Similarly, Strange
 and Norrell attempt to locate the Raven King, John Uskglass, by referring to
 him as "the nameless slave", but find Stephen Black, the former slave and now
 servant of Sir Walter Pole. Uskglass and Black are paired in more ways than
 their lack of a name. Neither was christened with their true name, which
-allows the fairies to kidnap them and force them to serve (another idea from
+allows fairies to kidnap them and force them to serve (another idea from
 folklore). Both become human kings in the land of Faerie. And both cross
 boundaries that {{ the_authors_lastname }} explores in this book: Uskglass
 between the world and Faerie, and Black between servant and gentry.
@@ -181,19 +181,19 @@ in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
 perceived or remembered, such as the cat that still visits Strange's house
 even though no one else can find it, or how Mr. Segundus can't remember the
 details of his visit to Hurtfew Abbey, is similar to antimemes from {{ qntms
-}} {{ antimemetics }}.[^taboo] When Norrell explains that magicians are always
-tempted to put their power into rings, which are inevitably lost, it's a
-subtle nod to {{ tolkiens_lastname }} {{ the_lord_of_the_rings }}. The
-threatening forest, where the trees are almost more dangerous than the
-inhabitants, is like the Wild Wood in {{ grahames_lastname }} {{
-the_wind_in_the_willows }}, and so is the structure of loosely connected
-episodes. {{ the_authors_lastname_possessive }} almost complete lack of
-magical rules is the opposite of {{ sandersons_lastname }} magic system in {{
-mistborn }} and his other series. The mix of a Regency social novel with
-fantastical elements reminded me of {{ grahame_smiths_lastname }} {{
-pride_and_zombies }}. The King's Roads taking the form of a giant, dilapidated
-house with canals and bridges is similar to {{ the_authors_lastname_possessive
-}} own {{ piranesi }}.
+}} {{ antimemetics }}.[^taboo] Norrell's claim that magicians are always
+tempted to put their power into rings, which are inevitably lost, is a subtle
+nod to {{ tolkiens_lastname }} {{ the_lord_of_the_rings }}. The threatening
+forest, where the trees are almost more dangerous than the inhabitants, is
+like the Wild Wood in {{ grahames_lastname }} {{ the_wind_in_the_willows }},
+and so is the structure of loosely connected episodes. {{
+the_authors_lastname_possessive }} almost complete lack of magical rules is
+the opposite of {{ sandersons_lastname }} magic system in {{ mistborn }} and
+his other series. The mix of a Regency social novel with fantastical elements
+reminded me of {{ grahame_smiths_lastname }} {{ pride_and_zombies }}. The
+King's Roads taking the form of a giant, dilapidated house with canals and
+bridges is similar to {{ the_authors_lastname_possessive }} own {{ piranesi
+}}.
 
 [^taboo]:
     Another story from the SCP universe, {{ taboo_link }}, has a great take on
