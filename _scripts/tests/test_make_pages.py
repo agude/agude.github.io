@@ -14,9 +14,27 @@ class TestNormalizeFilename:
         assert normalize_filename("O'Brien") == "o_brien"
         assert normalize_filename("Name-With-Hyphens") == "name-with-hyphens"  # hyphens preserved
 
-    def test_replaces_ampersand_with_and(self):
+    def test_replaces_spaced_ampersand_with_and(self):
         assert normalize_filename("Strange & Norrell") == "strange_and_norrell"
         assert normalize_filename("Fafhrd & the Gray Mouser") == "fafhrd_and_the_gray_mouser"
+        assert normalize_filename("Strange\t&\u00a0Norrell") == "strange_and_norrell"
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "Strange&Norrell",
+            "Strange &Norrell",
+            "Strange& Norrell",
+            "& Norrell",
+            "Strange &",
+            "Strange && Norrell",
+            "Strange & & Norrell",
+            "Strange &amp; Norrell",
+        ],
+    )
+    def test_rejects_ampersand_without_whitespace_on_both_sides(self, name):
+        with pytest.raises(ValueError, match="without whitespace on both sides"):
+            normalize_filename(name)
 
     def test_collapses_multiple_underscores(self):
         assert normalize_filename("Name   With   Spaces") == "name_with_spaces"
@@ -98,3 +116,21 @@ class TestWritePagesYaml:
         fm = yaml.safe_load(page.read_text(encoding="utf-8").strip("-\n"))
         assert fm["title"] == item
         assert item in fm["description"]
+
+
+class TestMainAmpersandError:
+    def test_bad_name_exits_before_writing_any_page(self, tmp_path, monkeypatch, capsys):
+        books = tmp_path / "_books"
+        books.mkdir()
+        (books / "book.md").write_text(
+            '---\nbook_authors: "Susanna Clarke"\nseries: "Strange&Norrell"\n---\n',
+            encoding="utf-8",
+        )
+        monkeypatch.setattr("sys.argv", ["make_pages.py", "--project-root", str(tmp_path)])
+
+        with pytest.raises(SystemExit) as exc:
+            make_pages.main()
+
+        assert exc.value.code == 1
+        assert "'Strange&Norrell' has an '&' without whitespace" in capsys.readouterr().err
+        assert not (tmp_path / "books").exists()

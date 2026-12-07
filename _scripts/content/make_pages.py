@@ -67,10 +67,18 @@ def find_project_root() -> Path:
     return Path(result.stdout.strip())
 
 
+_SPACED_AMPERSAND = re.compile(r"\s&\s")
+
+
 def normalize_filename(name: str) -> str:
-    """Normalize a string for use as a filename."""
-    s = name.lower()
-    s = s.replace("&", " and ")
+    """Normalize a string for use as a filename.
+
+    An "&" with whitespace on both sides becomes "and". Any other "&"
+    ("S&N", "S &", "S && N", "S &amp; N") raises ValueError.
+    """
+    s = _SPACED_AMPERSAND.sub(" and ", name.lower())
+    if "&" in s:
+        raise ValueError(f"{name!r} has an '&' without whitespace on both sides.")
     s = re.sub(r"[^\w\-_]+", "_", s)
     s = re.sub(r"_+", "_", s)
     return s.strip("_")
@@ -175,8 +183,15 @@ def main() -> None:
         print(f"Error: {book_dir} does not exist.", file=sys.stderr)
         sys.exit(1)
 
-    known_authors = build_known_authors(author_dir)
-    all_authors, all_series = extract_metadata_from_books(book_dir)
+    try:
+        known_authors = build_known_authors(author_dir)
+        all_authors, all_series = extract_metadata_from_books(book_dir)
+        # Check every name before writing any page, so an error leaves no partial output.
+        for name in [*all_authors, *all_series]:
+            normalize_filename(name)
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
     new_authors = [a for a in all_authors if normalize_filename(a) not in known_authors]
 
