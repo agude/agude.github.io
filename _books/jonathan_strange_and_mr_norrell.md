@@ -6,7 +6,8 @@ series: "Strange & Norrell"
 book_number: 1
 is_anthology: false
 rating: 2
-image: /books/covers/jonathan_strange_mr_norrell.jpg
+image: /books/covers/jonathan_strange_and_mr_norrell.jpg
+redirect_from: /books/jonathan_strange_mr_norrell/
 wikidata_qid: Q1474920
 isbn: 978-0-7475-7055-4
 date_published: 2004-09-08
