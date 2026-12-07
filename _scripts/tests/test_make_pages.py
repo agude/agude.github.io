@@ -14,6 +14,10 @@ class TestNormalizeFilename:
         assert normalize_filename("O'Brien") == "o_brien"
         assert normalize_filename("Name-With-Hyphens") == "name-with-hyphens"  # hyphens preserved
 
+    def test_replaces_ampersand_with_and(self):
+        assert normalize_filename("Strange & Norrell") == "strange_and_norrell"
+        assert normalize_filename("Fafhrd & the Gray Mouser") == "fafhrd_and_the_gray_mouser"
+
     def test_collapses_multiple_underscores(self):
         assert normalize_filename("Name   With   Spaces") == "name_with_spaces"
 

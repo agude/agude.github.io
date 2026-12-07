@@ -70,6 +70,7 @@ def find_project_root() -> Path:
 def normalize_filename(name: str) -> str:
     """Normalize a string for use as a filename."""
     s = name.lower()
+    s = s.replace("&", " and ")
     s = re.sub(r"[^\w\-_]+", "_", s)
     s = re.sub(r"_+", "_", s)
     return s.strip("_")
