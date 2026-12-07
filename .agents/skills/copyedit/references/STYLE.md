@@ -84,6 +84,10 @@ reviews, not correctness in isolation.
 ## Punctuation & Mechanics
 
 - **Oxford comma**: Always use it
+- **Lists without "and"**: The author often omits the "and" before the last
+  item ("it's long, it's split into three volumes, its pacing is slow, it tries
+  to capture the entire world in prose") because it reads faster. Do not add
+  the "and". The Oxford comma rule applies only when a list ends with "and".
 - **Logical quotation**: Punctuation falls outside closing quotation marks unless it is part of the quoted content.
 - **Em-dashes**: Use sparingly. Do not add unless it significantly improves the prose.
 - **Contractions**: Use naturally (don't, isn't, I've), but don't insert too
