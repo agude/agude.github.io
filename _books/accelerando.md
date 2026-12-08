@@ -65,7 +65,7 @@ scatter across a solar system slowly being converted into computronium.
 
 {{ this_book }} is about time and how fast change can come, but it is also a
 book solidly frozen in time. It was written from a corner of the geek internet
-that only existed from 2000--2005 on small forums and on Slashdot. It marks
+that only existed from 2000 to 2005 on small forums and on Slashdot. It marks
 itself as such with shibboleths like IP rights, music piracy, Bill Gates and
 Microsoft. At the time, {{ this_book }} must have seemed like an eminently
 possible future, but the smartphone and cloud computing a few years later blew
@@ -84,7 +84,7 @@ Commons, which used the protections of legal code to expand the rights of
 users rather than restrict them.
 
 {{ the_authors_lastname }} is fascinated with what constitutes the self.
-Manfred slowly bleeds his "self" into his glasses and external memories until
+Manfred slowly bleeds his "self" into his glasses and external memories until,
 by the third chapter, they are more Manfred than he is. When a thief steals
 them, the _thief becomes Manfred_ while the real human struggles to remember
 who he is. Lobsters are digitized and conscious;[^lobsters] Aineko isn't until
@@ -117,33 +117,34 @@ book already feels dated.
 [de Chardin]: https://en.wikipedia.org/wiki/Pierre_Teilhard_de_Chardin
 [op]: https://en.wikipedia.org/wiki/Omega_Point
 
-In the end, I just didn't enjoy {{ this_book }}. As a fix-up, the stories
-don't really come together into a whole; each feels disconnected, so there is
-no real payoff. {{ the_authors_lastname_possessive }} goal was to write a book
-set in the singularity, something {{ vinge }} said was impossible. But he
-failed. {{ this_book }} _isn't_ really set in the singularity; it's sampling
-the singularity at 9 different points, but each point is static. And finally,
-for a book about how fast things move, it's stuck in the past, reading now
-more like retrofuturism. I would have loved it in 2005.
+In the end, I just didn't enjoy {{ this_book }}. Because it's a fix-up, the
+stories don't really come together into a whole; each feels disconnected, so
+there is no real payoff. {{ the_authors_lastname_possessive }} goal was to
+write a book set in the singularity, something {{ vinge }} said was
+impossible. But he failed. {{ this_book }} _isn't_ really set in the
+singularity; it's sampling the singularity at 9 different points, but each
+point is static. And finally, for a book about how fast things move, it's
+stuck in the past, reading now more like retrofuturism. I would have loved it
+in 2005.
 
-{{ this_book }} reminded me of many other books. Its closest cousin is {{
-rajaniemis_lastname }} {{ jean_le_flambeur }} series: both are set in
-post-human solar systems obsessed with identity, memory, and what makes "you"
-when minds can be copied and edited; both feature cryptographic control over
-who remembers what. The identity questions also echo {{ wattss_lastname }} {{
-firefall }}, which explores the many configurations a mind can take, and {{
-qntms }} {{ lena }}, which follows the ethics of uploading to their bleak
-conclusion. Pierre deleting his backups before committing suicide to make his
-death permanent is the same choice Masaq' Orbital makes in {{ bankss_lastname
-}} {{ look_to_windward }}. The dead in the final chapter, snapshots run
-forward from a fixed point for each conversation, are like the half-life state
-in {{ dicks_lastname }} {{ ubik }}. The Saturn festival feels lifted from {{
-the_authors_lastname_possessive }} own {{ eschaton }} series, where a
-traveling singularity disrupts every society it touches. {{ martines_lastname
-}} {{ a_memory_called_empire }} shares the same interest in how societies
-structure themselves and who belongs. And {{ vinges_lastname }} {{
-zones_of_thought }} looms over everything, with the sentient network packets
-as a direct nod to {{ a_fire_upon_the_deep }}.
+{{ this_book }} reminded me of many other books. It is clearly a huge
+influence on {{ rajaniemis_lastname }} {{ jean_le_flambeur }} series: both are
+set in a post-human solar system where identity, memory, and questions around
+what makes you "you" when minds can be copied and edited are central; both
+feature cryptographic control over who remembers what. The identity questions
+also show up in {{ wattss_lastname }} {{ firefall }}, which explores the many
+configurations a mind can take, and {{ qntms }} {{ lena }}, which follows the
+ethics of uploading to their bleak conclusion. Pierre deleting his backups
+before committing suicide to make his death permanent is the same choice
+Masaq' Orbital makes in {{ bankss_lastname }} {{ look_to_windward }}. The dead
+in the final chapter, snapshots run forward from a fixed point for each
+conversation, are like the half-life state in {{ dicks_lastname }} {{ ubik }}.
+The Saturn festival is right out of {{ the_authors_lastname_possessive }} own
+{{ eschaton }} series, where a traveling singularity disrupts every
+civilization it touches. {{ martines_lastname }} {{ a_memory_called_empire }}
+has the same interest in how societies structure themselves and who belongs.
+And {{ vinges_lastname }} {{ zones_of_thought }} looms over everything, with
+the sentient network packets as a direct nod to {{ a_fire_upon_the_deep }}.
 
 {{ this_book }} sat on my shelf for 20 years, and I was excited to finally get
 to it. I love {{ the_authors_lastname_possessive }} {{ a_colder_war
