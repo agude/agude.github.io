@@ -23,16 +23,10 @@ footer {
   overflow-wrap: break-word;
 }
 
+// Beside the 14rem sidebar.
 @media (min-width: $sidebar-appear-breakpoint) {
   .content {
     max-width: 44rem;
-    margin-left: 17rem;
-    margin-right: 2rem;
-  }
-}
-
-@media (min-width: $more-space-breakpoint) {
-  .content {
     margin-left: 18rem;
     margin-right: 4rem;
   }

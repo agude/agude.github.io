@@ -89,14 +89,17 @@
   // overflow must stay visible so the ::before bridge is not clipped.
 }
 
-// rem, not em: previews inside card text would otherwise shrink with its
-// smaller font, and BookPreviewRenderer's `sizes` (80px, 100px from 38em)
-// assumes the root font size.
+// px, not rem or em: the root size is fluid, card text is smaller, and
+// BookPreviewRenderer's `sizes` (80px, 100px from 38em) names these widths.
 img.book-link-preview-cover {
   float: right;
-  width: 5rem;
+  width: 80px;
   height: auto;
   margin: 0 0 0.4em 0.6em;
+
+  @media (min-width: $large-breakpoint) {
+    width: 100px;
+  }
 }
 
 .book-link-preview-text {

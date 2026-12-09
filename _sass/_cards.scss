@@ -1,13 +1,18 @@
 // Use 'variables' and make its members available globally in this file
 @use "variables" as *;
 
-// Card Grid - semantic list container
+// Card Grid - semantic list container.
+//
+// The list is the container its cards query, so a card's layout follows the
+// list's own width, not the window's. Its two columns (image, text) are
+// shared by every card through subgrid, so book and article text start at
+// the same x.
 .card-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  container: cards / inline-size;
+  display: grid;
+  grid-template-columns: $card-image-width 1fr;
+  column-gap: 1em;
   background-color: unset;
-  align-items: stretch;
   border: none;
   border-radius: 0;
   padding: 0;
@@ -19,7 +24,9 @@
 .article-card,
 .book-card {
   display: grid;
-  grid-gap: 1em;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 1em;
   align-items: start;
   padding: 1.25em 0;
   border-bottom: 1px solid var(--hairline-color);
@@ -36,25 +43,26 @@
   border-bottom: none;
 }
 
-// Stacked layout image constraint (narrow screens)
-.card-image,
-.card-book-cover {
-  max-width: 50%;
+// Stacked by default: the image sits above the text, and both span the card.
+// Landscape images fill the card; covers stay at the image-column width.
+.card-grid > li > .card-element {
+  grid-column: 1 / -1;
 }
 
-// Card-specific ratios (wide screens)
-@media (min-width: $more-space-breakpoint) {
-  .article-card {
-    grid-template-columns: 1fr 2fr;
+.card-book-cover {
+  max-width: $card-image-width;
+}
+
+// Beside the text once the list is wide enough for a readable text column.
+// Image `sizes` (ArticleCardRenderer::IMAGE_SIZES) depend on this width.
+@container cards (width >= #{$card-row-min-width}) {
+  .card-grid > li > .card-image,
+  .card-grid > li > .card-book-cover {
+    grid-column: 1;
   }
 
-  .book-card {
-    grid-template-columns: 1fr 3fr;
-  }
-
-  .card-image,
-  .card-book-cover {
-    max-width: none;
+  .card-grid > li > .card-text:not(:only-child) {
+    grid-column: 2;
   }
 }
 
@@ -82,14 +90,16 @@
 }
 
 @media print {
+  .card-grid {
+    grid-template-columns: 8em 1fr;
+  }
+
   .book-card,
   .article-card {
-    grid-template-columns: 8em 1fr;
     padding: 0.5em 0;
   }
 
-  .card-book-cover,
-  .card-image {
+  .card-book-cover {
     max-width: none;
   }
 }

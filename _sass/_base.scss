@@ -32,17 +32,14 @@ html {
   line-height: $root-line-height;
   margin: 0;
   padding: 0;
-
-  @media (min-width: $sidebar-appear-breakpoint) {
-    font-size: $small-screen-root-font-size;
-  }
-  @media (min-width: $font-size-increase-breakpoint) {
-    font-size: $root-font-size;
-  }
-  @media (min-width: $large-breakpoint) {
-    font-size: $root-font-size;
-  }
-
+  // Grows from the user's font size at 24em wide to 125% of it at 38em,
+  // then stays there. The em terms keep the user's setting and zoom in
+  // charge; only the slope uses vw. Line: 1em at 24em, 1.25em at 38em.
+  font-size: clamp(
+    #{$small-screen-root-font-size},
+    0.5714em + 1.7857vw,
+    #{$root-font-size}
+  );
 }
 
 body {
@@ -293,10 +290,10 @@ blockquote {
     margin-bottom: 0;
   }
 
-  @media (min-width: $large-top-bar-breakpoint) {
-    padding-right: 5rem;
-    padding-left: 1.25rem;
-  }
+  // Percent padding follows the column width: about 1rem on a phone,
+  // capped at 5rem on a wide page.
+  padding-right: clamp(1rem, 16%, 5rem);
+  padding-left: 1.25rem;
 }
 
 // Markdown footnotes

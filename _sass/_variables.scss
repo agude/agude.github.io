@@ -125,12 +125,17 @@ $legal-font-size: 0.625rem;
 $small-font-size: 0.75rem;
 $table-font-size: 0.85rem;
 
-// Screen Widths for transformations
-$large-top-bar-breakpoint: 30em;
-$large-breakpoint: 38em;
-$sidebar-appear-breakpoint: 48em;
-$more-space-breakpoint: 64em;
-$font-size-increase-breakpoint: 58em;
+// Screen widths for structural changes only. Sizes change fluidly with
+// clamp() instead of stepping at a breakpoint.
+$large-breakpoint: 38em;           // book cover floats beside the review
+$sidebar-appear-breakpoint: 64em;  // top bar becomes the fixed sidebar
+
+// Cards (_cards.scss) respond to their list's width, not the window's.
+// The image column is px, not rem: the root size is fluid, and card image
+// `sizes` (ArticleCardRenderer, BookCardRenderer) name its fixed width.
+$card-image-width: 180px;
+// The narrowest list that puts the image beside the text.
+$card-row-min-width: 26rem;
 
 // The approximate viewport height below which the sidebar portrait
 // should be hidden to prevent overlapping with nav content.

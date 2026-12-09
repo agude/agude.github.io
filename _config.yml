@@ -168,20 +168,22 @@ sass:
 
 # Smaller WebP copies of book covers, offered through srcset. Widths and
 # sizes come from `make check-images`, which measures every cover slot:
-# card covers span 123-352 CSS px, and the lead cover is 15em (240 px below
-# 38em, 300 px above, as the root font size changes). 150 serves the
-# narrowest cards at 1x; 750 serves the widest at 2x. Built and cached by
-# ImageDerivatives (_plugins/src/infrastructure/).
+# card covers are 172 CSS px, hover-preview covers 80 or 100 px, and the
+# lead cover is 240 px below 38em and 300 px above (_books.scss). 150
+# serves preview covers at 1x; 750 serves the lead cover at 2x. Built and
+# cached by ImageDerivatives (_plugins/src/infrastructure/).
 image_derivatives:
   - source_dir: books/covers
     widths: [150, 300, 600, 750]
     sizes: "(min-width: 38em) 300px, 240px"
   # Post lead images. `sizes` is the #lead-image slot (measured): the
-  # column width, 840px once the content stops growing. Article cards state
-  # their own `sizes` (ArticleCardRenderer).
+  # column width. Below 64em the top bar leaves the full window, less the
+  # page padding, up to the 720px column cap (from 47.5em). From 64em the
+  # sidebar takes 480px, up to 840px once the content stops growing.
+  # Article cards state their own `sizes` (ArticleCardRenderer).
   - front_matter: posts
     widths: [150, 300, 600, 900, 1200, 1680]
-    sizes: "(min-width: 82.5em) 840px, (min-width: 64em) calc(100vw - 480px), (min-width: 48em) calc(100vw - 420px), (min-width: 38em) calc(100vw - 40px), calc(100vw - 32px)"
+    sizes: "(min-width: 82.5em) 840px, (min-width: 64em) calc(100vw - 480px), (min-width: 47.5em) 720px, (min-width: 38em) calc(100vw - 40px), calc(100vw - 32px)"
 
 # Compress HTML https://jch.penibelst.de/
 compress_html:

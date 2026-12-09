@@ -6,7 +6,9 @@
 .book-cover-float-container {
   float: none;
   margin: 0 0 1.5rem 0;
-  width: 15em;
+  // px, not rem: the root size is fluid, and the cover's `sizes`
+  // (_config.yml image_derivatives) names these two widths.
+  width: 240px;
   max-width: 100%;
 }
 
@@ -22,6 +24,7 @@
   .book-cover-float-container {
     float: right;
     margin: 0.25rem 0 1rem 2rem;
+    width: 300px;
   }
 }
 
