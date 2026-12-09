@@ -27,6 +27,7 @@ Run from _scripts/:
 """
 
 import argparse
+import html
 import json
 import os
 import re
@@ -113,6 +114,23 @@ class PublishError(Exception):
 _CONFIG_FILE = Path(__file__).parent.parent.parent / "_config.yml"
 
 POST_FILENAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
+
+# Mirrors TextProcessingUtils.markdown_title_text and plain_title_text in the
+# Ruby build, so the record title matches the site's meta tags.
+_TITLE_BR_RE = re.compile(r"\s*<br\s*/?\s*>\s*", re.IGNORECASE)
+_TITLE_TAG_RE = re.compile(r"</?[a-zA-Z][^>]*>")
+
+
+def _plain_title(title: object) -> str:
+    """Return a front matter title as plain text for a standard.site record.
+
+    Bluesky shows the record title as literal text, so an entity such as
+    &nbsp; or a <br> would appear on the card. <br> becomes one space, other
+    tags are dropped, and entities are decoded.
+    """
+    text = _TITLE_BR_RE.sub(" ", str(title or ""))
+    return html.unescape(_TITLE_TAG_RE.sub("", text))
+
 
 MANAGED_FIELDS = frozenset({"$type", "site", "path", "title", "description", "tags", "publishedAt"})
 
@@ -216,7 +234,7 @@ def parse_post(path: Path, site_time: datetime | None = None) -> dict | None:
     record: dict[str, Any] = {
         "$type": "site.standard.document",
         "path": f"/blog/{_slugify(slug)}/",
-        "title": str(fm.get("title") or ""),
+        "title": _plain_title(fm.get("title")),
     }
 
     if "date" in fm and fm["date"] is not None:
@@ -324,7 +342,7 @@ def parse_book(path: Path, books_dir: Path, site_time: datetime | None = None) -
     record: dict[str, Any] = {
         "$type": "site.standard.document",
         "path": f"/books/{path.stem}/",
-        "title": str(fm.get("title") or ""),
+        "title": _plain_title(fm.get("title")),
         "tags": ["book-reviews"],
     }
 

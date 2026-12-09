@@ -21,6 +21,7 @@ from atproto.publish import (
     _extract_frontmatter_strict,
     _extract_rkey,
     _get_env,
+    _plain_title,
     _records_differ,
     get_publication_uri,
     init_publication,
@@ -233,6 +234,45 @@ class TestParsePost:
         rec = parse_post(f)
         assert rec is not None
         assert rec["$type"] == "site.standard.document"
+
+    def test_title_entity_decoded_for_record(self, tmp_path: Path) -> None:
+        # Bluesky shows the record title as literal text, so &nbsp; must be decoded.
+        f = tmp_path / "2020-03-30-cleverly_worst_code.md"
+        f.write_text('---\ntitle: "My Terribly Clever(ly&nbsp;Terrible) Code"\n---\n')
+        rec = parse_post(f)
+        assert rec is not None
+        assert rec["title"] == "My Terribly Clever(ly\u00a0Terrible) Code"
+
+    def test_title_br_becomes_space_for_record(self, tmp_path: Path) -> None:
+        f = tmp_path / "2021-05-31-the_data_science_split.md"
+        f.write_text('---\ntitle: "The Data Science Split: <br>From Unicorns to Teams"\n---\n')
+        rec = parse_post(f)
+        assert rec is not None
+        assert rec["title"] == "The Data Science Split: From Unicorns to Teams"
+
+
+# ---------------------------------------------------------------------------
+# Plain-text titles for standard.site records
+# ---------------------------------------------------------------------------
+
+
+class TestPlainTitle:
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Plain title", "Plain title"),
+            ("Jonathan Strange & Mr Norrell", "Jonathan Strange & Mr Norrell"),
+            ("x&mdash;y", "x\u2014y"),
+            ("Line One<br>Line Two", "Line One Line Two"),
+            ("Line One <BR/> Line Two", "Line One Line Two"),
+            ("A<br / >B", "A B"),
+            ("a < b", "a < b"),
+            ("<em>Emphasis</em> kept as text", "Emphasis kept as text"),
+            (None, ""),
+        ],
+    )
+    def test_plain_title(self, title: object, expected: str) -> None:
+        assert _plain_title(title) == expected
 
 
 # ---------------------------------------------------------------------------
@@ -1435,6 +1475,13 @@ class TestParseBook:
         rec = parse_book(f, tmp_path)
         assert rec is not None
         assert "publishedAt" not in rec
+
+    def test_title_entity_decoded_for_record(self, tmp_path: Path) -> None:
+        f = tmp_path / "book.md"
+        f.write_text('---\ntitle: "Clever&nbsp;Book"\ndate: 2025-01-01\n---\n')
+        rec = parse_book(f, tmp_path)
+        assert rec is not None
+        assert rec["title"] == "Clever\u00a0Book"
 
     def test_fixed_book_reviews_tag(self, tmp_path: Path) -> None:
         f = tmp_path / "book.md"

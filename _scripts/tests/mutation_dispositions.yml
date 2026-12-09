@@ -40,8 +40,8 @@ functions:
   x_validate_documents: 54c02d48d6a2
   x_init_publication: eb374c4936b4
   x__reverse_sweep_errors: c34f6c102622
-  x_parse_post: 7c28d8697043
-  x_parse_book: 79a8df574476
+  x_parse_post: fbda5c70c73e
+  x_parse_book: c10c5a7cbb15
   x_is_future: 2baa2803e969
   x_parse_site_time: 9749dc84723c
   x__slugify: f3da2f0fea26
