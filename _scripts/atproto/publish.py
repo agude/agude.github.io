@@ -131,6 +131,7 @@ def _plain_title(title: object) -> str:
     text = _TITLE_BR_RE.sub(" ", str(title or ""))
     return html.unescape(_TITLE_TAG_RE.sub("", text))
 
+
 MANAGED_FIELDS = frozenset({"$type", "site", "path", "title", "description", "tags", "publishedAt"})
 
 # Publication fields the pipeline manages; values come from _config.yml so
