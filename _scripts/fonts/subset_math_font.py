@@ -43,6 +43,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from font_names import write_names
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
@@ -113,15 +114,7 @@ def rename(font: TTFont, source_version: str) -> None:
         14: LICENSE_URL,
         16: FAMILY,
     }
-    name_table = font["name"]
-    for name_id, text in names.items():
-        name_table.setName(text, name_id, 3, 1, 0x409)  # Windows, Unicode BMP, English
-        name_table.setName(text, name_id, 1, 0, 0)  # Macintosh, Roman, English
-    cff = font["CFF "].cff
-    cff.fontNames = [POSTSCRIPT_NAME]
-    top = cff.topDictIndex[0]
-    top.FullName = FAMILY
-    top.FamilyName = FAMILY
+    write_names(font, names)
 
 
 def build(source: Path, output: Path) -> None:
