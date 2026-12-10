@@ -169,3 +169,6 @@ __pycache__/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+
+# Claude desktop app dev-server config; holds a machine-specific path
+.claude/launch.json

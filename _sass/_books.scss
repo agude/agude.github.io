@@ -38,6 +38,14 @@
   margin-bottom: 0.5em;
 }
 
+// ★ and ☆ from "Gude Stars" (_star_font.scss), so every platform draws the
+// same matched pair. font-synthesis: none keeps a bold heading, such as a
+// ranked-list <h2>, from smearing the outlines with fake bold.
+.book_star {
+  font-family: "Gude Stars", $root-font-family;
+  font-synthesis: none;
+}
+
 // Book list navigation
 .book-nav {
   display: flex;
