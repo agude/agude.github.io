@@ -1,11 +1,11 @@
 ---
-date: 2026-09-13
+date: 2026-12-09
 title: The Algebraist
 book_authors: Iain M. Banks
 series: null
 book_number: 1
 is_anthology: false
-rating: null
+rating: 4
 image: /books/covers/the_algebraist.jpg
 wikidata_qid: Q901913
 isbn: 978-1-84149-155-4
