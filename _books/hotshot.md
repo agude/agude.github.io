@@ -1,5 +1,5 @@
 ---
-date: 2026-12-10
+date: 2026-12-10 17:44:05 -0800
 title: Hotshot
 book_authors: Peter Watts
 series: Sunflower Cycle
