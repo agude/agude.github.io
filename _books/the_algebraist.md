@@ -1,5 +1,5 @@
 ---
-date: 2026-12-09
+date: 2026-12-09 19:53:46 -0800
 title: The Algebraist
 book_authors: Iain M. Banks
 series: null
