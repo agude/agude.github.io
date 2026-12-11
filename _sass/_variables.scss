@@ -33,8 +33,8 @@ $root-line-height: 1.5;
 // at use time and fall back to `unset`; no fallback is shipped (Baseline:
 // Widely available).
 //
-// The dark values are AA-checked starting points, not final taste — see
-// _tests/src/test_dark_mode_contrast.rb for the pairs it enforces.
+// See _scripts/ci/check_color_scheme.py for the contrast pairs checked
+// against computed colors in both schemes.
 //
 // $sidebar-color-value is injected by assets/css/main.scss's `@use ... with`
 // from `site.theme_color` (_config.yml), so :root bakes the configured

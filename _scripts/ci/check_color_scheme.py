@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the built site switches colors between light and dark schemes.
+"""Check color switching and text contrast in light and dark schemes.
 
 The color tokens in `_sass/_variables.scss` are `light-dark()` values, which
 resolve against the `color-scheme` an element inherits. If `:root` loses
@@ -17,7 +17,8 @@ first matching element. A probe fails when:
 - it is the page background and does not equal `white` (light) or
   `theme_color_dark` from `_config.yml` (dark).
 
-A probe that matches no page also fails, so no probe goes unchecked.
+Text must clear the contrast minimum on its paired backgrounds. Every probe
+and every contrast pair must be measured on at least one page.
 
 Exit codes: 0 when every check passes, 1 when any fails, 2 on bad input or
 when a page does not load with status 200.
@@ -76,6 +77,7 @@ PAGE_BACKGROUND = Probe("page background", "body", "background-color")
 # schemes by design.
 PROBES = (
     PAGE_BACKGROUND,
+    Probe("muted text", ".markdown-alt-link", "color", ("main",)),
     Probe("body text", "body", "color"),
     Probe("content link", "a", "color", ("main", "p")),
     Probe("heading", "h2", "color", ("main",)),
@@ -113,6 +115,62 @@ class Reading:
     probe: Probe
     light: str
     dark: str
+
+
+# Minimum contrast for normal text. Preserve three existing light-mode
+# exceptions until the palette is updated. Dark mode has no exceptions.
+LIGHT_MINIMUM = {"muted text": 3.6, "inline code text": 3.9, "blockquote text": 4.2}
+CONTRAST_PAIRS = (
+    ("body text", "page background"),
+    ("muted text", "page background"),
+    ("inline code text", "inline code background"),
+    ("heading", "page background"),
+    ("strong", "page background"),
+    ("blockquote text", "page background"),
+    ("content link", "page background"),
+    ("content link", "hover card"),
+)
+
+
+def luminance(color: str) -> float:
+    """WCAG relative luminance for an opaque computed sRGB color."""
+    match = re.fullmatch(r"rgb\((\d+), (\d+), (\d+)\)", color)
+    if not match:
+        raise ValueError(f"expected opaque rgb(), got {color!r}")
+    channels = [int(value) / 255 for value in match.groups()]
+    red, green, blue = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    ]
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_failures(readings: list[Reading]) -> list[str]:
+    pages: dict[str, dict[str, Reading]] = {}
+    for reading in readings:
+        pages.setdefault(reading.page, {})[reading.probe.name] = reading
+
+    errors = []
+    for foreground, background in CONTRAST_PAIRS:
+        matched = False
+        for path, colors in pages.items():
+            if foreground not in colors or background not in colors:
+                continue
+            matched = True
+            for scheme in SCHEMES:
+                where = f"{path} {scheme} {foreground} on {background}"
+                minimum = LIGHT_MINIMUM.get(foreground, 4.5) if scheme == "light" else 4.5
+                try:
+                    text = luminance(getattr(colors[foreground], scheme))
+                    surface = luminance(getattr(colors[background], scheme))
+                except ValueError as error:
+                    errors.append(f"{where}: {error}")
+                    continue
+                ratio = (max(text, surface) + 0.05) / (min(text, surface) + 0.05)
+                if ratio < minimum:
+                    errors.append(f"{where}: contrast {ratio:.3f}:1 below {minimum}:1")
+        if not matched:
+            errors.append(f"{foreground} on {background}: no page contained both probes")
+    return errors
 
 
 def failures(
@@ -261,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
         print("error: read no probes", file=sys.stderr)
         return EXIT_UNUSABLE
 
-    failed = failures(readings, background)
+    failed = failures(readings, background) + contrast_failures(readings)
     print(report(readings))
     print(f"\n{len(pages)} pages, {len(readings)} readings, {len(failed)} failures")
     for failure in failed:

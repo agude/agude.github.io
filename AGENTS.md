@@ -139,10 +139,10 @@ locally after changing image CSS, layouts, or `image_derivatives`. It needs
 `uv` on the host.
 
 `make check-colors` is a fifth, also browser-based: it loads every page in
-the light and dark color schemes and fails when a probed color does not
-switch. The color tokens are `light-dark()` values, so a lost or overridden
-`color-scheme` silently pins them to light; the Ruby contrast test cannot see
-that. CI runs it; run it locally after changing colors or `color-scheme`.
+the light and dark color schemes. It checks that computed colors switch
+and that text clears the contrast minimum on its paired backgrounds.
+Three light-mode pairs retain their existing lower thresholds. CI runs this
+check. Run it locally after changing colors or `color-scheme`.
 
 Why they do not overlap: the header of `_bin/check_reference_links.rb`.
 

@@ -10,6 +10,7 @@ from check_color_scheme import (
     STYLESHEET,
     Probe,
     Reading,
+    contrast_failures,
     failures,
     site_pages,
 )
@@ -74,3 +75,27 @@ def test_probe_that_matched_no_page_fails():
     readings = [Reading("/", PAGE_BACKGROUND, WHITE, DARK)]
     (failure,) = failures(readings, BACKGROUND, (PAGE_BACKGROUND, LINK))
     assert failure == "`content link` (main p a) matched no page"
+
+
+def test_contrast_rejects_a_switching_link_that_disappears_on_the_dark_card():
+    card = Probe("hover card", ".book-link-preview", "background-color", ("main",))
+    readings = [
+        Reading("/", PAGE_BACKGROUND, WHITE, DARK),
+        Reading("/", LINK, "rgb(51, 100, 163)", WHITE),
+        Reading("/", card, WHITE, "rgb(240, 240, 240)"),
+    ]
+    errors = contrast_failures(readings)
+    assert any("/ dark content link on hover card: contrast" in error for error in errors)
+    assert not any("content link on page background" in error for error in errors)
+    assert any("muted text on page background: no page" in error for error in errors)
+
+
+def test_muted_text_exception_applies_only_in_light_mode():
+    muted = Probe("muted text", ".markdown-alt-link", "color", ("main",))
+    readings = [
+        Reading("/", PAGE_BACKGROUND, WHITE, DARK),
+        Reading("/", muted, "rgb(133, 133, 133)", "rgb(120, 120, 120)"),
+    ]
+    errors = contrast_failures(readings)
+    assert any("/ dark muted text" in error for error in errors)
+    assert not any("/ light muted text" in error for error in errors)
