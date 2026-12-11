@@ -11,6 +11,7 @@ cd "$PROJECT_ROOT"
 ALLOWED_ORPHANS=(
     "test_helper.rb"
     "test_markdown_output_includes.rb"
+    "test_registered_tags_markdown.rb"
     "test_json_ld_rendered_site.rb"
     "test_skill_docs_paths.rb"
     "test_skill_docs_yard_objects.rb"

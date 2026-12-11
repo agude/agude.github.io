@@ -92,6 +92,8 @@ cross-cutting test filenames intentionally allowlisted by the script:
 - `test_helper.rb`
 - `test_markdown_output_includes.rb` (shared `_includes/` rendered in Markdown
   mode)
+- `test_registered_tags_markdown.rb` (every registered tag rendered in Markdown
+  mode)
 - `test_json_ld_rendered_site.rb` (SEO output built with a fixture site)
 - `test_skill_docs_paths.rb`, `test_skill_docs_yard_objects.rb`, and
   `test_skill_docs_references.rb` (paths, YARD objects, and reference files
