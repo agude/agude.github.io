@@ -32,19 +32,22 @@ same_as_urls:
 {% capture the_authors_lastname_link %}{% author_link page.book_authors link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
-{% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
-{% capture bankss %}{% author_link "Iain M. Banks" possessive %}{% endcapture %}
-{% capture banks_lastname %}{% author_link "Iain M. Banks" link_text="Banks" %}{% endcapture %}
-{% capture bankss_lastname %}{% author_link "Iain M. Banks" link_text="Banks" possessive %}{% endcapture %}
 {% capture culture %}{% series_link "Culture" %}{% endcapture %}
+
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
 {% capture the_player_of_games %}{% book_link "The Player of Games" %}{% endcapture %}
 {% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
+{% capture the_state_of_the_art %}{% book_link "The State of the Art" %}{% endcapture %}
 {% capture excession %}{% book_link "Excession" %}{% endcapture %}
 {% capture inversions %}{% book_link "Inversions" %}{% endcapture %}
 {% capture look_to_windward %}{% book_link "Look to Windward" %}{% endcapture %}
+{% capture matter %}{% book_link "Matter" %}{% endcapture %}
 {% capture surface_detail %}{% book_link "Surface Detail" %}{% endcapture %}
 {% capture the_hydrogen_sonata %}{% book_link "The Hydrogen Sonata" %}{% endcapture %}
+
+{% capture feersum_endjinn %}{% book_link "Feersum Endjinn" %}{% endcapture %}
+{% capture transition %}{% book_link "Transition" %}{% endcapture %}
+{% capture against_a_dark_background %}{% book_link "Against a Dark Background" %}{% endcapture %}
 
 {% capture simmons %}{% author_link "Dan Simmons" %}{% endcapture %}
 {% capture simmonss %}{% author_link "Dan Simmons" possessive %}{% endcapture %}
@@ -117,3 +120,37 @@ same_as_urls:
 {% capture king_lastname %}{% author_link "Stephen King" link_text="King" %}{% endcapture %}
 {% capture kings_lastname %}{% author_link "Stephen King" link_text="King" possessive %}{% endcapture %}
 {% capture the_jaunt %}{% short_story_link "The Jaunt" %}{% endcapture %}
+
+{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
+{% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
+{% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
+{% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
+{% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
+{% capture neuromancer %}{% book_link "Neuromancer" %}{% endcapture %}
+{% capture count_zero %}{% book_link "Count Zero" %}{% endcapture %}
+{% capture mona_lisa_overdrive %}{% book_link "Mona Lisa Overdrive" %}{% endcapture %}
+
+{% capture fall %}{% author_link "Isabel Fall" %}{% endcapture %}
+{% capture falls %}{% author_link "Isabel Fall" possessive %}{% endcapture %}
+{% capture fall_lastname %}{% author_link "Isabel Fall" link_text="Fall" %}{% endcapture %}
+{% capture falls_lastname %}{% author_link "Isabel Fall" link_text="Fall" possessive %}{% endcapture %}
+{% capture i_sexually_identify_as_an_attack_helicopter %}{% book_link "I Sexually Identify as an Attack Helicopter" %}{% endcapture %}
+
+{{ the_author }} is one of my favorite writers, and I think his {{ culture }}
+series is a masterpiece of science fiction. One thing I love about it is how
+{{ the_authors_lastname }} tries to do something new with each story, he
+doesn't play it safe and tell the same one over and over. Sometimes this falls
+flat, like for {{ matter }} or {{ consider_phlebas }}, but it also produces
+masterpieces like {{ use_of_weapons }} and {{ look_to_windward }}.
+
+{{ the_authors_lastname }} also wrote four independent science fiction
+novels---{{ against_a_dark_background }}, {{ feersum_endjinn }}, {{ transition
+}}, and this book: {{ this_book }}. I've been saving them for when I'm in a
+bit of a reading slump, when I need something great to pick me up. It's been a
+rough year so far. I've only read two true great works: {{ gibsons }} {{
+neuromancer }} and {{ falls }} {{ i_sexually_identify_as_an_attack_helicopter
+}}. So it was the right time to read {{ this_book }}.
+
+### Leaving the Culture
+
+{{ this_book }}
