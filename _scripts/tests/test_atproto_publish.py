@@ -3,12 +3,12 @@
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import time
 from datetime import UTC, date, datetime, timedelta
 from datetime import time as dt_time
 from pathlib import Path
-from typing import ClassVar
 
 import pytest
 import requests
@@ -1689,7 +1689,9 @@ class TestSiteDirCrossCheck:
         (posts / "2025-01-01-my_post.md").write_text("---\ntitle: P\n---\n")
         site = self._site_with(tmp_path)  # empty _site
         assert validate_documents(posts, site_dir=site) is False
-        assert "not found in built site" in capsys.readouterr().err
+        assert (
+            f"not found in built site ({site}/blog/my-post/index.html)" in capsys.readouterr().err
+        )
 
     def test_books_checked_too(self, tmp_path: Path, capsys) -> None:
         posts = tmp_path / "posts"
@@ -2905,7 +2907,7 @@ class TestWellKnownInSite:
         posts, site = self._site(tmp_path)
         ok = validate_documents(posts, site_dir=site, expected_publication_uri=PUB_URI)
         assert ok is False
-        assert "missing" in capsys.readouterr().err
+        assert f"missing {site}/.well-known/site.standard.publication" in capsys.readouterr().err
 
     def test_wrong_content_fails(self, tmp_path: Path, capsys) -> None:
         posts, site = self._site(tmp_path)
@@ -3032,7 +3034,7 @@ class TestBuiltPathExactness:
 CONFIGURED_DID = "did:plc:y5qiqqtzjmlwggzuttldivxq"
 
 
-def _dry_run_transport(monkeypatch: pytest.MonkeyPatch) -> MockTransport:
+def _cli_transport(monkeypatch: pytest.MonkeyPatch) -> MockTransport:
     """Serve the publication and an empty document list to main()."""
     transport = MockTransport()
     transport.routes["createSession"] = MockResponse(LOGIN_RESPONSE)
@@ -3074,7 +3076,7 @@ class TestCredentialFreeDryRun:
     ) -> None:
         monkeypatch.delenv("BSKY_HANDLE", raising=False)
         monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
-        transport = _dry_run_transport(monkeypatch)
+        transport = _cli_transport(monkeypatch)
         data_out = tmp_path / "out.json"
 
         write_existing_post(tmp_path / "posts")
@@ -3091,7 +3093,7 @@ class TestCredentialFreeDryRun:
         # The dry run must not depend on the caller's environment.
         monkeypatch.setenv("BSKY_HANDLE", "handle.bsky.social")
         monkeypatch.setenv("BSKY_APP_PASSWORD", "password")
-        transport = _dry_run_transport(monkeypatch)
+        transport = _cli_transport(monkeypatch)
 
         write_existing_post(tmp_path / "posts")
         code = _run_main(_publish_argv(tmp_path, tmp_path / "out.json", "--dry-run"))
@@ -3104,7 +3106,7 @@ class TestCredentialFreeDryRun:
     ) -> None:
         monkeypatch.delenv("BSKY_HANDLE", raising=False)
         monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
-        transport = _dry_run_transport(monkeypatch)
+        transport = _cli_transport(monkeypatch)
 
         code = _run_main(_publish_argv(tmp_path, tmp_path / "out.json"))
 
@@ -3325,39 +3327,33 @@ def _step(steps: list[dict], name: str) -> dict:
 
 
 class TestWorkflowDryRun:
-    def test_branch_ci_runs_the_dry_run_after_validate(self) -> None:
+    def test_branch_ci_runs_the_dry_run_after_validate(self, tmp_path, monkeypatch, capsys):
         steps = _workflow_steps("test")
-        names = [s.get("name") for s in steps]
-        assert "Dry-run AT Protocol publish" in names
-        validate_at = names.index("Validate posts for AT Protocol publish")
-        assert names[validate_at + 1] == "Dry-run AT Protocol publish"
-
-        step = steps[validate_at + 1]
+        (validate,) = [i for i, s in enumerate(steps) if "publish.py validate" in s.get("run", "")]
+        (dry_run,) = [i for i, s in enumerate(steps) if "publish.py publish" in s.get("run", "")]
+        assert validate < dry_run
+        step = steps[dry_run]
         assert step["if"] == "github.ref != 'refs/heads/main'"
-        assert step["working-directory"] == "_scripts"
-        assert step["run"].split() == [
-            "uv",
-            "run",
-            "python",
-            "atproto/publish.py",
-            "publish",
-            "--posts-dir",
-            "../_posts",
-            "--books-dir",
-            "../_books",
-            "--data-out",
-            '"$RUNNER_TEMP/standard_site.json"',
-            "--dry-run",
-        ]
-        # Blocking: a failed dry run fails the branch.
-        assert "continue-on-error" not in step
+        assert not step.get("continue-on-error")
+        assert "secrets" not in yaml.safe_dump(step)
+        assert "BSKY_" not in yaml.safe_dump(step)
 
-    def test_branch_dry_run_gets_no_secrets(self) -> None:
-        step = _step(_workflow_steps("test"), "Dry-run AT Protocol publish")
-        assert "env" not in step
-        text = yaml.safe_dump(step)
-        assert "secrets" not in text
-        assert "BSKY_" not in text
+        # Let the CLI parse the workflow arguments and exercise both source directories.
+        work = tmp_path / step["working-directory"]
+        work.mkdir()
+        monkeypatch.chdir(work)
+        monkeypatch.delenv("BSKY_HANDLE", raising=False)
+        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
+        transport = _cli_transport(monkeypatch)
+        write_existing_post(tmp_path / "_posts")
+        books = tmp_path / "_books"
+        books.mkdir()
+        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        command = shlex.split(step["run"].replace("$RUNNER_TEMP", str(tmp_path)))
+        assert _run_main(command[command.index("atproto/publish.py") + 1 :]) == 0
+        plan = capsys.readouterr().out
+        assert "/blog/existing/" in plan and "/books/book/" in plan
+        assert not _calls(transport, "POST", "")
 
     def test_real_publish_stays_main_only(self) -> None:
         step = _step(_workflow_steps("build"), "Publish standard.site records")
@@ -3368,23 +3364,43 @@ class TestWorkflowDryRun:
         assert "--dry-run" not in step["run"]
         assert step["env"]["BSKY_APP_PASSWORD"] == "${{ secrets.BSKY_APP_PASSWORD }}"
 
-    def test_every_build_job_cutoff_uses_the_fixed_time(self) -> None:
+    def test_every_build_job_cutoff_uses_the_fixed_time(self, tmp_path) -> None:
         # Both builds, both cross-checks, and publish must agree on which
         # documents are due, or a document that becomes due mid-run gets a
         # record without a page, or a page without a record.
         steps = _workflow_steps("build")
-        names = [s.get("name") for s in steps]
-        assert names.index("Fix the build time") < names.index("Build with Jekyll")
+        (clock,) = [s for s in steps if s.get("id") == "build-time"]
+        output = tmp_path / "output"
+        subprocess.run(
+            ["bash", "-e", "-c", clock["run"]],
+            env={**os.environ, "GITHUB_OUTPUT": str(output), "RUNNER_TEMP": str(tmp_path)},
+            check=True,
+        )
+        cutoff = output.read_text().strip().removeprefix("value=")
+        datetime.fromisoformat(cutoff)
+        overlay = yaml.safe_load((tmp_path / "build_time.yml").read_text())
+        assert overlay["time"] == cutoff
 
-        overlay = '--config "_config.yml,$RUNNER_TEMP/build_time.yml"'
-        builds = [s["run"] for s in steps if "jekyll build" in s.get("run", "")]
-        assert len(builds) == 2
-        assert all(overlay in command for command in builds)
-
-        flag = '--site-time "${{ steps.build-time.outputs.value }}"'
-        commands = [s["run"] for s in steps if "atproto/publish.py" in s.get("run", "")]
-        assert len(commands) == 3
-        assert all(flag in command for command in commands)
+        phases = []
+        for step in steps:
+            for line in step.get("run", "").splitlines():
+                if "jekyll build" in line:
+                    args = shlex.split(line)
+                    assert "$RUNNER_TEMP/build_time.yml" in args[args.index("--config") + 1].split(
+                        ","
+                    )
+                    phases.append("build")
+                elif "atproto/publish.py" in line:
+                    args = shlex.split(line.rstrip(")"))
+                    assert (
+                        args[args.index("--site-time") + 1]
+                        == "${{ steps.build-time.outputs.value }}"
+                    )
+                    phases.append(args[args.index("atproto/publish.py") + 1])
+                else:
+                    continue
+                assert steps.index(clock) < steps.index(step)
+        assert phases == ["build", "validate", "publish", "build", "validate"]
 
 
 class TestWorkflowCommitOrder:
@@ -3442,260 +3458,112 @@ class TestWorkflowCommitOrder:
 
 
 # ---------------------------------------------------------------------------
-# CLI dispatch: argument parsing, client choice, handler arguments, exit codes
+# CLI behavior with real handlers and a simulated PDS
 # ---------------------------------------------------------------------------
 
 
-class _HandlerRecorder:
-    """Stands in for a handler and records the exact arguments it receives."""
-
-    def __init__(self, returns: object = None) -> None:
-        self.returns = returns
-        self.calls: list[tuple[tuple, dict]] = []
-
-    def __call__(self, *args, **kwargs):
-        self.calls.append((args, kwargs))
-        return self.returns
-
-
-class _FakeClient:
-    """Stands in for AtprotoClient; records how it was constructed."""
-
-    made: ClassVar[list["_FakeClient"]] = []
-
-    def __init__(self, *args) -> None:
-        self.args = args
-        self.mode = "credentialed"
-        _FakeClient.made.append(self)
-
-    @classmethod
-    def read_only(cls, *args) -> "_FakeClient":
-        client = cls(*args)
-        client.mode = "read-only"
-        return client
-
-
-@pytest.fixture
-def dispatch(monkeypatch: pytest.MonkeyPatch) -> dict[str, _HandlerRecorder]:
-    recorders = {
-        "sync_documents": _HandlerRecorder(),
-        "validate_documents": _HandlerRecorder(returns=True),
-        "delete_orphans": _HandlerRecorder(),
-        "init_publication": _HandlerRecorder(),
-    }
-    for name, recorder in recorders.items():
-        monkeypatch.setattr(publish, name, recorder)
-    monkeypatch.setattr(publish, "AtprotoClient", _FakeClient)
-    monkeypatch.setattr(publish, "load_config", lambda: TEST_CONFIG)
-    monkeypatch.setenv("BSKY_HANDLE", "handle.example")
-    monkeypatch.setenv("BSKY_APP_PASSWORD", "app-password")
-    _FakeClient.made = []
-    return recorders
-
-
-def _exit_code_of(argv: list[str]) -> object:
-    with pytest.raises(SystemExit) as exc:
-        publish.main(argv)
-    return exc.value.code
-
-
-def _publish_flags(tmp_path: Path) -> list[str]:
-    return [
-        "--posts-dir",
-        str(tmp_path / "posts"),
-        "--books-dir",
-        str(tmp_path / "books"),
-        "--data-out",
-        str(tmp_path / "out.json"),
-    ]
-
-
 class TestDispatchSubcommands:
-    def test_subcommand_is_required(self, dispatch: dict[str, _HandlerRecorder]) -> None:
-        assert _exit_code_of([]) == 2
-        assert dispatch["sync_documents"].calls == []
+    @pytest.fixture(autouse=True)
+    def transport(self, monkeypatch: pytest.MonkeyPatch) -> MockTransport:
+        monkeypatch.setenv("BSKY_HANDLE", "handle.example")
+        monkeypatch.setenv("BSKY_APP_PASSWORD", "app-password")
+        return _cli_transport(monkeypatch)
 
-    def test_unknown_subcommand_is_rejected(self, dispatch: dict[str, _HandlerRecorder]) -> None:
-        assert _exit_code_of(["publsh"]) == 2
+    @pytest.mark.parametrize("argv", [[], ["unknown"]])
+    def test_requires_known_subcommand(self, argv, transport):
+        assert _run_main(argv) == 2
+        assert not transport.calls
 
-    def test_publish_passes_every_argument_to_sync_documents(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        argv = ["publish", *_publish_flags(tmp_path), "--site-time", "2026-01-02T03:04:05+00:00"]
+    @pytest.mark.parametrize("command", ["publish", "validate", "delete-orphans"])
+    def test_required_paths(self, command, tmp_path, transport):
+        flags = _publish_argv(tmp_path, tmp_path / "out.json")[1:]
+        if command != "publish":
+            flags = flags[:-2]
+        for index in range(0, len(flags), 2):
+            assert _run_main([command, *flags[:index], *flags[index + 2 :]]) == 2
+        assert not transport.calls
 
-        publish.main(argv)
+    def test_publish_rejects_invalid_cutoff(self, tmp_path, transport):
+        argv = _publish_argv(tmp_path, tmp_path / "out.json", "--site-time", "yesterday")
+        assert _run_main(argv) == 2
+        assert not transport.calls
 
-        ((args, kwargs),) = dispatch["sync_documents"].calls
-        client, posts, data_out, publication_uri, config = args
-        assert client.args == (publish.PDS_URL, "handle.example", "app-password")
-        assert client.mode == "credentialed"
-        assert posts == tmp_path / "posts"
-        assert data_out == tmp_path / "out.json"
-        assert publication_uri == PUB_URI
-        assert config is TEST_CONFIG
-        assert kwargs == {
-            "books_dir": tmp_path / "books",
-            "dry_run": False,
-            "site_time": datetime.fromisoformat("2026-01-02T03:04:05+00:00"),
+    def test_publish_writes_only_documents_due_at_cutoff(self, tmp_path, transport):
+        data = tmp_path / "out.json"
+        argv = _publish_argv(tmp_path, data, "--site-time", "2021-01-01T00:00:00Z")
+        transport.routes["listRecords"] = MockResponse(write_existing_post(tmp_path / "posts"))
+        (tmp_path / "posts/2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
+        (tmp_path / "books/book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        transport.push({"uri": NEW_DOC_URI})
+
+        assert _run_main(argv) == 0
+        assert json.loads(data.read_text()) == {
+            "/blog/existing/": EXISTING_DOC_URI,
+            "/books/book/": NEW_DOC_URI,
         }
+        (create,) = _calls(transport, "POST", "createRecord")
+        assert create[2]["record"]["site"] == PUB_URI
 
-    def test_publish_dry_run_uses_read_only_client_and_skips_credentials(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        monkeypatch.delenv("BSKY_HANDLE")
-        monkeypatch.delenv("BSKY_APP_PASSWORD")
-
-        publish.main(["publish", *_publish_flags(tmp_path), "--dry-run"])
-
-        ((args, kwargs),) = dispatch["sync_documents"].calls
-        client = args[0]
-        assert client.mode == "read-only"
-        assert client.args == (publish.PDS_URL, "did:plc:test123")
-        assert len(_FakeClient.made) == 1
-        assert kwargs["dry_run"] is True
-        assert kwargs["site_time"] is None
-
-    def test_publish_missing_path_is_a_parse_error(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        flags = _publish_flags(tmp_path)
-        for flag in ("--posts-dir", "--books-dir", "--data-out"):
-            index = flags.index(flag)
-            argv = ["publish", *flags[:index], *flags[index + 2 :]]
-            assert _exit_code_of(argv) == 2, flag
-        assert dispatch["sync_documents"].calls == []
-
-    def test_publish_rejects_unparseable_site_time(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        argv = ["publish", *_publish_flags(tmp_path), "--site-time", "yesterday"]
-        assert _exit_code_of(argv) == 2
-        assert dispatch["sync_documents"].calls == []
-
-    def test_validate_passes_every_argument_to_validate_documents(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
+    def test_validate_checks_built_site_at_cutoff(self, tmp_path, transport):
+        posts, books = _orphan_dirs(tmp_path)
+        (posts / "2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
+        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        site = tmp_path / "_site"
+        (site / "blog").mkdir(parents=True)
+        (site / "books/book").mkdir(parents=True)
+        (site / ".well-known").mkdir()
+        publication = site / ".well-known/site.standard.publication"
+        publication.write_text(PUB_URI)
         argv = [
             "validate",
             "--posts-dir",
-            str(tmp_path / "posts"),
+            str(posts),
             "--books-dir",
-            str(tmp_path / "books"),
+            str(books),
             "--site-dir",
-            str(tmp_path / "site"),
+            str(site),
             "--site-time",
-            "2026-01-02T03:04:05+00:00",
+            "2021-01-01T00:00:00Z",
         ]
+        assert _run_main(argv) == 1
+        (site / "books/book/index.html").write_text("")
+        assert _run_main(argv) == 0
+        publication.write_text("wrong")
+        assert _run_main(argv) == 1
+        assert not transport.calls
 
-        publish.main(argv)
+    @pytest.mark.parametrize("confirmed", [False, True])
+    def test_only_confirmed_orphans_are_deleted(self, tmp_path, transport, confirmed):
+        posts, books = _orphan_dirs(tmp_path)
+        records = write_existing_post(posts)["records"]
+        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        records.append({"uri": NEW_DOC_URI, "value": {"site": PUB_URI, "path": "/books/book/"}})
+        transport.routes["listRecords"] = MockResponse(
+            {"records": records + ORPHAN_PAGE["records"]}
+        )
+        transport.push({})
+        argv = ["delete-orphans", "--posts-dir", str(posts), "--books-dir", str(books)]
+        if confirmed:
+            argv.append("--yes")
+        assert _run_main(argv) == 0
+        deleted = _calls(transport, "POST", "deleteRecord")
+        assert [call[2]["rkey"] for call in deleted] == (["rkeydoc1"] if confirmed else [])
 
-        ((args, kwargs),) = dispatch["validate_documents"].calls
-        assert args == (tmp_path / "posts",)
-        assert kwargs == {
-            "books_dir": tmp_path / "books",
-            "site_dir": tmp_path / "site",
-            "expected_publication_uri": PUB_URI,
-            "site_time": datetime.fromisoformat("2026-01-02T03:04:05+00:00"),
-        }
-        assert dispatch["sync_documents"].calls == []
-        assert _FakeClient.made == []
+    def test_init_uses_environment_and_site_config(self, monkeypatch, transport):
+        monkeypatch.setattr(publish, "load_config", lambda: {**TEST_CONFIG, "standard_site": {}})
+        transport.push({"uri": PUB_URI})
+        assert _run_main(["init-publication"]) == 0
+        (login,) = _calls(transport, "POST", "createSession")
+        assert login[1] == f"{publish.PDS_URL}/xrpc/com.atproto.server.createSession"
+        assert login[2] == {"identifier": "handle.example", "password": "app-password"}
+        (create,) = _calls(transport, "POST", "createRecord")
+        assert create[2]["record"] == PUB_RECORD_RESPONSE["value"]
 
-    def test_validate_exits_one_on_failure_and_zero_on_success(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        argv = ["validate", "--posts-dir", str(tmp_path), "--books-dir", str(tmp_path)]
-
-        dispatch["validate_documents"].returns = False
-        assert _exit_code_of(argv) == 1
-
-        dispatch["validate_documents"].returns = True
-        publish.main(argv)
-
-    def test_validate_requires_posts_and_books_dirs(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        assert _exit_code_of(["validate", "--books-dir", str(tmp_path)]) == 2
-        assert _exit_code_of(["validate", "--posts-dir", str(tmp_path)]) == 2
-        assert dispatch["validate_documents"].calls == []
-
-    def test_site_dir_and_site_time_default_to_none(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        argv = ["validate", "--posts-dir", str(tmp_path), "--books-dir", str(tmp_path)]
-
-        publish.main(argv)
-
-        ((_, kwargs),) = dispatch["validate_documents"].calls
-        assert kwargs["site_dir"] is None
-        assert kwargs["site_time"] is None
-
-    def test_delete_orphans_passes_arguments_and_confirmation(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        flags = ["--posts-dir", str(tmp_path / "posts"), "--books-dir", str(tmp_path / "books")]
-
-        publish.main(["delete-orphans", *flags])
-        publish.main(["delete-orphans", "--yes", *flags])
-
-        unconfirmed, confirmed = dispatch["delete_orphans"].calls
-        for (args, kwargs), expected_confirmed in ((unconfirmed, False), (confirmed, True)):
-            client, posts, books, publication_uri = args
-            assert client.args == (publish.PDS_URL, "handle.example", "app-password")
-            assert client.mode == "credentialed"
-            assert posts == tmp_path / "posts"
-            assert books == tmp_path / "books"
-            assert publication_uri == PUB_URI
-            assert kwargs == {"confirmed": expected_confirmed}
-
-    def test_delete_orphans_requires_posts_and_books_dirs(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        assert _exit_code_of(["delete-orphans", "--books-dir", str(tmp_path)]) == 2
-        assert _exit_code_of(["delete-orphans", "--posts-dir", str(tmp_path)]) == 2
-        assert dispatch["delete_orphans"].calls == []
-
-    def test_delete_orphans_yes_takes_no_value(
-        self, tmp_path: Path, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        flags = ["--posts-dir", str(tmp_path), "--books-dir", str(tmp_path)]
-
-        publish.main(["delete-orphans", "--yes", *flags])
-
-        ((_, kwargs),) = dispatch["delete_orphans"].calls
-        assert kwargs == {"confirmed": True}
-
-    def test_init_publication_uses_credentialed_client_and_config(
-        self, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        publish.main(["init-publication"])
-
-        ((args, kwargs),) = dispatch["init_publication"].calls
-        client, config = args
-        assert client.args == (publish.PDS_URL, "handle.example", "app-password")
-        assert client.mode == "credentialed"
-        assert config is TEST_CONFIG
-        assert kwargs == {}
-        assert dispatch["sync_documents"].calls == []
-
-    def test_credentials_are_read_from_their_environment_names(
-        self, monkeypatch: pytest.MonkeyPatch, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
-        monkeypatch.setenv("BSKY_HANDLE", "other.example")
-        monkeypatch.setenv("BSKY_APP_PASSWORD", "other-password")
-
-        publish.main(["init-publication"])
-
-        ((args, _),) = dispatch["init_publication"].calls
-        assert args[0].args == (publish.PDS_URL, "other.example", "other-password")
-
-    def test_missing_credentials_fail_before_the_handler_runs(
-        self, monkeypatch: pytest.MonkeyPatch, capsys, dispatch: dict[str, _HandlerRecorder]
-    ) -> None:
+    def test_missing_password_prevents_login(self, monkeypatch, capsys, transport):
         monkeypatch.delenv("BSKY_APP_PASSWORD")
-
-        assert _exit_code_of(["init-publication"]) == 1
+        assert _run_main(["init-publication"]) == 1
         assert "BSKY_APP_PASSWORD" in capsys.readouterr().err
-        assert dispatch["init_publication"].calls == []
+        assert not transport.calls
 
 
 class TestDateHelpers:
