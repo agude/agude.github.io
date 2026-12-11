@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jekyll",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["serve", "PWD=/Users/agude/Projects/agude.github.io"],
+      "port": 4000
+    }
+  ]
+}
