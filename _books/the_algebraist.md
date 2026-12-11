@@ -31,3 +31,89 @@ same_as_urls:
 {% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture the_authors_lastname_link %}{% author_link page.book_authors link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
+
+{% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
+{% capture bankss %}{% author_link "Iain M. Banks" possessive %}{% endcapture %}
+{% capture banks_lastname %}{% author_link "Iain M. Banks" link_text="Banks" %}{% endcapture %}
+{% capture bankss_lastname %}{% author_link "Iain M. Banks" link_text="Banks" possessive %}{% endcapture %}
+{% capture culture %}{% series_link "Culture" %}{% endcapture %}
+{% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
+{% capture the_player_of_games %}{% book_link "The Player of Games" %}{% endcapture %}
+{% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
+{% capture excession %}{% book_link "Excession" %}{% endcapture %}
+{% capture inversions %}{% book_link "Inversions" %}{% endcapture %}
+{% capture look_to_windward %}{% book_link "Look to Windward" %}{% endcapture %}
+{% capture surface_detail %}{% book_link "Surface Detail" %}{% endcapture %}
+{% capture the_hydrogen_sonata %}{% book_link "The Hydrogen Sonata" %}{% endcapture %}
+
+{% capture simmons %}{% author_link "Dan Simmons" %}{% endcapture %}
+{% capture simmonss %}{% author_link "Dan Simmons" possessive %}{% endcapture %}
+{% capture simmons_lastname %}{% author_link "Dan Simmons" link_text="Simmons" %}{% endcapture %}
+{% capture simmonss_lastname %}{% author_link "Dan Simmons" link_text="Simmons" possessive %}{% endcapture %}
+{% capture hyperion_cantos %}{% series_link "Hyperion Cantos" %}{% endcapture %}
+{% capture hyperion %}{% book_link "Hyperion" %}{% endcapture %}
+{% capture endymion %}{% book_link "Endymion" %}{% endcapture %}
+{% capture the_rise_of_endymion %}{% book_link "The Rise of Endymion" %}{% endcapture %}
+
+{% capture herbert %}{% author_link "Frank Herbert" %}{% endcapture %}
+{% capture herberts %}{% author_link "Frank Herbert" possessive %}{% endcapture %}
+{% capture herbert_lastname %}{% author_link "Frank Herbert" link_text="Herbert" %}{% endcapture %}
+{% capture herberts_lastname %}{% author_link "Frank Herbert" link_text="Herbert" possessive %}{% endcapture %}
+{% capture dune %}{% book_link "Dune" %}{% endcapture %}
+
+{% capture martine %}{% author_link "Arkady Martine" %}{% endcapture %}
+{% capture martines %}{% author_link "Arkady Martine" possessive %}{% endcapture %}
+{% capture martine_lastname %}{% author_link "Arkady Martine" link_text="Martine" %}{% endcapture %}
+{% capture martines_lastname %}{% author_link "Arkady Martine" link_text="Martine" possessive %}{% endcapture %}
+{% capture teixcalaan %}{% series_link "Teixcalaan" %}{% endcapture %}
+{% capture a_memory_called_empire %}{% book_link "A Memory Called Empire" %}{% endcapture %}
+
+{% capture tchaikovsky %}{% author_link "Adrian Tchaikovsky" %}{% endcapture %}
+{% capture tchaikovskys %}{% author_link "Adrian Tchaikovsky" possessive %}{% endcapture %}
+{% capture tchaikovsky_lastname %}{% author_link "Adrian Tchaikovsky" link_text="Tchaikovsky" %}{% endcapture %}
+{% capture tchaikovskys_lastname %}{% author_link "Adrian Tchaikovsky" link_text="Tchaikovsky" possessive %}{% endcapture %}
+{% capture the_final_architecture %}{% series_link "The Final Architecture" %}{% endcapture %}
+
+{% capture brown %}{% author_link "Pierce Brown" %}{% endcapture %}
+{% capture browns %}{% author_link "Pierce Brown" possessive %}{% endcapture %}
+{% capture brown_lastname %}{% author_link "Pierce Brown" link_text="Brown" %}{% endcapture %}
+{% capture browns_lastname %}{% author_link "Pierce Brown" link_text="Brown" possessive %}{% endcapture %}
+{% capture red_rising_trilogy %}{% series_link "Red Rising Trilogy" %}{% endcapture %}
+{% capture red_rising %}{% book_link "Red Rising" %}{% endcapture %}
+
+{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
+{% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
+{% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
+{% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
+{% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
+{% capture count_zero %}{% book_link "Count Zero" %}{% endcapture %}
+
+{% capture mieville %}{% author_link "China Miéville" %}{% endcapture %}
+{% capture mievilles %}{% author_link "China Miéville" possessive %}{% endcapture %}
+{% capture mieville_lastname %}{% author_link "China Miéville" link_text="Miéville" %}{% endcapture %}
+{% capture mievilles_lastname %}{% author_link "China Miéville" link_text="Miéville" possessive %}{% endcapture %}
+{% capture city_and_city %}{% book_link "The City & the City" %}{% endcapture %}
+
+{% capture benford %}{% author_link "Gregory Benford" %}{% endcapture %}
+{% capture benfords %}{% author_link "Gregory Benford" possessive %}{% endcapture %}
+{% capture benford_lastname %}{% author_link "Gregory Benford" link_text="Benford" %}{% endcapture %}
+{% capture benfords_lastname %}{% author_link "Gregory Benford" link_text="Benford" possessive %}{% endcapture %}
+{% capture eater %}{% book_link "Eater" %}{% endcapture %}
+
+{% capture taylor %}{% author_link "Dennis E. Taylor" %}{% endcapture %}
+{% capture taylors %}{% author_link "Dennis E. Taylor" possessive %}{% endcapture %}
+{% capture taylor_lastname %}{% author_link "Dennis E. Taylor" link_text="Taylor" %}{% endcapture %}
+{% capture taylors_lastname %}{% author_link "Dennis E. Taylor" link_text="Taylor" possessive %}{% endcapture %}
+{% capture bobiverse %}{% series_link "Bobiverse" %}{% endcapture %}
+
+{% capture clement %}{% author_link "Hal Clement" %}{% endcapture %}
+{% capture clements %}{% author_link "Hal Clement" possessive %}{% endcapture %}
+{% capture clement_lastname %}{% author_link "Hal Clement" link_text="Clement" %}{% endcapture %}
+{% capture clements_lastname %}{% author_link "Hal Clement" link_text="Clement" possessive %}{% endcapture %}
+{% capture mission_of_gravity %}{% book_link "Mission of Gravity" %}{% endcapture %}
+
+{% capture king %}{% author_link "Stephen King" %}{% endcapture %}
+{% capture kings %}{% author_link "Stephen King" possessive %}{% endcapture %}
+{% capture king_lastname %}{% author_link "Stephen King" link_text="King" %}{% endcapture %}
+{% capture kings_lastname %}{% author_link "Stephen King" link_text="King" possessive %}{% endcapture %}
+{% capture the_jaunt %}{% short_story_link "The Jaunt" %}{% endcapture %}
