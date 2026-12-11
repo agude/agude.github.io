@@ -4,6 +4,7 @@ require 'date'
 require_relative '../../../infrastructure/links/link_resolver_support'
 require_relative '../../../infrastructure/typography_utils'
 require_relative '../../../infrastructure/link_cache/book_candidate_selector'
+require_relative 'book_data_utils'
 require_relative 'book_preview_renderer'
 
 module Jekyll
@@ -162,26 +163,7 @@ module Jekyll
         end
 
         def filter_by_date(candidates)
-          candidates.select { |book| dates_match?(book['date'], @date_filter) }
-        end
-
-        def dates_match?(book_date, target_date)
-          return false unless book_date
-
-          normalize_date(book_date) == target_date
-        rescue ArgumentError
-          false
-        end
-
-        def normalize_date(date_input)
-          case date_input
-          when Date
-            date_input
-          when Time
-            date_input.to_date
-          else
-            Date.parse(date_input.to_s)
-          end
+          candidates.select { |book| BookDataUtils.review_date_matches?(book['date'], @date_filter) }
         end
 
         def normalize_date_filter(date_filter)

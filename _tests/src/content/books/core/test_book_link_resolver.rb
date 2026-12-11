@@ -81,21 +81,6 @@ class TestBookLinkResolver < Minitest::Test
     ).render
   end
 
-  def test_render_rejects_status_from_another_resolver
-    resolver = Jekyll::Books::Core::BookLinkResolver.new(nil)
-    data = { status: :ambiguous, url: nil, display_text: 'Example' }
-
-    error = assert_raises(Jekyll::Errors::FatalException) { resolver.send(:render_html_from_data, data) }
-
-    assert_includes error.message, 'unrecognized status :ambiguous'
-  end
-
-  def test_render_returns_nil_for_an_unknown_status
-    resolver = Jekyll::Books::Core::BookLinkResolver.new(nil)
-
-    assert_nil resolver.send(:render_html_from_data, { status: :bogus, url: nil, display_text: 'Example' })
-  end
-
   def test_renders_markdown_link
     context = create_context({}, { site: @site, page: @page, render_mode: :markdown })
     template = Liquid::Template.parse('{% book_link "Unique Book" %}')
@@ -338,37 +323,21 @@ class TestBookLinkResolver < Minitest::Test
     assert_match('<cite class="book-title">Wrong Date Book</cite>', output)
   end
 
-  def test_date_filter_with_empty_string_is_ignored
-    ['   ', ''].each do |date|
+  def test_blank_or_invalid_date_filter_is_ignored
+    ['   ', '', 'not-a-date'].each do |date|
       data = resolve_data_link('Unique Book', nil, nil, date)
       assert_equal [:found, '/books/unique.html'], data.values_at(:status, :url)
     end
   end
 
-  def render_link_with_date(title, link_text = nil, author = nil, date = nil, context = @ctx)
-    Jekyll::Books::Core::BookLinkResolver.new(context).resolve(title, link_text, author, date)
-  end
+  def test_date_filter_skips_books_with_missing_or_invalid_stored_dates
+    entry = @site.data['link_cache']['books']['unique book'].first
 
-  def test_render_book_with_date_filter_book_has_no_date
-    # This tests line 129: `return false unless book_date` - book without date + date filter provided
-    review_no_date_data = { 'title' => 'No Date Book', 'published' => true, 'book_authors' => ['Author A'] }
-    # Create doc without setting date
-    review_no_date = create_doc(review_no_date_data, '/books/no-date.html')
-    # Don't set .date on the doc - it should be nil
-
-    site = create_site({}, { 'books' => [review_no_date] }, [@author_a_page])
-    site.config['plugin_logging']['RENDER_BOOK_LINK'] = true
-    ctx = create_context({}, { site: site, page: @page })
-
-    output = nil
-    Jekyll.stub :logger, @silent_logger_stub do
-      # With a date filter, should fail because book has no date
-      output = Jekyll::Books::Core::BookLinkResolver.new(ctx).resolve(
-        'No Date Book', nil, nil, '2023-10-17',
-      )
+    [nil, 'not-a-date'].each do |date|
+      entry['date'] = date
+      data = resolve_data_link('Unique Book', nil, nil, '2023-10-17')
+      assert_equal [:not_found, nil], data.values_at(:status, :url)
     end
-    expected_pattern = "Reason='Book title exists, but not on the specified date.'"
-    assert_match(/#{expected_pattern}/, output)
   end
 
   def test_render_book_with_date_as_date_object

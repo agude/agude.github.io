@@ -2,7 +2,7 @@
 
 require_relative '../../../test_helper'
 
-# Exercises shared rendering through a series resolver.
+# Exercises shared rendering through the public resolver entry points.
 class TestLinkResolverSkeleton < Minitest::Test
   def test_reused_instance_does_not_leak_log_output
     site = create_site
@@ -17,14 +17,21 @@ class TestLinkResolverSkeleton < Minitest::Test
     end
   end
 
-  # --- Unknown status raises ---
-
-  def test_render_html_from_data_raises_on_unknown_status
-    resolver = Jekyll::Series::SeriesLinkResolver.new(nil)
-    bogus_data = { status: :bogus, url: nil, display_text: 'x' }
-    error = assert_raises(Jekyll::Errors::FatalException) do
-      resolver.send(:render_html_from_data, bogus_data)
+  # Each resolver rejects both unknown statuses and those reserved for another kind of link.
+  [
+    [Jekyll::Authors::AuthorLinkResolver, ['Example', nil, false], :empty_title],
+    [Jekyll::Books::Core::BookLinkResolver, ['Example', nil, nil], :ambiguous],
+    [Jekyll::Series::SeriesLinkResolver, ['Example', nil], :ambiguous],
+    [Jekyll::ShortStories::ShortStoryResolver, ['Example', nil], :empty_name],
+  ].each do |resolver_class, arguments, foreign_status|
+    define_method("test_#{resolver_class.name.split('::').last}_rejects_invalid_statuses") do
+      resolver = resolver_class.new(nil)
+      [:bogus, foreign_status].each do |status|
+        resolver.stub(:resolve_data, { status: status }) do
+          error = assert_raises(Jekyll::Errors::FatalException) { resolver.resolve(*arguments) }
+          assert_includes error.message, "unrecognized status #{status.inspect}"
+        end
+      end
     end
-    assert_match(/unrecognized status :bogus/, error.message)
   end
 end
