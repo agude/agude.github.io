@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'kramdown'
 require_relative '../../test_helper'
 require_relative '../../support/fixture_site'
 
@@ -41,6 +42,27 @@ class TestContractRenderedSite < Minitest::Test
       date: 2023-01-01
       ---
       A book review.
+    MARKDOWN
+    '_books/fixture-archive.md' => <<~MARKDOWN,
+      ---
+      title: Fixture Book
+      book_authors: Fixture Author
+      book_number: 1
+      wikidata_qid: Q1
+      canonical_url: /books/fixture/
+      date: 2022-01-01
+      ---
+      The previous review.
+    MARKDOWN
+    '_books/mentioning.md' => <<~MARKDOWN,
+      ---
+      title: Mentioning Book
+      book_authors: Fixture Author
+      book_number: 1
+      wikidata_qid: Q3
+      date: 2024-01-01
+      ---
+      See also {% book_link "Fixture Book" %}.
     MARKDOWN
     'books/authors/fixture_author.md' => <<~MARKDOWN,
       ---
@@ -103,6 +125,16 @@ class TestContractRenderedSite < Minitest::Test
     links = parse_page('books/by-award/index.html').css('h3 a').map { |link| link['href'] }
 
     assert_includes links, '/preview/blog/favorites/'
+  end
+
+  def test_book_footer_has_the_same_sections_in_html_and_markdown
+    html_headings = parse_page('books/fixture/index.html').css('main h2').map { |heading| heading.text.strip }
+    markdown = File.read(File.join(self.class.site_dir, 'books/fixture.md'))
+    markdown_html = Nokogiri::HTML.fragment(Kramdown::Document.new(markdown).to_html)
+    markdown_headings = markdown_html.css('h2').map(&:text)
+
+    assert_equal ['Review', 'Reviews that mention Fixture Book', 'Previous Reviews', 'Related Books'], html_headings
+    assert_equal html_headings, markdown_headings
   end
 
   def test_did_web_publication_writes_well_known_file
