@@ -87,27 +87,21 @@ a.book-nav-item {
   font-style: italic;
 }
 
-// Previous Reviews
-.previous-reviews-headline {
-  font-size: $h4-font-size;
-}
-
-.previous-reviews > ul {
-  list-style-type: "";
-  font-size: $footnote-font-size;
-  padding: 0;
-}
-
-// Book Backlinks
+// Previous reviews and book backlinks
+.previous-reviews-headline,
 .book-backlink-section {
   font-size: $h4-font-size;
 }
 
+.previous-reviews > ul,
 .book-backlinks > ul {
   list-style-type: "";
   font-size: $footnote-font-size;
-  column-count: 2;
   padding: 0;
+}
+
+.book-backlinks > ul {
+  column-count: 2;
 
   li {
     break-inside: avoid-column;

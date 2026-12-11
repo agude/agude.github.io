@@ -2,20 +2,8 @@
 // Buttons, forms, utilities, and small reusable elements
 @use "variables" as *;
 
-// Sharing buttons
-.sharing {
-  float: right;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  align-items: center;
-  align-content: center;
-}
-
 .social-button {
   padding: 0.4em;
-  margin: 0.15em;
   width: 2em;
   height: 2em;
   border-radius: 0.3em;
@@ -23,13 +11,13 @@
 
 .sidebar-button {
   padding: 0.25em;
-  margin: 0.15em;
   width: 1.5em;
   height: 1.5em;
   border-radius: 0.2em;
 }
 
 .sidebar-button, .social-button {
+  margin: 0.15em;
   display: flex;
   align-items: center;
   align-content: center;
@@ -187,30 +175,25 @@ details[open] summary::after {
   border: None;
 }
 
-// Units
-abbr.unit-abbr {
+abbr.unit-abbr,
+abbr.etal {
   border: none;
   cursor: inherit;
-  font-style: normal;
   font-variant: normal;
   font-weight: normal;
   font-size: inherit;
   text-decoration: none;
   text-transform: none;
+}
+
+abbr.unit-abbr {
+  font-style: normal;
 
   &[title] {
     cursor: help;
   }
 }
 
-// et al.
 abbr.etal {
-  border: none;
-  cursor: inherit;
   font-style: italic;
-  font-variant: normal;
-  font-weight: normal;
-  font-size: inherit;
-  text-decoration: none;
-  text-transform: none;
 }
