@@ -194,7 +194,7 @@ serve: image-build
 	@$(PREPARE_BUILD) serve
 	@echo "Serving site at http://localhost:$(PORT)..."
 	@docker run --rm $(DOCKER_RUN_OPTS) -v $(PWD):$(MOUNT) -w $(MOUNT) -p $(PORT):4000 -p $(LIVERELOAD_PORT):$(LIVERELOAD_PORT) -e JEKYLL_ENV=docker $(IMAGE) \
-		bundle exec jekyll serve --config _config.yml,_config_docker.yml,.jekyll-cache/serve.yml --watch --incremental --livereload --livereload-port $(LIVERELOAD_PORT)
+		bundle exec jekyll serve --config _config.yml,_config_docker.yml,.jekyll-cache/serve.yml --watch --force_polling --incremental --livereload --livereload-port $(LIVERELOAD_PORT)
 #
 # WHY THIS COMMAND IS STRUCTURED THIS WAY:
 #
@@ -219,7 +219,7 @@ serve-drafts: image-build
 	@$(PREPARE_BUILD) serve-drafts
 	@echo "Serving site with drafts at http://localhost:$(PORT)..."
 	@docker run --rm $(DOCKER_RUN_OPTS) -v $(PWD):$(MOUNT) -w $(MOUNT) -p $(PORT):4000 -p $(LIVERELOAD_PORT):$(LIVERELOAD_PORT) -e JEKYLL_ENV=docker $(IMAGE) \
-		bundle exec jekyll serve --config _config.yml,_config_docker.yml,.jekyll-cache/serve-drafts.yml --drafts --future --watch --incremental --livereload --livereload-port $(LIVERELOAD_PORT)
+		bundle exec jekyll serve --config _config.yml,_config_docker.yml,.jekyll-cache/serve-drafts.yml --drafts --future --watch --force_polling --incremental --livereload --livereload-port $(LIVERELOAD_PORT)
 
 # Interactive session within the image. Depends on image-build existing.
 debug: image-build
