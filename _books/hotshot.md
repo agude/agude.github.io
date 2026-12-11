@@ -5,7 +5,7 @@ book_authors: Peter Watts
 series: Sunflower Cycle
 book_number: 2
 is_anthology: false
-rating: null
+rating: 4
 image: /books/covers/reach_for_infinity_cover.jpg
 wikidata_qid: Q140810021
 isbn: null
