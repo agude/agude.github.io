@@ -29,7 +29,8 @@ to become the new Patternmaster.
 {% capture p2 %}{% book_link "Mind of My Mind" %}{% endcapture %}
 {% capture p3 %}{% book_link "Clay's Ark" %}{% endcapture %}
 
-{% capture butlers %}{% author_link "Octavia E. Butler" possessive link_text="Butler" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 {% capture pots %}{% book_link "Parable of the Sower" %}{% endcapture %}
 
 The setting and style of {{ this_book }} are completely different from the
@@ -55,13 +56,14 @@ that comes with it. The entire civilization is built on hierarchy, with the
 most powerful Patternists controlling those beneath them. Children and those
 outside the houses are fair game for abuse and enslavement. Might makes right.
 
-Weirdly enough, {{ this_book }} reminds me of the anime
-{% tv_show_title "Attack on Titan" %}. Both civilizations---the
-Patternists and the Eldians---are built around genetic superpowers that they
-use to oppress others. Both are under siege by human-monsters---the Clayarks
-and the Titans. Both explore themes of hierarchy and power. I also couldn't
-help but picture the quadrupedal Clayarks as the Cart Titan.
+Weirdly enough, {{ this_book }} reminds me of the anime {% tv_show_title
+"Attack on Titan" %}. Both civilizations---the Patternists and the
+Eldians---are built around genetic superpowers that they use to oppress
+others. Both are under siege by human-monsters---the Clayarks and the Titans.
+Both explore themes of hierarchy and power. I also couldn't help but picture
+the quadrupedal Clayarks as the Cart Titan.
 
 {{ this_book }} was a fun way to finish a very uneven series. I'm glad I made
 it through, but I wish the middle books had been better. I am looking forward
-to reading {{ butlers }} masterpiece, {{ pots }}, at some point in the future.
+to reading {{ the_authors_lastname_possessive_link }} masterpiece, {{ pots }},
+at some point in the future.

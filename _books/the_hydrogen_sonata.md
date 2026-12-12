@@ -23,7 +23,7 @@ explores the last days of the Glitz people as they prepare to Sublime.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture this_series %}{% series_link page.series %} series{% endcapture %}
 {% capture the_author_link %}{% author_link page.book_authors %}{% endcapture %}
 
@@ -76,7 +76,7 @@ reminiscent of them. The virtual heavens and hells of {{ c9 }} echo the real
 heaven of Subliming. The debate over whether the ships can ethically intervene
 in the Glitz civilization mirrors themes from {{ c2 }}, {{ c3 }}, {{ c4 }},
 and many others mentioned earlier---one could almost say this is a constant
-theme in {{ the_authors }} works.
+theme in {{ the_authors_link }} works.
 
 I expected reading {{ this_book }} to be sad because it was the last
 book---and it was---but I didn't expect its melancholy theme to also make me
