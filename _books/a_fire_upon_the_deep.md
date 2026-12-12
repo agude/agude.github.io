@@ -24,7 +24,7 @@ page.book_authors link=false %}. It tells the story of the Blight---a
 galactic-scale, transcendent evil---and the humans racing to stop it.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 
 {% capture deepness %}{% book_link "A Deepness in the Sky" %}{% endcapture %}
 {% capture blindsight %}{% book_link "Blindsight" %}{% endcapture %}
@@ -135,7 +135,7 @@ enough bandwidth.
 In fact, both the {{ firefall }} series and {{ this_book }} operate under a
 similar rule: that intelligence is the ultimate advantage. A smarter adversary
 will almost certainly come out on top, as seen with the various transhumans in
-{{ wattss }} book and the Powers in {{ the_authors }} work.
+{{ wattss }} book and the Powers in {{ the_authors_link }} work.
 
 But despite their alienness, the Tines suffer from being too human in
 motivation. This is a common problem, seen with the Mesklinite in {{ gravity

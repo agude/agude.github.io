@@ -24,7 +24,7 @@ focusing on a large star-like planet.
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
 {% capture series %}{% series_link page.series %} series{% endcapture %}
-{% capture clements %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture mission %}{% book_link "Mission of Gravity" %}{% endcapture %}
 {% capture critical %}{% book_link "Close to Critical" %}{% endcapture %}
 {% capture cheela_series %}{% series_link "Cheela" %} series{% endcapture %}
@@ -48,7 +48,7 @@ The plot progresses slowly. The _Kwembly_ remains stuck for most of the book
 of the Mesklinites and humans. However, this tension never really builds and
 is quickly resolved through dialogue in just a few pages in the last chapter.
 
-One of {{ clements }} weaknesses in these two books is that he likes his
+One of {{ the_authors_link }} weaknesses in these two books is that he likes his
 characters too much. He wants them to be good people, and he wants good things
 to happen to them, so the potential backstabbing and betrayals _that would add
 tension_ are always defused in a few paragraphs.
@@ -61,7 +61,7 @@ They still feel completely human.
 
 Similarly, and just like {{ mission }}, the world didn't feel alien,
 especially when compared to the neutron star in the {{ cheela_series }}. This
-may be partly due to {{ clements }} philosophy of science fiction, in which it
+may be partly due to {{ the_authors_link }} philosophy of science fiction, in which it
 is important to establish and stick to scientific rules rather than immersing
 the reader.[^game]
 

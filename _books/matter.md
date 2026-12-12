@@ -24,7 +24,7 @@ and ends with the unleashing of a cosmic horror.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture this_series %}{% series_link page.series %} series{% endcapture %}
 
 {% capture c1 %}{% book_link "Consider Phlebas" %}{% endcapture %}
@@ -48,7 +48,7 @@ army. The story follows the king's three children---the playboy Prince Ferbin,
 the young scholar Prince Oramen, and the Princess-turned-Culture-agent Djan
 Seriy Anaplian---as they deal with their father's betrayal and death.
 
-One of the strongest aspects of {{ the_authors }} writing is the sense of
+One of the strongest aspects of {{ the_authors_link }} writing is the sense of
 place he brings to his stories. His books feature unique locations that feel
 real and which I remember long after putting the book down: the colossal
 megaships in {{ c1 }}, the fiery fortress in {{ c2 }}, the landlocked
@@ -78,7 +78,7 @@ The book's first section superficially resembles {{ martins }} {{ thrones }},
 with its political intrigue, betrayal, and power struggles set in a chivalrous
 society. However, this proves to be misdirection. After the political
 machinations conclude, the story shifts closer to {{ lovecrafts }} {{ nameless
-}}: the massive Hyeng-zhar waterfall (another of {{ the_authors }} memorable
+}}: the massive Hyeng-zhar waterfall (another of {{ the_authors_link }} memorable
 locations) reveals an ancient, nameless city containing advanced artifacts,
 including one that is conscious and has remained sleeping for eons, waiting to
 awaken.

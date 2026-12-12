@@ -25,7 +25,8 @@ spirit---and Anyanwu---an immortal woman.
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 
 {% capture p2 %}{% book_link "Mind of My Mind" %}{% endcapture %}
-{% capture this_authors %}{% author_link page.book_authors link_text="Butler" possessive %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
 {% capture culture_series %}{% series_link "Culture" %} series{% endcapture %}
@@ -46,7 +47,7 @@ nature. In many ways, {{ this_book }} is their love story.[^enemies]
 
 [fox]: https://www.goodreads.com/review/show/5305542831
 
-{{ this_authors }} settings are incredibly sparse, giving the book the feel of
+{{ the_authors_lastname_possessive_link }} settings are incredibly sparse, giving the book the feel of
 a stage play with rough-painted backdrops that are just enough to suggest a
 location: "a ship", "a village in New York", or "a plantation". Often, her
 settings aren't described at all. This is in stark contrast to {{ banks }},
@@ -81,7 +82,7 @@ slaves, controlling them with violence and breeding them to suit his own ends.
 
 [slave]: https://en.wikipedia.org/wiki/Atlantic_slave_trade
 
-{{ this_authors }} characters really got into my head. I **hated** Doro and
+{{ the_authors_lastname_possessive_link }} characters really got into my head. I **hated** Doro and
 couldn't understand what Anyanwu saw in him. But by the end, I felt sorry for
 Doro as he feared losing Anyanwu forever. I'm eager to see how his character
 evolves in the next book, {{ p2 }}.

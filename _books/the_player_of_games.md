@@ -25,7 +25,8 @@ Empire of Azad's entire government.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture this_series %}{% series_link page.series %} series{% endcapture %}
-{% capture bankss %}{% author_link page.book_authors link=false link_text="Banks" possessive %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
 
@@ -46,7 +47,7 @@ culture, but it was seeing the cracks in the Empire, and finally fully
 rejecting their philosophy and embracing his Culture roots that allowed him to
 dominate.
 
-[{{ bankss }} sadism][wasp], as seen in {{ consider_phlebas }}, reappears in
+[{{ the_authors_lastname_possessive }} sadism][wasp], as seen in {{ consider_phlebas }}, reappears in
 {{ this_book }} but in a more controlled manner. Rather than gratuitous, it
 serves to shape the reader's (and Gurgeh's) view of the Azadian Empire and
 pushes Gurgeh to reject their influence.

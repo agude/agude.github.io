@@ -24,8 +24,9 @@ ventures deep beneath its surface.
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
 {% capture series %}{% series_text page.series link=false %}{% endcapture %}
 
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
-{% capture the_authors_short %}{% author_link page.book_authors possessive link_text="Lovecraft" %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture botns %}{% series_link "The Book of the New Sun" %}{% endcapture %}
 {% capture wolfe %}{% author_link "Gene Wolfe" %}{% endcapture %}
@@ -33,7 +34,7 @@ ventures deep beneath its surface.
 {% capture matter %}{% book_link "Matter" %}{% endcapture %}
 {% capture banks_short %}{% author_link "Iain M. Banks" possessive link_text="Banks" %}{% endcapture %}
 
-{% capture this_city %}{{ the_authors_short }} city{% endcapture %}
+{% capture this_city %}{{ the_authors_lastname_possessive_link }} city{% endcapture %}
 {% capture that_city %}{{ banks_short }} city{% endcapture %}
 
 {{ this_book }} reminded me of {{ botns }}. {{ the_author }} used a blend of
@@ -56,7 +57,7 @@ inspired by {{ this_book }}. The similarities are:
 [antediluvian_wiki]: https://en.wikipedia.org/wiki/Antediluvian
 
 This was an interesting short story, even though horror is not one of my
-favorite genres. Given {{ the_authors }} massive influence on speculative
+favorite genres. Given {{ the_authors_link }} massive influence on speculative
 fiction of all genres, I plan to read more stories from the {{ series }} to
 better understand his impact on the field.
 

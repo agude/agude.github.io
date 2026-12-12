@@ -26,7 +26,8 @@ rather bleak.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture this_series %}{% series_link page.series %}{% endcapture %}
-{% capture banks %}{% author_link page.book_authors link=false link_text="Banks" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
@@ -45,7 +46,7 @@ road behind it as it moves. Nothing happens in this story.
 
 A Culture-woman living in a lower-tech civilization is pressured into
 committing an assassination with a gun that will only fire for a Culture
-human. {{ banks }} packs a lot of depth into this short story, making me
+human. {{ the_authors_lastname }} packs a lot of depth into this short story, making me
 care about the protagonist in just a few pages.
 
 The protagonist is queer---a woman who chose to become a man because she knew
@@ -76,7 +77,7 @@ A man and his sentient spacesuit crash on a planet and have to walk for months
 to reach rescue. Although not explicitly stated, this is probably a {{
 this_series }} tale.
 
-{{ banks }} does an excellent job of making the story seem bleak and
+{{ the_authors_lastname }} does an excellent job of making the story seem bleak and
 claustrophobic. The man---and the reader---are not sure if the suit is really on
 his side. When the man dies, the suit keeps him around out of sentimentality,
 answering our question. The "Descendant" refers to the suit (and a drone at
@@ -116,13 +117,13 @@ robs people of the elements that give life meaning.
 
 I was worried that the vignettes where the Culture people visit various places
 on Earth would be kitschy, but I actually enjoyed them. Unfortunately, {{
-banks }} decides to ["tell, not show"][sdt] by making some characters
+the_authors_lastname }} decides to ["tell, not show"][sdt] by making some characters
 mouthpieces who lecture at each other (and the reader), which really throws
 off the story's flow. Flow is particularly important in short writing!
 
 [sdt]: https://en.wikipedia.org/wiki/Show,_don%27t_tell
 
-The ending was predictable and heavy-handed: {{ banks }} decided to start
+The ending was predictable and heavy-handed: {{ the_authors_lastname }} decided to start
 showing again by having the character who defended Earth's liveliness mugged
 and murdered in an alley in New York.
 

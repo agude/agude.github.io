@@ -21,7 +21,7 @@ discover a sentient black hole that is headed straight towards Earth.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture timescape %}{% book_link "Timescape" %}{% endcapture %}
 {% capture cosm %}{% book_link "Cosm" %}{% endcapture %}
 
@@ -144,5 +144,5 @@ crises.
 
 The blend of very hard sci-fi and thriller-like pacing makes {{ this_book }}
 an engaging read; I could hardly put it down! I'm looking forward to exploring
-more of {{ the_authors }} work, particularly {{ timescape }} or {{ cosm }},
+more of {{ the_authors_link }} work, particularly {{ timescape }} or {{ cosm }},
 in the near future.

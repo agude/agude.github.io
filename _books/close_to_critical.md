@@ -22,7 +22,7 @@ collaborate with the primitive native aliens to rescue them.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture series %}{% series_link page.series %} series{% endcapture %}
-{% capture clement %}{% author_link page.book_authors %}{% endcapture %}
+{% capture the_author_link %}{% author_link page.book_authors %}{% endcapture %}
 {% capture mission %}{% book_link "Mission of Gravity" %}{% endcapture %}
 {% capture star %}{% book_link "Star Light" %}{% endcapture %}
 
@@ -41,13 +41,13 @@ caused by the humans' failure to keep the children safe in the first place.
     the only connection between {{ this_book }} and the rest of the {{ series
     }}.
 
-{{ clement }} had trouble creating tension in the other two books of the {{
+{{ the_author_link }} had trouble creating tension in the other two books of the {{
 series }}: {{ mission }} and {{ star }}. In {{ this_book }} he does better by
 creating an antagonist on the planet who works against the humans and their
 allies. However, like in his other stories, the tension fades away quickly at
 the end.
 
-Once again, {{ clement }} prioritizes his "game"[^game] of world-building and
+Once again, {{ the_author_link }} prioritizes his "game"[^game] of world-building and
 maintaining consistency over crafting a compelling narrative. The result is a
 fine but not great book.
 

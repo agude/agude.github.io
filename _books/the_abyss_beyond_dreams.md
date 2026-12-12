@@ -23,6 +23,7 @@ the Void where steam engines are their most advanced technology.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture void %}{% series_link "The Void Trilogy" %}{% endcapture %}
 
@@ -55,7 +56,7 @@ The revolution sections are tense, but still drag. I could not wait to get
 back to the Sheldon sections.
 
 Surprisingly, the book contains a complete story arc, whereas {{
-author_last_name_text }} normally splits the story across the entire series.
+the_authors_lastname }} normally splits the story across the entire series.
 But this did make the story feel a little too quick. Several challenges that I
 expected would build to climatic confrontations were resolved in under a page.
 

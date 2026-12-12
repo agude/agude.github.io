@@ -23,7 +23,10 @@ the mysterious Overlords, and the end of the human race.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
-{% capture clarke %}{% author_link page.book_authors link=false link_text="Clarke" %}{% endcapture %}
+{% capture the_authors %}{% author_link page.book_authors link=false possessive %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
+{% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
 {% capture flatland %}{% book_link "Flatland: A Romance of Many Dimensions" link_text="Flatland" %}{% endcapture %}
 {% capture liu_cixin %}{% author_link "Liu Cixin" possessive %}{% endcapture %}
 {% capture three_body %}{% book_link "The Three-Body Problem" %}{% endcapture %}
@@ -37,7 +40,7 @@ school library. I don't recall how I stumbled upon it, but I'm lucky that I
 did. It sparked my love for {{ the_author }}, sci-fi, and reading in general.
 
 The book's primary theme is spiritual, but explored through a paranormal and
-sci-fi lens. It presents {{ clarke }}'s version of the evangelical
+sci-fi lens. It presents {{ the_authors_lastname_possessive }} version of the evangelical
 [rapture][rapture]: God sends angels to Earth to shepherd humanity into
 heaven, leaving behind those deemed unworthy. The angels are
 fallen---forbidden from entering heaven---and so they appear as demons with
@@ -59,11 +62,11 @@ to join the Overmind. The Overlords, due to some biological limitation, are
 unable to transcend themselves and instead travel the galaxy helping other
 species achieve transcendence.
 
-{{ the_author }}'s writing style is crisp and clear, allowing him to convey
+{{ the_authors }} writing style is crisp and clear, allowing him to convey
 multiple storylines within only 200 pages through efficient sentences and
 occasional shifts to an omniscient narrator to depict broad changes. While
 this approach can feel lazy with other authors---telling instead of
-showing---{{ clarke }} employs it skillfully to give the passages an almost
+showing---{{ the_authors_lastname }} employs it skillfully to give the passages an almost
 documentary feel.
 
 {{ this_book }} is a significant influence on other works of science fiction.
@@ -90,7 +93,7 @@ three_body }}.
     > cold, growing slowly along the veins of mineral when the world was warm
     > again.
 
-{{ clarke }} also incorporated references to earlier works in {{ this_book }}.
+{{ the_authors_lastname }} also incorporated references to earlier works in {{ this_book }}.
 One example is when the children use their clairvoyant abilities to witness
 various places in the galaxy. Among the visions is a depiction of a planet
 with two-dimensional life forms that are crushed flat by the force of gravity,
@@ -99,4 +102,4 @@ a reference to {{ flatland }}.
 {{ the_author }} was my favorite author growing up, and {{ this_book }} left a
 big impression on me, so I was worried it wouldn't hold up reading it as an
 adult. But I still loved it, and not just because of nostalgia. I can't wait
-to pick up another of {{ clarke }}'s books, maybe {{ rama }} or {{ odyssey }}.
+to pick up another of {{ the_authors_lastname_possessive }} books, maybe {{ rama }} or {{ odyssey }}.

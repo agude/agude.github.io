@@ -23,11 +23,12 @@ link=false %} tetralogy. It follows Severian as he leaves Urth to save mankind
 and returns to witness its destruction and rebirth.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
-{% capture wolfe %}{% author_link page.book_authors link=false link_text="Wolfe" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture citadel_autarch %}{% book_link "The Citadel of the Autarch" %}{% endcapture %}
 
-I was impressed with how {{ wolfe }} was able to maintain the quest narrative
+I was impressed with how {{ the_authors_lastname }} was able to maintain the quest narrative
 structure even while Severian was trapped on a spaceship for a quarter of the
 book. I really enjoyed Tzadkiel's spaceship, and Severian's return to Urth as
 the Conciliator. However, the trial on Yesod and some of the later sections

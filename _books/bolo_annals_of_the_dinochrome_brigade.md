@@ -23,7 +23,7 @@ collection of seven novellas and short stories, all featuring Bolos.
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 
 {% capture bolo2 %}{% book_link "Rogue Bolo" %}{% endcapture %}
 {% capture bolo3 %}{% book_link "The Stars Must Wait" %}{% endcapture %}
@@ -83,7 +83,7 @@ An in-universe explanation of how Bolos came to be. Not really a story.
 
 {% rating_stars 3 %}
 
-A novella version of {{ the_authors }} later novel {{ bolo3 }}. The main
+A novella version of {{ the_authors_link }} later novel {{ bolo3 }}. The main
 character annoys me with how he talks and punches his way through the story.
 The plot---a man wakes up from stasis and discovers he's survived a nuclear
 apocalypse---is predictable. The Bolos are the eponymous "trolls", and they're

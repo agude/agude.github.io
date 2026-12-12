@@ -29,7 +29,8 @@ to become the new Patternmaster.
 {% capture p2 %}{% book_link "Mind of My Mind" %}{% endcapture %}
 {% capture p3 %}{% book_link "Clay's Ark" %}{% endcapture %}
 
-{% capture butlers %}{% author_link "Octavia E. Butler" possessive link_text="Butler" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 {% capture pots %}{% book_link "Parable of the Sower" %}{% endcapture %}
 
 The setting and style of {{ this_book }} are completely different from the
@@ -64,4 +65,4 @@ help but picture the quadrupedal Clayarks as the Cart Titan.
 
 {{ this_book }} was a fun way to finish a very uneven series. I'm glad I made
 it through, but I wish the middle books had been better. I am looking forward
-to reading {{ butlers }} masterpiece, {{ pots }}, at some point in the future.
+to reading {{ the_authors_lastname_possessive_link }} masterpiece, {{ pots }}, at some point in the future.
