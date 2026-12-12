@@ -2,7 +2,7 @@
 #
 # Runs on every push to every branch:
 #   1. `bundle exec rubocop` (lint).
-#   2. Ruby tests (`load` every _tests/**/test_*.rb).
+#   2. Ruby tests (_bin/run_tests.rb).
 #   3. Python script tests in _scripts/ (setup-python + `uv run pytest`).
 #   4. `_bin/check_strict.rb` (strict Liquid variables).
 #   5. `atproto/publish.py validate` — parses every post and book review
@@ -112,7 +112,7 @@ jobs:
         run: bundle exec rubocop
 
       - name: Run tests
-        run: bundle exec ruby -I _plugins -I _tests -e "require 'test_helper'; Dir.glob('_tests/**/test_*.rb').each { |f| load f }"
+        run: bundle exec ruby _bin/run_tests.rb
 
       - name: Setup Python
         uses: actions/setup-python@v7

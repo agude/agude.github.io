@@ -209,7 +209,6 @@ exclude:
     - LICENSE.md
     - Makefile
     - README.md
-    - Rakefile
     - _coverage
     - _scripts
     - redirect.json

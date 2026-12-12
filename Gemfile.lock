@@ -329,7 +329,6 @@ DEPENDENCIES
   mutant-minitest (~> 0.17.0)
   nokogiri (~> 1.19)
   prop_check (~> 1.0)
-  rake (~> 13.0)
   rubocop (~> 1.93)
   simplecov (~> 1.3)
   simplecov-json (~> 0.2.3)

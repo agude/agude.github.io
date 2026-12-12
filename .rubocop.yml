@@ -65,11 +65,10 @@ Metrics/ParameterLists:
     - '_tests/**/*'
 
 # Block Length
-# Tests and Rakefiles often have long blocks (setup, assertions, task definitions)
+# Tests often have long blocks (setup, assertions)
 Metrics/BlockLength:
   Exclude:
     - '_tests/**/*'
-    - 'Rakefile'
 
 # ------------------------------------------------------------------
 # 3. Layout & Formatting
