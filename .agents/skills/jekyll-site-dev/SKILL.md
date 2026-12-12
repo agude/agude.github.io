@@ -262,6 +262,8 @@ single command runs all of them:
 | `make test`                                 | All Ruby tests in `_tests/`. Fails below 95% line or 90% branch coverage.                                                       |
 | `make test TEST=_tests/src/path/to/test.rb` | One Ruby test file. The coverage thresholds apply to full runs only, so the exit status reflects the tests alone.               |
 | `make check-links`                          | Builds the site, then runs html-proofer for broken links, missing images, and empty `alt` attributes.                           |
+| `make check-html`                           | Builds the site, then fails on a site with no HTML, a page without a doctype, or leaked front matter.                           |
+| `make check-feeds`                          | Builds the site, then fails on a missing, malformed, or empty feed.                                                             |
 | `make check-refs`                           | Finds undefined, duplicate, and orphaned Markdown reference links.                                                              |
 | `make check-liquid`                         | Renders documents with strict Liquid checking.                                                                                  |
 | `make check-images`                         | Builds the site and measures image slots in headless Chromium; fails on `srcset` images that do not fit their slot.             |
@@ -273,9 +275,9 @@ single command runs all of them:
 
 For a content or plugin change, run the targeted test first and then the
 checks that cover the changed behavior. Do not merge a branch straight into
-`main`. Open a pull request, or run `make check-links`, `make check-refs`, and
-`make check-liquid` locally before merging. These checks must run before the
-change can publish.
+`main`. Open a pull request, or run
+`make check-links check-html check-feeds check-refs check-liquid` locally
+before merging. These checks must run before the change can publish.
 
 The AT Protocol publish step runs on `main` only. Its PDS is the state store;
 the repository does not contain AT-URIs for individual documents. Every other

@@ -14,7 +14,7 @@
 #      bsky.social outage fails branch CI; rerun the job.
 #   7. Build, then six site gates on every branch: the AT-path cross-check
 #      (validate --site-dir, both directions), HTML structure
-#      (_bin/check_html_structure.sh), feed XML (_bin/check_feeds.rb),
+#      (_bin/check_html_structure.rb), feed XML (_bin/check_feeds.rb),
 #      broken links (_bin/check_links.rb), responsive image sizes
 #      (_scripts/ci/check_image_sizes.py), and light/dark color switching
 #      (_scripts/ci/check_color_scheme.py); the last two use headless
@@ -221,7 +221,7 @@ jobs:
         run: uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books --site-dir ../_site --site-time "${{ steps.build-time.outputs.value }}"
 
       - name: Validate HTML structure
-        run: ./_bin/check_html_structure.sh
+        run: bundle exec ruby _bin/check_html_structure.rb
 
       - name: Validate feed XML
         run: bundle exec ruby _bin/check_feeds.rb
@@ -278,7 +278,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
         run: |
           (cd _scripts && uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books --site-dir ../_site --site-time "${{ steps.build-time.outputs.value }}")
-          ./_bin/check_html_structure.sh
+          bundle exec ruby _bin/check_html_structure.rb
           bundle exec ruby _bin/check_feeds.rb
           bundle exec ruby _bin/check_links.rb
 

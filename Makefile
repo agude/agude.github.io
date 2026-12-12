@@ -78,7 +78,7 @@ OPEN := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null)
 .PHONY: serve build test test-scripts lint lint-scripts format-scripts clean debug scripts
 
 # Tier 2: Command variants
-.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-refs check-liquid check-images check-colors doc-index doc-show
+.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors doc-index doc-show
 
 # Tier 3: Domain operations
 .PHONY: image-build image-rebuild deps-lock hooks-install prettier-image-build prettier-image-rebuild format-md prettier rank
@@ -369,6 +369,17 @@ format-scripts:
 check-links: build
 	@echo "Checking generated site for broken links and HTML issues..."
 	@$(DOCKER_RUN) bundle exec ruby _bin/check_links.rb
+
+# Build the site and check that Jekyll rendered every page: HTML exists,
+# starts with a doctype, and contains no leaked front matter.
+check-html: build
+	@echo "Checking the structure of generated HTML files..."
+	@$(DOCKER_RUN) bundle exec ruby _bin/check_html_structure.rb
+
+# Build the site and check that each feed is valid Atom XML with entries.
+check-feeds: build
+	@echo "Checking generated feeds..."
+	@$(DOCKER_RUN) bundle exec ruby _bin/check_feeds.rb
 
 # Check markdown reference links: undefined [text][id], duplicate [id]:,
 # and orphaned [id]: definitions. All three fail the build.

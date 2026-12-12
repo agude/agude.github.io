@@ -119,26 +119,30 @@ directory.
 ### Content checks
 
 **No single command runs every check.** `make check` is only an alias for
-`check-links`. The suite is three separate commands, and each catches a class
-the other two are blind to:
+`check-links`. The suite is five separate commands, and each catches a class
+the others are blind to:
 
 - **`make check-links`** — builds the site, then runs html-proofer over
   `_site/` for broken links, missing images, and empty `alt`, plus two
   custom checks in `_bin/`: heading outline (one `<h1>`, no skipped levels),
   raw TeX left unconverted in page text, and Subresource Integrity on
   external scripts and stylesheets.
+- **`make check-html`** — builds the site, then fails on a site with no HTML,
+  a page without a doctype, or leaked front matter.
+- **`make check-feeds`** — builds the site, then fails on a feed that is
+  missing, malformed, or empty.
 - **`make check-refs`** — markdown reference links: undefined `[text][id]`,
   duplicate `[id]:`, orphaned `[id]:`. All three fail the build.
 - **`make check-liquid`** — strict-Liquid render of every document.
 
-`make check-images` is a fourth, layout-level check: it builds the site and
+`make check-images` is a sixth, layout-level check: it builds the site and
 measures every image slot in headless Chromium, failing when a `srcset`
 image's `sizes` or candidate widths do not fit the slot, or when a page's
 Largest Contentful Paint element is a lazy image. CI runs it; run it
 locally after changing image CSS, layouts, or `image_derivatives`. It needs
 `uv` on the host.
 
-`make check-colors` is a fifth, also browser-based: it loads every page in
+`make check-colors` is a seventh, also browser-based: it loads every page in
 the light and dark color schemes. It checks that computed colors switch
 and that text clears the contrast minimum on its paired backgrounds.
 Three light-mode pairs retain their existing lower thresholds. CI runs this
@@ -146,8 +150,8 @@ check. Run it locally after changing colors or `color-scheme`.
 
 Why they do not overlap: the header of `_bin/check_reference_links.rb`.
 
-`make check-links`, `make check-images`, and `make check-colors` run
-`make build`, which replaces `_site`. A running `make serve` then serves the
+`make check-links`, `make check-html`, `make check-feeds`,
+`make check-images`, and `make check-colors` run `make build`, which replaces `_site`. A running `make serve` then serves the
 production build, with production URLs, until it regenerates. Run production
 checks in a separate worktree while a preview is running.
 
@@ -201,7 +205,7 @@ checks in a separate worktree while a preview is running.
   prose rewrap, kramdown swallowed the second, and the live page rendered a
   bare Wikipedia URL in the middle of a paragraph. Before merging, either push
   the branch and let its CI run pass (a PR shows that run), or run
-  `make check-links && make check-refs && make check-liquid` locally.
+  `make check-links check-html check-feeds check-refs check-liquid` locally.
 
 ## Development Rules
 

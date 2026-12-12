@@ -3,13 +3,13 @@
 require_relative '../test_helper'
 require_relative 'bin_script_helper'
 
-# Covers _bin/check_html_structure.sh, the CI gate that proves Jekyll
+# Covers _bin/check_html_structure.rb, the CI gate that proves Jekyll
 # actually rendered each page: a missing doctype means a broken layout
 # chain, and a leading `---` means front matter shipped verbatim.
 class TestCheckHtmlStructure < Minitest::Test
   include BinScriptHelper
 
-  SCRIPT = 'check_html_structure.sh'
+  SCRIPT = 'check_html_structure.rb'
 
   def test_well_formed_pages_pass
     in_fixture_dir do |dir|
@@ -43,6 +43,7 @@ class TestCheckHtmlStructure < Minitest::Test
       output, status = run_bin_script(SCRIPT, dir)
 
       refute_predicate status, :success?
+      assert_includes output, 'Raw front matter delimiters found'
       assert_includes output, '_site/leaked.html'
     end
   end
