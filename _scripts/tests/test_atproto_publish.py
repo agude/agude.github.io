@@ -3308,7 +3308,7 @@ class TestVerifyPublication:
 
 
 # ---------------------------------------------------------------------------
-# CI wiring: branch dry run and main-only publish
+# CI wiring: the main-only publish and its cutoff
 # ---------------------------------------------------------------------------
 
 
@@ -3326,35 +3326,7 @@ def _step(steps: list[dict], name: str) -> dict:
     return matches[0]
 
 
-class TestWorkflowDryRun:
-    def test_branch_ci_runs_the_dry_run_after_validate(self, tmp_path, monkeypatch, capsys):
-        steps = _workflow_steps("test")
-        (validate,) = [i for i, s in enumerate(steps) if "publish.py validate" in s.get("run", "")]
-        (dry_run,) = [i for i, s in enumerate(steps) if "publish.py publish" in s.get("run", "")]
-        assert validate < dry_run
-        step = steps[dry_run]
-        assert step["if"] == "github.ref != 'refs/heads/main'"
-        assert not step.get("continue-on-error")
-        assert "secrets" not in yaml.safe_dump(step)
-        assert "BSKY_" not in yaml.safe_dump(step)
-
-        # Let the CLI parse the workflow arguments and exercise both source directories.
-        work = tmp_path / step["working-directory"]
-        work.mkdir()
-        monkeypatch.chdir(work)
-        monkeypatch.delenv("BSKY_HANDLE", raising=False)
-        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
-        transport = _cli_transport(monkeypatch)
-        write_existing_post(tmp_path / "_posts")
-        books = tmp_path / "_books"
-        books.mkdir()
-        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
-        command = shlex.split(step["run"].replace("$RUNNER_TEMP", str(tmp_path)))
-        assert _run_main(command[command.index("atproto/publish.py") + 1 :]) == 0
-        plan = capsys.readouterr().out
-        assert "/blog/existing/" in plan and "/books/book/" in plan
-        assert not _calls(transport, "POST", "")
-
+class TestWorkflowPublish:
     def test_real_publish_stays_main_only(self) -> None:
         step = _step(_workflow_steps("build"), "Publish standard.site records")
         assert step["if"] == (
@@ -3373,35 +3345,23 @@ class TestWorkflowDryRun:
         output = tmp_path / "output"
         subprocess.run(
             ["bash", "-e", "-c", clock["run"]],
-            env={**os.environ, "GITHUB_OUTPUT": str(output), "RUNNER_TEMP": str(tmp_path)},
+            env={**os.environ, "GITHUB_OUTPUT": str(output)},
             check=True,
         )
-        cutoff = output.read_text().strip().removeprefix("value=")
-        datetime.fromisoformat(cutoff)
-        overlay = yaml.safe_load((tmp_path / "build_time.yml").read_text())
-        assert overlay["time"] == cutoff
+        datetime.fromisoformat(output.read_text().strip().removeprefix("value="))
 
         phases = []
         for step in steps:
             for line in step.get("run", "").splitlines():
-                if "jekyll build" in line:
-                    args = shlex.split(line)
-                    assert "$RUNNER_TEMP/build_time.yml" in args[args.index("--config") + 1].split(
-                        ","
-                    )
-                    phases.append("build")
-                elif "atproto/publish.py" in line or "_bin/check_built.sh" in line:
-                    args = shlex.split(line)
-                    assert (
-                        args[args.index("--site-time") + 1]
-                        == "${{ steps.build-time.outputs.value }}"
-                    )
-                    publisher = "atproto/publish.py" in args
-                    phases.append("publish" if publisher else "check")
-                else:
+                if not line.startswith("just ") and "atproto/publish.py" not in line:
                     continue
+                args = shlex.split(line)
+                phases.append(args[1] if args[0] == "just" else "publish")
+                assert args[args.index("--site-time") + 1] == (
+                    "${{ steps.build-time.outputs.value }}"
+                )
                 assert steps.index(clock) < steps.index(step)
-        assert phases == ["build", "check", "publish", "build", "check"]
+        assert phases == ["build", "check-built", "publish", "build", "check-built"]
 
 
 class TestWorkflowCommitOrder:

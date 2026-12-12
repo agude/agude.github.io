@@ -1,40 +1,33 @@
 # .github/workflows/jekyll.yml
 #
 # Runs on every push to every branch:
-#   1. `bundle exec rubocop` (lint).
-#   2. Ruby tests (_bin/run_tests.rb).
-#   3. Python script tests in _scripts/ (setup-python + `uv run pytest`).
-#   4. `_bin/check_strict.rb` (strict Liquid variables).
-#   5. `atproto/publish.py validate` — parses every post and book review
-#      for AT Protocol compatibility; no credentials or network required;
-#      runs on every branch.
-#   6. `atproto/publish.py publish --dry-run` — skipped on main; prints
-#      what a merge would publish. No secrets: it reads public records
-#      from bsky.social and refuses every write. Blocking, so a
-#      bsky.social outage fails branch CI; rerun the job.
-#   7. Build, then every check in _bin/check_built.sh: publication paths,
-#      HTML structure, feeds, links, responsive images, and colors. All of
-#      them run even if one fails, and the last line names the failures.
+#   1. `just lint`, `just test`, `just check-liquid check-refs`, and
+#      `just check-publish`, which parses every post and book review for AT
+#      Protocol compatibility. None needs credentials or the network.
+#   2. `just preview-publish`, skipped on main: prints what a merge would
+#      publish. It reads public records from bsky.social and refuses every
+#      write. Blocking, so a bsky.social outage fails branch CI; rerun the job.
+#   3. `just build`, then `just check-built`: publication paths, HTML
+#      structure, feeds, links, responsive images, and colors. All of them run
+#      even if one fails, and the last line names the failures.
 #
 # Main-only steps in the build job (gated on github.ref == refs/heads/main),
 # ordered so PDS records — an external, not-automatically-reversible
 # system — are only written after ALL site gates pass:
-#   8. `uv run python atproto/publish.py publish` — syncs _posts/ and
-#      _books/ (and the publication record from _config.yml) to the PDS
-#      and writes _data/standard_site.json. Requires the BSKY_APP_PASSWORD
+#   4. `atproto/publish.py publish` — syncs _posts/ and _books/ (and the
+#      publication record from _config.yml) to the PDS and writes _data/standard_site.json. Requires the BSKY_APP_PASSWORD
 #      repo secret and a non-empty standard_site.publication_uri (an empty
 #      value is a hard failure — repo rule 5).
-#   9. A second Jekyll build embeds the per-document link tags, then the
+#   5. A second build embeds the per-document link tags, then the
 #      checks that need no browser re-run against the artifact that
 #      actually deploys, and compare_publication_builds.py fails if
-#      anything but those tags changed. `make rehearse-publish` runs this
+#      anything but those tags changed. `just rehearse-publish` runs this
 #      part locally without publishing.
 #
-# The build job fixes one `time:` before the first build and shares it with
-# both builds (a config overlay), both cross-checks, and publish
-# (--site-time), so all of them agree on which future-dated documents are
-# due. The test job's validate and the branch dry run use the current clock:
-# they have no built site to agree with.
+# The build job fixes one `time:` before the first build and gives it to both
+# builds, both cross-checks, and publish (--site-time), so all of them agree
+# on which future-dated documents are due. The test job's validate and the
+# branch dry run use the current clock: they have no built site to agree with.
 #
 # Both jobs install ImageMagick from apt: the build's ImageDerivatives
 # generator encodes WebP cover copies with it, and the Ruby tests encode
@@ -76,11 +69,8 @@ on:
         type: boolean
         default: false
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job asks for what it needs. Only the deploy job can write.
+permissions: {}
 
 # The runners have the gems installed, so Ruby does not run in Docker there.
 env:
@@ -90,6 +80,8 @@ jobs:
   # Test job - Runs on EVERY branch
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     concurrency:
       group: test-${{ github.ref }}
       cancel-in-progress: true
@@ -107,12 +99,6 @@ jobs:
       - name: Install ImageMagick
         run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
 
-      - name: Run linter
-        run: bundle exec rubocop
-
-      - name: Run tests
-        run: bundle exec ruby _bin/run_tests.rb
-
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -126,16 +112,17 @@ jobs:
         with:
           just-version: '1.59.0'
 
-      - name: Lint Python scripts
-        run: make lint-scripts
+      # Together these steps are `just check-source`, split so that each
+      # failure has its own step.
+      - name: Lint
+        run: just lint
 
-      - name: Run script tests
-        run: make test-scripts
+      - name: Test
+        run: just test
 
       # Fast, credential-free subset of the build job's publication check.
       - name: Validate posts for AT Protocol publish
-        working-directory: _scripts
-        run: uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books
+        run: just check-publish
 
       # Shows what a merge would publish. Needs no secrets: the dry run
       # reads public records and refuses every write. Blocking, so a
@@ -143,19 +130,18 @@ jobs:
       # and keeps skip_publish for the real publish.
       - name: Dry-run AT Protocol publish
         if: github.ref != 'refs/heads/main'
-        working-directory: _scripts
-        run: uv run python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out "$RUNNER_TEMP/standard_site.json" --dry-run
+        run: just preview-publish
 
-      - name: Check for strict Liquid errors
-        run: bundle exec ruby _bin/check_strict.rb
-
-      - name: Check markdown reference links
-        run: bundle exec ruby _bin/check_reference_links.rb
+      - name: Check strict Liquid and reference links
+        run: just check-liquid check-refs
 
   # Build job
   build:
     runs-on: ubuntu-latest
     needs: test
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site's base path
     # Serialize builds per ref (no cancellation): overlapping main builds
     # would race the publish step's listRecords→createRecord cycle and
     # could create duplicate PDS records for the same post path.
@@ -181,6 +167,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
 
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          just-version: '1.59.0'
+
       # ImageDerivatives encodes WebP cover copies with ImageMagick.
       - name: Install ImageMagick
         run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -199,26 +190,23 @@ jobs:
       # documents. Without a fixed time, each build, cross-check, and publish
       # reads the clock separately, and a document that becomes due between
       # two of them gets a record without a page, or a page without a record.
-      # Both builds take this time through a config overlay; every
-      # publish.py call below takes it through --site-time.
+      # Every step below takes this time through --site-time.
       - name: Fix the build time
         id: build-time
-        run: |
-          value=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          echo "value=$value" >> "$GITHUB_OUTPUT"
-          printf 'time: "%s"\n' "$value" > "$RUNNER_TEMP/build_time.yml"
+        run: echo "value=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Build with Jekyll
-        run: bundle exec jekyll build --config "_config.yml,$RUNNER_TEMP/build_time.yml" --baseurl "${{ steps.pages.outputs.base_path }}"
-        env:
-          JEKYLL_ENV: production
+        run: >-
+          just build
+          --baseurl "${{ steps.pages.outputs.base_path }}"
+          --site-time "${{ steps.build-time.outputs.value }}"
 
       # Every built-site check must pass BEFORE the publish step below may
       # write records to the PDS: records are an external,
-      # not-automatically-reversible system. `make verify` runs the same script.
+      # not-automatically-reversible system. `just check` runs the same script.
       - name: Check built site
         run: >-
-          ./_bin/check_built.sh
+          just check-built
           --baseurl "${{ steps.pages.outputs.base_path }}"
           --site-time "${{ steps.build-time.outputs.value }}"
 
@@ -243,10 +231,12 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
         run: cp -R _site "$RUNNER_TEMP/checked_site"
 
+      # The only command here that is not a recipe: a person must not be able
+      # to publish with `just`.
       - name: Publish standard.site records
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true' && inputs.skip_publish != true
         working-directory: _scripts
-        run: uv run python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --site-time "${{ steps.build-time.outputs.value }}"
+        run: uv run --locked python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --site-time "${{ steps.build-time.outputs.value }}"
         env:
           BSKY_HANDLE: alexgude.com
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
@@ -260,14 +250,15 @@ jobs:
       # publisher leaves records that are already correct alone.
       - name: Rebuild with document link tags
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
-        run: bundle exec jekyll build --config "_config.yml,$RUNNER_TEMP/build_time.yml" --baseurl "${{ steps.pages.outputs.base_path }}"
-        env:
-          JEKYLL_ENV: production
+        run: >-
+          just build
+          --baseurl "${{ steps.pages.outputs.base_path }}"
+          --site-time "${{ steps.build-time.outputs.value }}"
 
       - name: Re-check final artifact
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
         run: >-
-          ./_bin/check_built.sh
+          just check-built
           --site-time "${{ steps.build-time.outputs.value }}"
           publication html feeds links
 
@@ -306,6 +297,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     # This matches the condition above, ensuring we only try to deploy if we uploaded
     if: github.ref == 'refs/heads/main' && needs.build.outputs.current == 'true'
     steps:

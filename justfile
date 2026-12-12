@@ -22,11 +22,10 @@ default:
 serve *options:
     _bin/serve.sh "$@"
 
-# Build the production site into a fresh _site/.
+# Build the production site into a fresh _site/. Options: --site-time, --baseurl.
 [group('site')]
-build:
-    _bin/run_ruby.sh ruby _bin/prepare_build.rb production
-    JEKYLL_ENV=production {{ ruby }} jekyll build --config _config.yml,.jekyll-cache/production.yml
+build *options:
+    _bin/build_site.sh "$@"
 
 # Build with Liquid profiling and print the slowest templates.
 [group('site')]

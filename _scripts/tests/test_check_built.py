@@ -40,6 +40,7 @@ class Checkout:
         (self.root / "_scripts").mkdir()
         for name in (SCRIPT.name, "run_ruby.sh"):
             shutil.copy(SCRIPT.with_name(name), self.root / "_bin")
+        shutil.copy(REPO_ROOT / "justfile", self.root)
         self.add_site("_site")
         stubs = root / "stubs"
         stubs.mkdir()
@@ -185,7 +186,7 @@ def test_ci_checks_both_builds_around_the_publish_step(checkout: Checkout) -> No
     runs = []
     for index, step in enumerate(steps):
         command = step.get("run", "")
-        if "check_built.sh" not in command:
+        if "just check-built" not in command:
             continue
         for expression, value in values.items():
             command = command.replace(expression, value)

@@ -1,6 +1,6 @@
 """Tests for what the justfile and its small scripts add to the tools they run.
 
-Recipes run in a scratch copy with stub `bundle`, `uv`, and `docker` commands
+Recipes run in a scratch copy with stub `ruby`, `bundle`, `uv`, and `docker` commands
 that record their arguments. The tests run on the host, so they cover macOS's
 Bash 3.2.
 """
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STUB = f"""#!{sys.executable}
@@ -39,9 +40,12 @@ class Checkout:
             shutil.copy(REPO_ROOT / name, self.root)
         shutil.copy(REPO_ROOT / ".ruby-version", self.root)
         (self.root / "_scripts").mkdir()
+        (self.root / "_site").mkdir()
+        (self.root / "_site" / "index.html").write_text("<!DOCTYPE html>\n")
+        (self.root / ".jekyll-cache").mkdir()
         stubs = root / "stubs"
         stubs.mkdir()
-        for name in ("bundle", "uv", "docker"):
+        for name in ("ruby", "bundle", "uv", "docker"):
             (stubs / name).write_text(STUB)
             (stubs / name).chmod(0o755)
         self.env = {
@@ -50,17 +54,20 @@ class Checkout:
             "STUB_LOG": str(self.log),
         }
 
-    def just(
-        self, *arguments: str, fail: str = "matches no command", mode: str = "native"
-    ) -> subprocess.CompletedProcess:
+    def execute(self, command: list[str], fail: str, mode: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            ["just", *arguments],
+            command,
             cwd=self.root,
             env={**self.env, "RUBY_MODE": mode, "STUB_FAIL": fail},
             capture_output=True,
             text=True,
             check=False,
         )
+
+    def just(
+        self, *arguments: str, fail: str = "matches no command", mode: str = "native"
+    ) -> subprocess.CompletedProcess:
+        return self.execute(["just", *arguments], fail, mode)
 
     def commands(self, containing: str = "") -> list[list[str]]:
         lines = self.log.read_text().splitlines() if self.log.exists() else []
@@ -136,3 +143,92 @@ class TestFormat:
         assert checkout.just("format", fail="rubocop").returncode != 0
         # The others still run.
         assert len(checkout.commands("ruff")) == 2
+
+
+class TestBuild:
+    def test_the_cache_is_prepared_before_jekyll_reads_its_settings(
+        self, checkout: Checkout
+    ) -> None:
+        for recipe, mode in (("build", "production"), ("profile", "profile")):
+            checkout.log.unlink(missing_ok=True)
+            assert checkout.just(recipe, mode="docker").returncode == 0
+            prepare, jekyll = checkout.commands("docker run")
+            assert prepare[-2:] == ["_bin/prepare_build.rb", mode]
+            assert f".jekyll-cache/{mode}.yml" in jekyll[jekyll.index("--config") + 1]
+
+    def test_a_fixed_time_and_baseurl_reach_jekyll(self, checkout: Checkout) -> None:
+        time = "2026-01-02T03:04:05Z"
+        result = checkout.just("build", "--baseurl", "", "--site-time", time, mode="docker")
+
+        assert result.returncode == 0, result.stderr
+        _, jekyll = checkout.commands("docker run")
+        overlays = jekyll[jekyll.index("--config") + 1].split(",")
+        settings = {}
+        for overlay in overlays[1:]:
+            path = checkout.root / overlay
+            settings.update(yaml.safe_load(path.read_text()) if path.exists() else {})
+        assert settings == {"time": time}
+        assert jekyll[jekyll.index("--baseurl") + 1] == ""
+
+    def test_a_build_without_a_time_ignores_an_earlier_one(self, checkout: Checkout) -> None:
+        checkout.just("build", "--site-time", "2026-01-02T03:04:05Z")
+        checkout.log.unlink()
+        checkout.just("build", mode="docker")
+        _, jekyll = checkout.commands("docker run")
+        assert "site_time" not in jekyll[jekyll.index("--config") + 1]
+
+    def test_a_failed_preparation_stops_the_build(self, checkout: Checkout) -> None:
+        assert checkout.just("build", fail="prepare_build", mode="docker").returncode != 0
+        assert checkout.commands("jekyll build") == []
+
+
+class TestWorkflow:
+    """Run the recipes that jekyll.yml names and look at the tools they start."""
+
+    JOBS = yaml.safe_load((REPO_ROOT / ".github/workflows/jekyll.yml").read_text())["jobs"]
+
+    def run_job(self, checkout: Checkout, job: str) -> list[str]:
+        for step in self.JOBS[job]["steps"]:
+            command = step.get("run", "")
+            if command.startswith("just "):
+                for output in ("pages.outputs.base_path", "build-time.outputs.value"):
+                    command = command.replace("${{ steps." + output + " }}", "2026-01-02T03:04:05Z")
+                result = checkout.execute(["bash", "-e", "-c", command], "no failure", "native")
+                assert result.returncode == 0, result.stderr
+        return [" ".join(command) for command in checkout.commands()]
+
+    def test_every_checker_runs(self, checkout: Checkout) -> None:
+        # A checker that nothing runs looks like coverage and catches nothing.
+        commands = [*self.run_job(checkout, "test"), *self.run_job(checkout, "build")]
+
+        checkers = {path.name for path in (REPO_ROOT / "_bin").glob("check_*.rb")}
+        checkers |= {"check_image_sizes.py", "check_color_scheme.py", "publish.py validate"}
+        checkers |= {"rubocop", "ruff check", "ruff format --check", "run_tests.rb", "pytest"}
+        unused = {name for name in checkers if not any(name in command for command in commands)}
+        assert unused == set()
+
+    def test_branch_ci_previews_the_publication_without_credentials(
+        self, checkout: Checkout
+    ) -> None:
+        (step,) = [s for s in self.JOBS["test"]["steps"] if "preview" in s.get("run", "")]
+        assert step["if"] == "github.ref != 'refs/heads/main'"
+        assert not step.get("continue-on-error")
+        assert "secrets" not in yaml.safe_dump(self.JOBS["test"])
+
+        assert checkout.just("preview-publish").returncode == 0
+        (command,) = checkout.commands("publish.py")
+        assert "--dry-run" in command
+        assert {"_posts", "_books"} <= set(command)
+
+    def test_no_recipe_can_publish(self, checkout: Checkout) -> None:
+        summary = json.loads(checkout.just("--dump", "--dump-format", "json").stdout)
+        bodies = [json.dumps(recipe["body"]) for recipe in summary["recipes"].values()]
+        publishing = [body for body in bodies if "publish.py publish" in body]
+        assert publishing
+        assert all("--dry-run" in body for body in publishing)
+
+    def test_only_the_deploy_job_can_write(self) -> None:
+        writers = {
+            name for name, job in self.JOBS.items() if "write" in job["permissions"].values()
+        }
+        assert writers == {"deploy"}

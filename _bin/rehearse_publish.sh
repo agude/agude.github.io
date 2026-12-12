@@ -37,18 +37,15 @@ if [ -d .jekyll-cache/image-derivatives ]; then
 fi
 
 site_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-printf 'time: "%s"\n' "$site_time" > "$scratch/.jekyll-cache/build_time.yml"
 map="$scratch/_data/standard_site.json"
 checked="$scratch/.jekyll-cache/checked_site"
 
-export JEKYLL_ENV=production
 export UV_PROJECT_ENVIRONMENT="$root/_scripts/.venv"
 
+# The copy's own scripts build and check the copy.
 build() {
   echo "=== $1"
-  # The copy's own wrapper runs Ruby in the copy.
-  "$scratch/_bin/run_ruby.sh" bundle exec jekyll build --config _config.yml,.jekyll-cache/build_time.yml \
-    > "$scratch/.jekyll-cache/build.log" 2>&1 || {
+  "$scratch/_bin/build_site.sh" --site-time "$site_time" > "$scratch/.jekyll-cache/build.log" 2>&1 || {
     cat "$scratch/.jekyll-cache/build.log" >&2
     return 1
   }
