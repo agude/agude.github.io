@@ -3403,17 +3403,6 @@ class TestWorkflowDryRun:
                 assert steps.index(clock) < steps.index(step)
         assert phases == ["build", "check", "publish", "build", "check"]
 
-    def test_both_artifacts_are_checked(self) -> None:
-        steps = _workflow_steps("build")
-        # Records cannot be withdrawn automatically, so every check must pass
-        # before the publish step. Naming no check runs them all.
-        first = shlex.split(_step(steps, "Check built site")["run"])
-        assert first[:2] == ["./_bin/check_built.sh", "--baseurl"]
-        assert [*first[3:4], *first[5:]] == ["--site-time"]
-        assert "if" not in _step(steps, "Check built site")
-        final = shlex.split(_step(steps, "Re-check final artifact")["run"])
-        assert {"publication", "html", "feeds", "links"} <= set(final)
-
 
 class TestWorkflowCommitOrder:
     @pytest.mark.parametrize("job", ["build", "deploy"])

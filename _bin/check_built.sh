@@ -26,11 +26,19 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
-ALL_CHECKS="publication html feeds links images colors"
+ALL_CHECKS=(publication html feeds links images colors)
 site_dir=_site
 baseurl=""
 site_time=""
 checks=()
+
+is_check() {
+  local name
+  for name in "${ALL_CHECKS[@]}"; do
+    [ "$1" != "$name" ] || return 0
+  done
+  return 1
+}
 
 usage_error() {
   echo "ERROR: $1" >&2
@@ -49,20 +57,26 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     *)
-      case " $ALL_CHECKS " in
-        *" $1 "*) checks+=("$1") ;;
-        *) usage_error "unknown check '$1'. Choose from: $ALL_CHECKS." ;;
-      esac
+      is_check "$1" || usage_error "unknown check '$1'. Choose from: ${ALL_CHECKS[*]}."
+      checks+=("$1")
       shift
       ;;
   esac
 done
 if [ ${#checks[@]} -eq 0 ]; then
-  read -r -a checks <<< "$ALL_CHECKS"
+  checks=("${ALL_CHECKS[@]}")
 fi
 
 [ -f "$site_dir/index.html" ] || usage_error "$site_dir is not a built site (no index.html)."
-site_path="$(cd "$site_dir" && pwd)"
+# Ruby may run in a container that mounts the checkout elsewhere, so it needs a
+# path relative to the checkout. The host checks run in _scripts/ and need an
+# absolute one.
+checkout="$(pwd -P)"
+site_path="$(cd "$site_dir" && pwd -P)"
+case "$site_path" in
+  "$checkout"/*) site_dir="${site_path#"$checkout"/}" ;;
+  *) usage_error "$site_dir is outside this checkout ($checkout)." ;;
+esac
 
 run_ruby() {
   # RUBY_RUN is a command with arguments, so it must split into words.
@@ -102,6 +116,10 @@ run_check() {
     links) run_ruby _bin/check_links.rb "$site_dir" ;;
     images) run_browser_check check_image_sizes.py ;;
     colors) run_browser_check check_color_scheme.py ;;
+    *)
+      echo "ERROR: no command is defined for check '$1'." >&2
+      return 2
+      ;;
   esac
 }
 
