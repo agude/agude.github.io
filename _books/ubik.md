@@ -8,7 +8,7 @@ is_anthology: false
 rating: 1
 image: /books/covers/ubik.jpg
 wikidata_qid: Q617357
-isbn: 978-0440092001
+isbn: 978-0-440-09200-1
 date_published: 1969-05-01
 same_as_urls:
   - "https://en.wikipedia.org/wiki/Ubik"
