@@ -128,6 +128,7 @@ ranked_list:
   - "Clay's Ark"
   - Cigars of the Pharaoh
   - Flowers for Algernon
+  - "Jonathan Strange & Mr Norrell"
   - Close to Critical
   - Star Light
   - The Causal Angel
