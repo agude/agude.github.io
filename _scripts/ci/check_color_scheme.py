@@ -10,15 +10,17 @@ ratio still passes. This check catches that in a browser.
 Each probe names an element and a CSS property that a scheme-dependent token
 styles. Every page in `_site/` that links the site stylesheet (redirect stubs
 excluded) is loaded in headless Chromium once with
-`prefers-color-scheme: light` and once with `dark`, and each probe reads the
-first matching element. A probe fails when:
+`prefers-color-scheme: light` and once with `dark`, and each probe reads every
+matching element. An element fails when:
 
 - its computed value is the same in both schemes;
 - it is the page background and does not equal `white` (light) or
-  `theme_color_dark` from `_config.yml` (dark).
+  `theme_color_dark` from `_config.yml` (dark);
+- it is text that does not clear the contrast minimum on the background behind
+  it, which is that of the nearest ancestor that has one.
 
-Text must clear the contrast minimum on its paired backgrounds. Every probe
-and every contrast pair must be measured on at least one page.
+Links must also clear it on the hover cards of their page. Every probe must match
+an element on at least one page.
 
 Exit codes: 0 when every check passes, 1 when any fails, 2 on bad input or
 when a page does not load with status 200.
@@ -33,6 +35,7 @@ from __future__ import annotations
 import asyncio
 import re
 import sys
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,8 +64,8 @@ SCHEMES = ("light", "dark")
 class Probe:
     """An element and the CSS property a scheme-dependent token styles.
 
-    `target` and each `within` entry are a tag name or a `.class`; `within`
-    lists ancestors from outermost to innermost, as a descendant selector.
+    `target` and each `within` entry are a simple CSS selector; `within` lists
+    ancestors from outermost to innermost, as a descendant selector.
     """
 
     name: str
@@ -77,6 +80,10 @@ class Probe:
 
 PAGE_BACKGROUND = Probe("page background", "body", "background-color")
 
+# Code in running text. The code blocks in footnote previews are also inside a
+# paragraph, and are dark in both schemes by design.
+INLINE_CODE = "code:not(.fnp-pre > code)"
+
 # Probes inside `main` stay clear of the sidebar, which is dark in both
 # schemes by design.
 PROBES = (
@@ -88,8 +95,8 @@ PROBES = (
     Probe("strong", "strong", "color", ("main",)),
     Probe("blockquote text", "blockquote", "color", ("main",)),
     Probe("blockquote rule", "blockquote", "border-left-color", ("main",)),
-    Probe("inline code text", "code", "color", ("main", "p")),
-    Probe("inline code background", "code", "background-color", ("main", "p")),
+    Probe("inline code text", INLINE_CODE, "color", ("main", "p")),
+    Probe("inline code background", INLINE_CODE, "background-color", ("main", "p")),
     Probe("horizontal rule", "hr", "border-top-color", ("main",)),
     Probe("hover card", ".book-link-preview", "background-color", ("main",)),
     Probe("hover card author", ".book-link-preview-author", "color", ("main",)),
@@ -113,27 +120,30 @@ def site_pages(site: Path) -> list[str]:
 
 @dataclass(frozen=True)
 class Reading:
-    """A probe's computed value on one page in each scheme."""
+    """What some elements of one page that a probe matches have in common.
+
+    `light` and `dark` are the computed value in each scheme, and `light_behind`
+    and `dark_behind` the background behind the element.
+    """
 
     page: str
     probe: Probe
     light: str
     dark: str
+    light_behind: str = ""
+    dark_behind: str = ""
+    count: int = 1
+
+    @property
+    def where(self) -> str:
+        return f"{self.page} `{self.probe.name}` ({self.probe.selector}, {self.count} elements)"
 
 
 # Minimum contrast for normal text. Preserve two existing light-mode
 # exceptions until the palette is updated. Dark mode has no exceptions.
 LIGHT_MINIMUM = {"inline code text": 3.9, "blockquote text": 4.2}
-CONTRAST_PAIRS = (
-    ("body text", "page background"),
-    ("muted text", "page background"),
-    ("inline code text", "inline code background"),
-    ("heading", "page background"),
-    ("strong", "page background"),
-    ("blockquote text", "page background"),
-    ("content link", "page background"),
-    ("content link", "hover card"),
-)
+LINK = "content link"
+CARD = "hover card"
 
 
 def luminance(color: str) -> float:
@@ -148,32 +158,43 @@ def luminance(color: str) -> float:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def contrast_failures(readings: list[Reading]) -> list[str]:
-    pages: dict[str, dict[str, Reading]] = {}
-    for reading in readings:
-        pages.setdefault(reading.page, {})[reading.probe.name] = reading
+def contrast_failure(name: str, scheme: str, text: str, background: str) -> str | None:
+    """Describe text that is too close to its background, or return None."""
+    minimum = LIGHT_MINIMUM.get(name, 4.5) if scheme == "light" else 4.5
+    try:
+        dimmer, brighter = sorted((luminance(text), luminance(background)))
+    except ValueError as error:
+        return f"{scheme}: {error}"
+    ratio = (brighter + 0.05) / (dimmer + 0.05)
+    if ratio >= minimum:
+        return None
+    return f"{scheme}: {text} on {background} is {ratio:.3f}:1, below {minimum}:1"
 
+
+def contrast_failures(readings: list[Reading]) -> list[str]:
+    """Return the text that is too close to the background behind it, or to a hover card."""
     errors = []
-    for foreground, background in CONTRAST_PAIRS:
-        matched = False
-        for path, colors in pages.items():
-            if foreground not in colors or background not in colors:
-                continue
-            matched = True
+    cards: dict[str, list[Reading]] = {}
+    for reading in readings:
+        if reading.probe.name == CARD:
+            cards.setdefault(reading.page, []).append(reading)
+        elif reading.probe.prop == "color":
+            for scheme, text, behind in (
+                ("light", reading.light, reading.light_behind),
+                ("dark", reading.dark, reading.dark_behind),
+            ):
+                if error := contrast_failure(reading.probe.name, scheme, text, behind):
+                    errors.append(f"{reading.where} {error}")
+
+    links_with_cards = [r for r in readings if r.probe.name == LINK and r.page in cards]
+    if not links_with_cards:
+        errors.append("no page has both a content link and a hover card")
+    for link in links_with_cards:
+        for card in cards[link.page]:
             for scheme in SCHEMES:
-                where = f"{path} {scheme} {foreground} on {background}"
-                minimum = LIGHT_MINIMUM.get(foreground, 4.5) if scheme == "light" else 4.5
-                try:
-                    text = luminance(getattr(colors[foreground], scheme))
-                    surface = luminance(getattr(colors[background], scheme))
-                except ValueError as error:
-                    errors.append(f"{where}: {error}")
-                    continue
-                ratio = (max(text, surface) + 0.05) / (min(text, surface) + 0.05)
-                if ratio < minimum:
-                    errors.append(f"{where}: contrast {ratio:.3f}:1 below {minimum}:1")
-        if not matched:
-            errors.append(f"{foreground} on {background}: no page contained both probes")
+                colors = getattr(link, scheme), getattr(card, scheme)
+                if error := contrast_failure(LINK, scheme, *colors):
+                    errors.append(f"{link.where} on a hover card, {error}")
     return errors
 
 
@@ -188,21 +209,33 @@ def failures(
     read = {r.probe for r in readings}
     found = [f"`{p.name}` ({p.selector}) matched no page" for p in probes if p not in read]
     for r in readings:
-        where = f"{r.page} `{r.probe.name}` ({r.probe.selector} {r.probe.prop})"
         if r.light == r.dark:
-            found.append(f"{where}: {r.light} in both schemes")
+            found.append(f"{r.where}: {r.light} in both schemes")
         if r.probe == PAGE_BACKGROUND:
             for scheme, value in zip(SCHEMES, (r.light, r.dark), strict=True):
                 if value != background[scheme]:
-                    found.append(f"{where}: {value} in {scheme}, expected {background[scheme]}")
+                    found.append(f"{r.where}: {value} in {scheme}, expected {background[scheme]}")
     return found
 
 
+# For each probe, the value of every matching element and the background behind
+# it. An image or a translucent color behind it is returned as it is, and then
+# has no luminance.
 READ_JS = """
-probes => probes.map(([selector, prop]) => {
-  const el = document.querySelector(selector);
-  return el ? getComputedStyle(el).getPropertyValue(prop) : null;
-})
+probes => {
+  const behind = el => {
+    for (let node = el; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.backgroundImage !== 'none') return style.backgroundImage;
+      if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') return style.backgroundColor;
+    }
+    return 'no background';
+  };
+  return probes.map(([selector, prop]) => Array.from(
+    document.querySelectorAll(selector),
+    el => [getComputedStyle(el).getPropertyValue(prop), behind(el)]
+  ));
+}
 """
 
 # The browser's computed form of a CSS color, so expected values compare
@@ -219,9 +252,13 @@ value => {
 """
 
 
+# For each probe, the (value, background behind it) of each matching element.
+PageValues = list[list[tuple[str, str]]]
+
+
 async def read_in_tab(
     context, site: BuiltSite, paths: Iterator[str]
-) -> tuple[dict[str, list[str | None]], dict[str, str]]:
+) -> tuple[dict[str, PageValues], dict[str, str]]:
     """Load pages one after another in a new tab, until `paths` has no more.
 
     Returns the value of each probe on each page that loads with status 200,
@@ -252,9 +289,10 @@ async def read_site(
 
     Returns the readings for probes found on a page, `expected` (scheme ->
     CSS color) normalized by the browser, and every page that did not load
-    with status 200. Readings are empty when any page failed to load.
+    with status 200 or did not have the same elements in both schemes. Readings
+    are empty when there is such a page.
     """
-    values: dict[tuple[str, str], list[str | None]] = {}
+    values: dict[tuple[str, str], PageValues] = {}
     errors: list[str] = []
     normalized: dict[str, str] = {}
 
@@ -272,26 +310,41 @@ async def read_site(
                 blank = await context.new_page()
                 normalized[scheme] = await blank.evaluate(NORMALIZE_JS, expected[scheme])
 
-    if errors:
-        return [], normalized, sorted(errors)
-
     readings = []
-    for path in pages:
-        pairs = zip(PROBES, values[path, "light"], values[path, "dark"], strict=True)
-        for probe, light, dark in pairs:
-            if light is not None and dark is not None:
-                readings.append(Reading(path, probe, light, dark))
-    return readings, normalized, []
+    if not errors:
+        for path in pages:
+            for probe, light, dark in zip(
+                PROBES, values[path, "light"], values[path, "dark"], strict=True
+            ):
+                if len(light) != len(dark):
+                    errors.append(
+                        f"{path}: `{probe.name}` matched {len(light)} elements in light, "
+                        f"{len(dark)} in dark"
+                    )
+                readings += group(path, probe, light, dark)
+    return ([] if errors else readings), normalized, sorted(errors)
+
+
+def group(
+    page: str, probe: Probe, light: list[tuple[str, str]], dark: list[tuple[str, str]]
+) -> list[Reading]:
+    """Return one reading for all elements of a page that look the same."""
+    counts = Counter((*a, *b) for a, b in zip(light, dark, strict=False))
+    return [
+        Reading(page, probe, light_value, dark_value, light_behind, dark_behind, count)
+        for (light_value, light_behind, dark_value, dark_behind), count in counts.items()
+    ]
 
 
 def report(readings: list[Reading]) -> str:
-    """Return a table of each probe's page count and distinct values."""
-    lines = ["| Probe | Pages | Light | Dark |", "|---|---|---|---|"]
+    """Return a table of each probe's page and element counts and distinct values."""
+    lines = ["| Probe | Pages | Elements | Light | Dark |", "|---|---|---|---|---|"]
     for probe in PROBES:
         rs = [r for r in readings if r.probe == probe]
         light = ", ".join(sorted({r.light for r in rs})) or "-"
         dark = ", ".join(sorted({r.dark for r in rs})) or "-"
-        lines.append(f"| {probe.name} | {len(rs)} | {light} | {dark} |")
+        pages, elements = len({r.page for r in rs}), sum(r.count for r in rs)
+        lines.append(f"| {probe.name} | {pages} | {elements} | {light} | {dark} |")
     return "\n".join(lines)
 
 
@@ -315,7 +368,9 @@ def main(argv: list[str] | None = None) -> int:
 
     failed = failures(readings, background) + contrast_failures(readings)
     print(report(readings))
-    print(f"\n{len(pages)} pages, {len(readings)} readings, {len(failed)} failures")
+    print(
+        f"\n{len(pages)} pages, {sum(r.count for r in readings)} elements, {len(failed)} failures"
+    )
     for failure in failed:
         print(f"FAIL {failure}")
     return EXIT_FAILED if failed else EXIT_CLEAN

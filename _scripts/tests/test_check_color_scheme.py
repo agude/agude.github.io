@@ -77,25 +77,42 @@ def test_probe_that_matched_no_page_fails():
     assert failure == "`content link` (main p a) matched no page"
 
 
-def test_contrast_rejects_a_switching_link_that_disappears_on_the_dark_card():
-    card = Probe("hover card", ".book-link-preview", "background-color", ("main",))
-    readings = [
-        Reading("/", PAGE_BACKGROUND, WHITE, DARK),
-        Reading("/", LINK, "rgb(51, 100, 163)", WHITE),
-        Reading("/", card, WHITE, "rgb(240, 240, 240)"),
-    ]
-    errors = contrast_failures(readings)
-    assert any("/ dark content link on hover card: contrast" in error for error in errors)
-    assert not any("content link on page background" in error for error in errors)
-    assert any("muted text on page background: no page" in error for error in errors)
+CARD = Probe("hover card", ".book-link-preview", "background-color", ("main",))
+LINKS_ON_PAGE = Reading("/", LINK, "rgb(51, 100, 163)", "rgb(119, 160, 212)", WHITE, DARK)
+GOOD_CARD = Reading("/", CARD, WHITE, "rgb(39, 45, 53)", WHITE, "rgb(39, 45, 53)")
+
+
+def test_clear_text_passes():
+    assert contrast_failures([LINKS_ON_PAGE, GOOD_CARD]) == []
+
+
+def test_text_is_compared_with_the_background_behind_it():
+    boxed = Reading("/b/", LINK, "rgb(51, 100, 163)", "rgb(119, 160, 212)", WHITE, WHITE, 3)
+    (error,) = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, boxed])
+    assert error.startswith("/b/ `content link`")
+    assert "3 elements" in error
+    assert "dark: rgb(119, 160, 212) on rgb(255, 255, 255)" in error
+
+
+def test_links_must_be_clear_on_the_hover_cards_of_their_page():
+    pale = Reading("/", CARD, WHITE, "rgb(110, 140, 180)", WHITE, "rgb(110, 140, 180)")
+    (error,) = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, pale])
+    assert "on a hover card, dark" in error
+
+    (error,) = contrast_failures([LINKS_ON_PAGE])
+    assert "no page has both" in error
+
+
+def test_a_background_without_one_color_is_a_failure():
+    on_image = Reading("/b/", LINK, WHITE, DARK, 'url("a.png")', "rgba(0, 0, 0, 0.5)")
+    errors = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, on_image])
+    assert len(errors) == 2
+    assert all("expected opaque rgb()" in error for error in errors)
 
 
 def test_an_exception_applies_only_in_light_mode():
     quote = Probe("blockquote text", "blockquote", "color", ("main",))
-    readings = [
-        Reading("/", PAGE_BACKGROUND, WHITE, DARK),
-        Reading("/", quote, "rgb(122, 122, 122)", "rgb(120, 120, 120)"),
-    ]
-    errors = contrast_failures(readings)
-    assert any("/ dark blockquote text" in error for error in errors)
-    assert not any("/ light blockquote text" in error for error in errors)
+    gray = Reading("/", quote, "rgb(122, 122, 122)", "rgb(120, 120, 120)", WHITE, DARK)
+    (error,) = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, gray])
+    assert "`blockquote text`" in error
+    assert "dark:" in error
