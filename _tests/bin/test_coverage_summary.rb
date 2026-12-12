@@ -16,7 +16,9 @@ class TestCoverageSummary < Minitest::Test
 
     assert_predicate status, :success?, output
     assert_equal <<~TEXT, output
-      Coverage Summary:
+      Measured 1 files. Scripts that tests run as subprocesses are not measured.
+
+      Files with gaps:
 
       File: _plugins/src/a.rb (Line coverage: 100.0%)
         Uncovered Branches:
@@ -35,7 +37,9 @@ class TestCoverageSummary < Minitest::Test
     output, = summarize('_plugins/src/a.rb' => { lines: [1, 0, 0, 0, nil, 0, 1, 0, 0] })
 
     assert_equal <<~TEXT, output
-      Coverage Summary:
+      Measured 1 files. Scripts that tests run as subprocesses are not measured.
+
+      Files with gaps:
 
       File: _plugins/src/a.rb (Line coverage: 25.0%)
         Uncovered Lines:
@@ -59,7 +63,7 @@ class TestCoverageSummary < Minitest::Test
     output, status = summarize('_plugins/src/a.rb' => { lines: [1, nil] })
 
     assert_predicate status, :success?, output
-    assert_equal "Every line and branch is covered.\n", output
+    assert_includes output, 'Every measured line and branch is covered.'
   end
 
   def test_a_missing_report_fails

@@ -7,6 +7,10 @@
 # uncovered branch, and writes the same text to _coverage/coverage_summary.txt.
 # A file can run every line and still skip a branch, so line coverage alone
 # does not decide whether a file is listed.
+#
+# SimpleCov measures only code loaded into the test process. The tests run most
+# _bin/ scripts as subprocesses, so those scripts are tested but not measured,
+# and the summary says how many files it covers.
 require 'json'
 
 REPORT = '_coverage/coverage.json'
@@ -58,11 +62,9 @@ files = JSON.parse(File.read(REPORT)).fetch('files')
 abort "ERROR: #{REPORT} covers no files under #{SOURCE_DIRS.join(' or ')}." if files.empty?
 
 sections = files.sort.filter_map { |path, file| file_section(path, file) }
-summary = if sections.empty?
-            'Every line and branch is covered.'
-          else
-            ['Coverage Summary:', *sections].join("\n\n")
-          end
+scope = "Measured #{files.length} files. Scripts that tests run as subprocesses are not measured."
+result = sections.empty? ? 'Every measured line and branch is covered.' : 'Files with gaps:'
+summary = [scope, result, *sections].join("\n\n")
 
 File.write(SUMMARY, "#{summary}\n")
 puts summary
