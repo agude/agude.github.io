@@ -8,11 +8,11 @@ from datetime import date
 from pathlib import Path
 
 from blog._command_line import add_command, add_family, add_files, expand, process_files
-from blog.books import _wikidata, authors, editions, metadata, stubs
+from blog.books import _wikidata, authors, editions, metadata
+from blog.books.creation import plan_book
 from blog.books.isbn import format_isbn
 from blog.errors import BlogError
-from blog.filenames import review_stem
-from blog.files import read_text, write_text
+from blog.files import create_files, read_text, write_text
 from blog.front_matter import (
     FRONT_MATTER_ERRORS,
     split_front_matter,
@@ -28,13 +28,14 @@ def add_commands(families) -> None:
         book,
         "new",
         _new_book,
-        summary="Create a review from the site's template",
+        summary="Create a review with its metadata, and any author or series page it lacks",
         example='book new --title Ubik --author "Philip K. Dick" --qid Q617357',
         uses_root=True,
     )
     new.add_argument("--title", required=True)
     new.add_argument("--author", required=True)
     new.add_argument("--qid", required=True, help="the work's Wikidata Q-ID")
+    new.add_argument("--author-qid", help="the author's Q-ID, needed if they have no page yet")
     new.add_argument("--series", help="leave it out for a standalone book")
     new.add_argument(
         "--book-number", type=int, default=1, help="its number in the series (default: 1)"
@@ -111,22 +112,22 @@ def _add_query(command: argparse.ArgumentParser, name: str) -> None:
 
 
 def _new_book(args: argparse.Namespace) -> None:
-    root = find_root(args.root)
     try:
-        content = stubs.new_review(
-            read_text(root / stubs.TEMPLATE),
+        files = plan_book(
+            find_root(args.root),
             title=args.title,
             author=args.author,
             qid=args.qid,
+            author_qid=args.author_qid,
             series=args.series,
             book_number=args.book_number,
+            output=args.output,
             today=date.today(),
+            lookup=_wikidata.lookup,
         )
-        output = args.output or root / "_books" / f"{review_stem(args.title)}.md"
-    except ValueError as error:
-        raise BlogError(str(error)) from error
-    write_text(output, content, new=True)
-    print(f"Created {output}", file=sys.stderr)
+    except FRONT_MATTER_ERRORS as error:
+        raise BlogError(f"nothing was created: {error}") from error
+    create_files(files)
 
 
 def _format_isbns(args: argparse.Namespace) -> None:

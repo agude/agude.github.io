@@ -16,159 +16,106 @@ canonical page, follow the book-family and `canonical_url` workflow in
 `../jekyll-site-dev/references/book-families.md` instead.
 
 Use `/stub-book <title>`. The request may also include the author, series,
-book number, or a Wikidata QID. Look up any missing detail before creating the
-file.
+book number, or a Wikidata QID. Research what is missing, create everything
+with one command, and then review the result.
 
-## Gather the book details
+## Research the book
 
-Confirm the title and author before creating the file. Also determine whether
-the work belongs to a series, its number in that series, and whether it is an
-anthology or short-story collection.
+Decide each of these yourself. The command checks them against the site, but it
+cannot tell whether you chose the right work or person.
 
-For a series that already appears on the site, use an existing `_books/` entry
-to match the stored author name, series name, and numbering. The stub command
-refuses to overwrite an existing output path; treat that error as a path or
-duplicate-book conflict and resolve it before continuing.
+- **Title and author.** Confirm both. Use the author name that the site already
+  uses: see `books/authors/`, whose pages also list `pen_names`.
+- **Series and number.** For a series that the site has, copy the spelling from
+  `books/series/`, and the numbering from its reviews.
+- **The work's QID.** Use the original literary work. An edition or a
+  translation normally has less metadata, and is often the first result.
+- **The author's QID**, if the author has no page. Choose the person, not a
+  bibliography, an award, or a disambiguation item.
 
-The stub command creates a single-author novel. For multiple authors, an
-anthology, or another atypical work, use its output only as a starting point:
-
-- Change `book_authors` to a YAML list when applicable.
-- Set `is_anthology: true` for an anthology or short-story collection. The
-  short-story link cache scans only books with this exact value.
-- Replace the generated opening and captures with forms appropriate to the
-  contributors. The standard template assumes one author.
-
-`just blog book new` quotes and escapes YAML-sensitive title, author, series, and
-QID values. Pass their literal values on the command line; do not add YAML
-escaping yourself.
-
-## Resolve the Wikidata work
-
-Use a work-level QID when one exists. It identifies the original literary work
-and normally has more complete metadata than an edition or translation.
+Search for the QIDs. Neither command ever selects a candidate, even when there
+is only one:
 
 ```bash
 just blog book metadata "Book Title"
+just blog author metadata "Author Name"
 ```
 
-The command lists candidates on stderr and never selects one, even when the
-search returns exactly one result. Inspect the candidates, choose the correct
-work explicitly, and rerun the command with its QID:
-
-```bash
-just blog book metadata Q_WORK_ID
-```
-
-Use that same explicit QID with the stub command below. Every book requires
-`wikidata_qid`: the site builds the book's Wikidata link from it, and the
-build fails without it. If no candidate is correct, do not select a fallback
-and do not create the stub; report that the work needs a Wikidata item, and
-create the stub once one exists.
+Run the same command with a QID to see what it holds, and check that it is the
+right item. If no item is correct, do not use a similar one, and do not create
+the review: report that the work or the author needs a Wikidata item. The build
+fails without either QID.
 
 Use these commands rather than an ad hoc Wikidata request. They include
 the required `User-Agent`; raw `requests` or `urllib` calls can receive a 403.
 
-## Create the stub
-
-Run the command with the known details. Omit `--series` for a standalone work.
-`--qid` is required and must be a Wikidata item ID such as `Q3400447`.
+## Create the review
 
 ```bash
 just blog book new \
-    --title "The Honor of the Queen" \
-    --author "David Weber" \
-    --series "Honor Harrington" \
-    --book-number 2 \
-    --qid Q3400447
+    --title "The Fifth Season" \
+    --author "N. K. Jemisin" \
+    --author-qid Q2427544 \
+    --series "The Broken Earth" \
+    --book-number 1 \
+    --qid Q25217632
 ```
 
-The command writes `_books/<snake_case_title>.md` by default. Use
-`--output _books/<filename>.md` or `-o _books/<filename>.md` only after
-confirming that the path is new.
-`--title`, `--author`, and `--qid` are required; `--book-number` defaults to
-`1`.
-It generates:
+Leave out `--author-qid` if the author has a page, and `--series` for a
+standalone work. `--book-number` defaults to `1`. Pass the literal names: the
+command quotes them for YAML.
 
-- today’s `date`, the title, author, series, book number, `rating: null`,
-  `is_anthology: false`, and the expected cover-image path;
-- `wikidata_qid` from `--qid`;
-- a first paragraph that uses the book, author, and series Liquid tags; and
-- the standard capture blocks after that paragraph, including `this_series`
-  only for a series work.
+It creates `_books/<snake_case_title>.md`, with Wikidata metadata, the opening
+sentence, and the standard captures. It also creates the author and series pages
+that are missing, and leaves existing ones alone. The opening paragraph is the
+excerpt; keep the captures below it.
 
-The opening paragraph is the excerpt. Keep capture blocks below it.
+If something conflicts with the site, such as a work that already has a review
+or another spelling of a name, or if a lookup fails, it creates nothing and says
+why. Resolve the conflict; do not work around it with `--output`. If it stops
+while writing, it names the files that it created. Delete those before another
+try.
 
-## Enrich the front matter
+### Anthologies and multiple authors
 
-Populate the metadata from the QID:
+The command writes a novel by one author. For another kind of book, name one
+author, and then finish the review by hand:
 
-```bash
-just blog book update _books/the_honor_of_the_queen.md
-```
+- Change `book_authors` to a YAML list. Run `just blog content pages` to create
+  the pages of the other authors. It leaves their metadata blank, and the build
+  fails until you copy `wikidata_qid`, `pen_names`, and `same_as_urls` from
+  `just blog author metadata Q_PERSON_ID`.
+- Set `is_anthology: true` for an anthology or short-story collection. The
+  short-story link cache scans only books with this exact value.
+- Rewrite the opening and the captures, which assume one author and a novel.
+- Look up awards for the individual stories. The command finds only those of the
+  book's own QID. Add verified Hugo, Nebula, or Locus awards to `awards`.
 
-By default, the updater only adds missing values. It manages
-`wikidata_qid`, `isbn`, `date_published`, `awards`, and `same_as_urls`; do not
-use `--force` unless replacing a manually curated value is intentional. Use
-`--only` to refresh a specific field.
-
-Review the result before treating it as final:
+## Review the metadata
 
 - Refine a year-only `date_published` value to `YYYY-MM` or `YYYY-MM-DD` when
   Goodreads, a publisher, or another reliable source supports a more precise
   date.
-- The updater prefers an ISBN-13 on the work. If the work has none, it checks
-  editions and prefers the first English-language ISBN it finds, then falls
-  back to the first available ISBN. Check that the selected ISBN describes the
-  intended edition, and prefer a 13-digit ISBN (`978-...`) when one is
-  available. To inspect editions, run:
-
-  ```bash
-  just blog book editions Q_WORK_ID
-  ```
-
-- For an anthology, inspect awards for the individual stories as well as the
-  collection. The updater only looks up awards attached to the book’s QID;
-  add verified Hugo, Nebula, or Locus awards for its contents to `awards`.
-- Check that `same_as_urls` came from a work-level QID. An edition QID often
-  has fewer useful links.
+- Check that the ISBN is of the intended edition, and prefer a 13-digit one
+  (`978-...`). The command uses the work's own ISBN, then the first English
+  edition's, then any edition's. To see the choices, run
+  `just blog book editions Q_WORK_ID`.
+- If `same_as_urls` has few links, check that the QID is the work's and not an
+  edition's.
+- Check that an author's `pen_names` are names the site should link to them.
 - Do not add the Wikidata URL to `same_as_urls`. The build generates it from
   `wikidata_qid` and fails if `same_as_urls` lists one.
 
-## Create supporting pages
-
-Generate missing author and series page stubs after the new book is in `_books/`:
-
-```bash
-just blog content pages
-```
-
-For each new author page, fetch the person’s metadata:
-
-```bash
-just blog author metadata "Author Name"
-```
-
-Select the person rather than a bibliography or disambiguation item. Copy the
-returned `wikidata_qid`, `pen_names`, and `same_as_urls` into the author page
-under `books/authors/`. Preserve values already curated on an existing author
-page.
-
-Author pages require `wikidata_qid`, like books. `just blog content pages`
-leaves it blank, and the build fails until it is filled. The `same_as_urls` rule for
-books applies. If no person item exists, report that the author needs a
-Wikidata item.
+To fetch one field again, use `just blog book update _books/<file>.md --only
+isbn`. Do not use `--force` unless replacing curated values is intentional.
 
 ## Validate and report
 
-Run `just check-liquid` after the stub and supporting pages are complete. It
-renders the generated Liquid without requiring a finished review. Before
-publishing the completed review and cover image, run all content gates:
+Add the cover image at the `image` path, and then run `just check-liquid`. It
+renders an unfinished review, but fails if the cover is missing. Without a cover
+yet, that must be its only complaint about the new files. Before publishing the
+completed review, run `just check`.
 
-```bash
-just check-links && just check-refs && just check-liquid
-```
-
-Report the file and supporting pages created, the QID and metadata added, and
-the remaining work: cover image at the `image` path, final rating and review
-date, any manual metadata corrections, and any validation failure.
+Report the files created, the QIDs and metadata added, and the remaining work:
+the cover image, the final rating and review date, any manual metadata
+corrections, and any validation failure.

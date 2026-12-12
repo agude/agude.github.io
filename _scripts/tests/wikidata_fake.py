@@ -18,7 +18,7 @@ def string_claim(prop: str, value: str) -> dict:
 
 # A work with no ISBN of its own (so the ISBN comes from its editions) and
 # three awards: two share a parent that resolves to Hugo, and one resolves
-# to no known family.
+# to no known family. Q2 is its author.
 BOOK_GRAPH = {
     "Q1": {
         "id": "Q1",
@@ -28,6 +28,17 @@ BOOK_GRAPH = {
             **item_claims("P747", "Q10", "Q11"),
             **item_claims("P166", "Q20", "Q21", "Q22"),
             "P577": [{"mainsnak": {"datavalue": {"value": {"time": "+1989-05-26T00:00:00Z"}}}}],
+        },
+    },
+    "Q2": {
+        "labels": {"en": {"value": "Ann Other"}},
+        "sitelinks": {"enwiki": {"title": "Ann Other"}},
+        "claims": {
+            "P742": [
+                {"mainsnak": {"datavalue": {"value": name}}}
+                for name in ("A. Writer", "Ann: O.", "A&O")
+            ],
+            **string_claim("P648", "OL1A"),
         },
     },
     "Q10": {

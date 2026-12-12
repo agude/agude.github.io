@@ -29,15 +29,34 @@ def test_existing_pages_and_pen_names_are_left_alone(site):
     # The page ends at its front matter, as new pages do.
     page = "---\ntitle: Iain M. Banks\npen_names:\n  - Iain Banks\n---"
     add(site, "books/authors/iain_m_banks.md", page)
-    add(site, "books/series/culture.md", "mine")
+    add(site, "books/series/culture.md", "---\ntitle: Culture\n---\nmine")
     review = "---\nbook_authors: [Iain Banks, Iain M. Banks]\nseries: Culture\n---\n"
     add(site, "_books/a.md", review)
 
     assert main(["content", "pages"]) == 0
 
     assert pages(site) == {"authors/iain_m_banks.md", "series/culture.md"}
-    assert (site / "books/series/culture.md").read_text(encoding="utf-8") == "mine"
+    assert (site / "books/series/culture.md").read_text(
+        encoding="utf-8"
+    ) == "---\ntitle: Culture\n---\nmine"
     assert (site / "books/authors/iain_m_banks.md").read_text(encoding="utf-8") == page
+
+
+def test_a_name_that_is_not_spelled_like_its_page_is_refused(site, capsys):
+    # The site would not link the review to the page.
+    add(site, "books/authors/iain_m_banks.md", "---\ntitle: Iain M. Banks\n---")
+    add(site, "_books/a.md", "---\nbook_authors: Iain M Banks\n---\n")
+    assert main(["content", "pages"]) == 1
+    errors = capsys.readouterr().err
+    assert "Iain M Banks" in errors
+    assert "Iain M. Banks" in errors
+
+
+def test_a_name_without_a_filename_can_be_a_pen_name(site):
+    add(site, "books/authors/x.md", "---\ntitle: X\npen_names: [A&B]\n---")
+    add(site, "_books/a.md", "---\nbook_authors: A&B\n---\n")
+    assert main(["content", "pages"]) == 0
+    assert pages(site) == {"authors/x.md"}
 
 
 @pytest.mark.parametrize("name", ["No: A Story", "null", "123", "Title # One"])

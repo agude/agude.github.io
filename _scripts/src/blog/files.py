@@ -23,3 +23,21 @@ def write_text(path: Path, text: str, *, new: bool = False) -> None:
             file.write(text)
     except OSError as error:
         raise BlogError(f"cannot write {path}: {error}") from error
+
+
+def create_files(files: dict[Path, str]) -> None:
+    """Write new files in order, and say so. Never overwrites one.
+
+    Raises BlogError if one cannot be written. The ones before it stay, and the
+    error names them.
+    """
+    created = []
+    for path, text in files.items():
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_text(path, text, new=True)
+        except (BlogError, OSError) as error:
+            kept = f"; already created: {', '.join(created)}" if created else ""
+            raise BlogError(f"{error}{kept}") from error
+        created.append(str(path))
+        print(f"Created {path}")

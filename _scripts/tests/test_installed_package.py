@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from blog.books.stubs import TEMPLATE
+
 PROJECT = Path(__file__).resolve().parents[1]
 
 
@@ -57,6 +59,27 @@ def test_the_installed_command_finds_the_site_by_its_root(installed, site, tmp_p
     (site / "_books/a.md").write_text("---\nbook_authors: Jane Doe\n---\n", encoding="utf-8")
     run(str(installed / "blog"), "content", "pages", "--root", str(site), cwd=tmp_path)
     assert (site / "books/authors/jane_doe.md").exists()
+
+
+def test_the_installed_command_creates_a_book(installed, site, tmp_path):
+    template = PROJECT.parent / TEMPLATE
+    (site / TEMPLATE).parent.mkdir()
+    (site / TEMPLATE).write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+    # Run the installed code in its own process, against the fixed Wikidata.
+    script = tmp_path / "offline.py"
+    script.write_text(
+        f"import sys\nfrom types import SimpleNamespace\nsys.path.append({str(PROJECT / 'tests')!r})\n"
+        "from wikidata_fake import BOOK_GRAPH, serve\nfrom blog.cli import main\n"
+        "serve(SimpleNamespace(setattr=setattr), BOOK_GRAPH)\nsys.exit(main())\n"
+    )
+    options = ("--title", "A Novel", "--author", "X", "--qid", "Q1", "--author-qid", "Q2")
+    command = ("book", "new", "--root", str(site), "--series", "S", *options)
+    run(str(installed / "python"), str(script), *command, cwd=tmp_path)
+
+    created = {str(path.relative_to(site)) for path in site.glob("*/**/*.md")}
+    new = {"_books/a_novel.md", "books/authors/x.md", "books/series/s.md"}
+    assert created == new | {TEMPLATE}
+    assert "978-0-000-00000-0" in (site / "_books/a_novel.md").read_text(encoding="utf-8")
 
 
 def test_the_installed_package_is_not_the_source_tree(installed, tmp_path):

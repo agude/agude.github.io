@@ -26,7 +26,7 @@ from blog.books._wikidata import (
 from blog.books.editions import read_editions, read_isbn, select_isbn
 from blog.books.lookup import Lookup, get_entity
 from blog.front_matter import FrontMatter, has_comment, parse_yaml_mapping
-from blog.yaml_text import yaml_scalar
+from blog.yaml_text import yaml_list, yaml_scalar
 
 log = logging.getLogger(__name__)
 
@@ -177,7 +177,7 @@ def _format_fields(values: dict) -> str:
         if value is None:
             lines.append(f"{field}: null")
         elif isinstance(value, list):
-            lines += [f"{field}:", *(f"  - {yaml_scalar(item)}" for item in value)]
+            lines += yaml_list(field, value)
         elif field == "date_published":
             # YYYY, YYYY-MM, or YYYY-MM-DD, unquoted so that a full date stays a date.
             lines.append(f"{field}: {value}")
