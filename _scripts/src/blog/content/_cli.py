@@ -10,7 +10,7 @@ from blog._command_line import add_command, add_family, add_files, expand, proce
 from blog.content.backdate import find_rating_commit
 from blog.content.captures import find_unused_captures, remove_blocks
 from blog.content.pages import plan_pages
-from blog.files import write_text
+from blog.files import create_files, write_text
 from blog.front_matter import split_front_matter
 from blog.site import find_root
 
@@ -59,10 +59,7 @@ def add_commands(families) -> None:
 
 def _create_pages(args: argparse.Namespace) -> None:
     pages = plan_pages(find_root(args.root))
-    for path, text in pages.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        write_text(path, text, new=True)
-        print(f"Created {path}")
+    create_files(pages)
     if not pages:
         print("Every author and series has a page.")
 

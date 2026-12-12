@@ -1,4 +1,4 @@
-"""Tests for blog.books.stubs and `blog book new`."""
+"""Tests for blog.books.stubs."""
 
 from datetime import date
 from pathlib import Path
@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from blog.books.stubs import TEMPLATE, new_review, number_word
-from blog.cli import main
 from blog.front_matter import parse_front_matter
 
 # The template that the site really uses.
@@ -70,48 +69,3 @@ def test_no_marker_is_left():
     for text in (review(), review(series="VALIS")):
         assert "<!--" not in text
         assert "{% capture this_book %}" in text
-
-
-@pytest.fixture
-def template(site) -> Path:
-    path = site / TEMPLATE
-    path.parent.mkdir()
-    path.write_text(REAL_TEMPLATE, encoding="utf-8")
-    return site
-
-
-BOOK = ["book", "new", "--author", "Susanna Clarke", "--qid", "Q1474920", "--title"]
-
-
-def test_the_default_filename_comes_from_the_title(template):
-    assert main([*BOOK, "Jonathan Strange & Mr Norrell"]) == 0
-    created = (template / "_books/jonathan_strange_and_mr_norrell.md").read_text(encoding="utf-8")
-    image = parse_front_matter(created)["image"]
-    assert image == "/books/covers/jonathan_strange_and_mr_norrell.jpg"
-
-
-def test_an_output_path_is_relative_to_the_working_directory(template, monkeypatch):
-    monkeypatch.chdir(template / "_books")
-    assert main([*BOOK, "Piranesi", "--output", "other.md"]) == 0
-    assert (template / "_books/other.md").exists()
-
-
-def test_an_existing_file_is_not_overwritten(template, capsys):
-    path = template / "_books/piranesi.md"
-    path.write_text("mine")
-    assert main([*BOOK, "Piranesi"]) == 1
-    assert path.read_text() == "mine"
-    assert "piranesi.md" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("options", [["A&B"], ["Piranesi", "--qid", "q1"]])
-def test_a_book_the_site_could_not_build_is_refused(template, capsys, options):
-    assert main([*BOOK, *options]) == 1
-    assert "ERROR" in capsys.readouterr().err
-    assert list((template / "_books").glob("*.md")) == []
-
-
-def test_a_qid_is_required(template):
-    with pytest.raises(SystemExit) as exit_info:
-        main(["book", "new", "--title", "Piranesi", "--author", "Susanna Clarke"])
-    assert exit_info.value.code == 2

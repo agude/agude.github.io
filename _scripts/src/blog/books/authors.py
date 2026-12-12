@@ -1,13 +1,15 @@
-"""Describe an author as front matter for an author page.
+"""Read an author's metadata from Wikidata.
 
 Takes a Wikidata lookup. Raises WikidataError when a request fails.
 """
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from blog.books._wikidata import UrlProperty, claim_strings, label, same_as_urls
 from blog.books.lookup import Lookup, get_entity
-from blog.yaml_text import yaml_scalar
+from blog.yaml_text import yaml_list, yaml_scalar
 
 # Labels are the properties' Wikidata labels. Tests pin each ID to its Wikidata
 # formatter URL; check a new ID's label before adding it.
@@ -33,12 +35,30 @@ AUTHOR_URL_PROPERTIES: list[UrlProperty] = [
 ]
 
 
+class AuthorMetadata(NamedTuple):
+    """What Wikidata knows about a person. The lists are empty if it knows nothing."""
+
+    qid: str
+    name: str
+    pen_names: list[str]
+    same_as_urls: list[str]
+
+
+def read_author(qid: str, lookup: Lookup) -> AuthorMetadata:
+    """Look a person up. Raises WikidataError if the item does not exist."""
+    author = get_entity(qid, lookup)
+    return AuthorMetadata(
+        qid,
+        label(author),
+        list(dict.fromkeys(claim_strings(author, "P742"))),
+        same_as_urls(author, AUTHOR_URL_PROPERTIES),
+    )
+
+
 def describe(qid: str, lookup: Lookup) -> str:
     """Return an author's metadata as YAML front matter fields."""
-    author = get_entity(qid, lookup)
-    lines = [f"title: {yaml_scalar(label(author))}", f"wikidata_qid: {qid}"]
-    if pen_names := claim_strings(author, "P742"):
-        lines += ["pen_names:", *(f"  - {yaml_scalar(name)}" for name in pen_names)]
-    urls = same_as_urls(author, AUTHOR_URL_PROPERTIES)
-    lines += ["same_as_urls:", *(f"  - {yaml_scalar(url)}" for url in urls)]
-    return "\n".join(lines)
+    author = read_author(qid, lookup)
+    lines = [f"title: {yaml_scalar(author.name)}", f"wikidata_qid: {qid}"]
+    if author.pen_names:
+        lines += yaml_list("pen_names", author.pen_names)
+    return "\n".join(lines + yaml_list("same_as_urls", author.same_as_urls))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 
 _YAML_SPECIAL_CHARACTERS = frozenset(":#'\"[]{},&*?|>!%")
 
@@ -45,3 +46,8 @@ def yaml_scalar(value: str) -> str:
         # JSON double-quoted strings are valid YAML and escape all string data.
         return json.dumps(value, ensure_ascii=False)
     return value
+
+
+def yaml_list(field: str, values: Iterable[str]) -> list[str]:
+    """Return the lines of a field that holds a list of strings."""
+    return [f"{field}:", *(f"  - {yaml_scalar(value)}" for value in values)]
