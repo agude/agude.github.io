@@ -49,9 +49,8 @@ $sidebar-color-value: hsl(214, 52%, 42%) !default;
 
   --body-bg: light-dark(white, hsl(214, 15%, 12%));
   --body-color: light-dark(hsl(0, 0%, 32%), hsl(0, 0%, 78%));
-  // Was `color.adjust($body-color, $lightness: 20%)`; Sass color functions
-  // can't operate on a var(), so the result is materialized directly.
-  --muted-color: light-dark(hsl(0, 0%, 52%), hsl(0, 0%, 60%));
+  // The lightest light-mode gray, in whole percents, that clears AA on white.
+  --muted-color: light-dark(hsl(0, 0%, 46%), hsl(0, 0%, 60%));
   --border-color: light-dark(hsl(0, 0%, 90%), hsl(214, 10%, 26%));
   --code-color: light-dark(hsl(354, 42%, 56%), hsl(354, 55%, 70%));
   // Already dark, so the same in both schemes.

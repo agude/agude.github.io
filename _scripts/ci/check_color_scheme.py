@@ -121,9 +121,9 @@ class Reading:
     dark: str
 
 
-# Minimum contrast for normal text. Preserve three existing light-mode
+# Minimum contrast for normal text. Preserve two existing light-mode
 # exceptions until the palette is updated. Dark mode has no exceptions.
-LIGHT_MINIMUM = {"muted text": 3.6, "inline code text": 3.9, "blockquote text": 4.2}
+LIGHT_MINIMUM = {"inline code text": 3.9, "blockquote text": 4.2}
 CONTRAST_PAIRS = (
     ("body text", "page background"),
     ("muted text", "page background"),

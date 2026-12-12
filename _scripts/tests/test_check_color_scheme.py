@@ -90,12 +90,12 @@ def test_contrast_rejects_a_switching_link_that_disappears_on_the_dark_card():
     assert any("muted text on page background: no page" in error for error in errors)
 
 
-def test_muted_text_exception_applies_only_in_light_mode():
-    muted = Probe("muted text", ".markdown-alt-link", "color", ("main",))
+def test_an_exception_applies_only_in_light_mode():
+    quote = Probe("blockquote text", "blockquote", "color", ("main",))
     readings = [
         Reading("/", PAGE_BACKGROUND, WHITE, DARK),
-        Reading("/", muted, "rgb(133, 133, 133)", "rgb(120, 120, 120)"),
+        Reading("/", quote, "rgb(122, 122, 122)", "rgb(120, 120, 120)"),
     ]
     errors = contrast_failures(readings)
-    assert any("/ dark muted text" in error for error in errors)
-    assert not any("/ light muted text" in error for error in errors)
+    assert any("/ dark blockquote text" in error for error in errors)
+    assert not any("/ light blockquote text" in error for error in errors)
