@@ -144,15 +144,15 @@ or showrunner named without an associated book through the standalone
 ## Output and cleanup
 
 All three scripts write only paste-ready Liquid to stdout. Errors and warnings
-go to stderr. They support `--help` and `--porcelain`; porcelain output is the
-same plain Liquid, and standalone warnings remain visible.
+go to stderr.
 
 The scripts deduplicate repeated inputs and reject incompatible variable-name
 collisions. They do not write to the review.
 
 Finished reviews are post-pruning artifacts. Do not infer parse-stage capture
 shape from their missing author variants. After drafting, preview unused
-captures. The command only reports unless given `--write`:
+captures from the repository root. The command only reports unless given
+`--write`:
 
 ```bash
 just blog content captures _books/example_review.md
@@ -163,6 +163,15 @@ stderr, leaves it unchanged, and exits non-zero.
 
 Remove only variants confirmed unused by the completed prose, then run
 `just check-liquid`.
+
+The author rates the review and commits it. After that commit, set the review's
+`date` to when it was first rated:
+
+```bash
+just blog content backdate _books/example_review.md
+```
+
+It leaves a date that already has a time.
 
 ## Other reference types
 
@@ -203,4 +212,4 @@ than guessing.
 
 Return the generated blocks and identify every unresolved spelling, identity,
 or capture-name choice. Before publishing the completed review, run
-`just check-links && just check-refs && just check-liquid`.
+`just check`.

@@ -38,11 +38,6 @@ def create_argument_parser() -> argparse.ArgumentParser:
         metavar="TITLE[=VARIABLE]",
         help="add a tv_show_title capture",
     )
-    parser.add_argument(
-        "--porcelain",
-        action="store_true",
-        help="emit plain paste-ready Liquid; this is already the default",
-    )
     return parser
 
 

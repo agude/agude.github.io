@@ -77,13 +77,11 @@ def backdate(*options: str, path: str = PATH) -> str:
     return Path(path).read_text()
 
 
-@pytest.mark.parametrize(
-    ("options", "date"),
-    [([], "2024-02-15 12:30:00 -0800"), (["--latest"], "2024-05-20 08:00:00 +0200")],
-)
-def test_the_date_is_when_the_rating_was_committed(rated, options, date):
-    expected = book("5", "Edited text.\n").replace("2024-01-01", date)
-    assert backdate(*options) == expected
+def test_the_date_is_when_the_review_was_first_rated(rated):
+    expected = book("5", "Edited text.\n").replace("2024-01-01", "2024-02-15 12:30:00 -0800")
+    assert backdate() == expected
+    # A second run finds a date with a time, and leaves it.
+    assert backdate() == expected
 
 
 def test_it_works_from_another_directory(rated, monkeypatch):
@@ -97,11 +95,10 @@ def test_a_dry_run_shows_the_date_and_writes_nothing(rated, capsys):
     assert "2024-02-15 12:30:00 -0800" in capsys.readouterr().out
 
 
-def test_a_date_with_a_time_is_replaced_only_with_force(rated):
+def test_a_date_with_a_time_is_left_alone(rated):
     timed = book("5").replace("2024-01-01", "2024-01-01 10:00:00 -0800")
     Path(PATH).write_text(timed)
     assert backdate() == timed
-    assert "2024-02-15 12:30:00 -0800" in backdate("--force")
 
 
 def test_history_before_a_rename_counts(repository):
@@ -109,8 +106,7 @@ def test_history_before_a_rename_counts(repository):
     repository.commit(old, book("3"), "2023-03-03T03:03:03+00:00")
     repository.git("mv", old, new)
     repository.git("commit", "-q", "-m", "Rename", date="2023-09-09T09:09:09+00:00")
-    for options in ([], ["--latest", "--force"]):
-        assert "date: 2023-03-03 03:03:03 +0000\n" in backdate(*options, path=new)
+    assert "date: 2023-03-03 03:03:03 +0000\n" in backdate(path=new)
 
 
 def test_a_review_that_was_never_rated_is_left_alone(repository):
@@ -128,7 +124,7 @@ def test_a_value_that_is_not_a_rating_does_not_count(repository, value):
 def test_a_quoted_rating_counts(repository):
     repository.commit(PATH, book("'4'"), "2024-01-10T09:00:00+00:00")
     repository.commit(PATH, book("4"), "2024-02-15T12:30:00-08:00")
-    assert "2024-01-10" in backdate("--latest")
+    assert "2024-01-10" in backdate()
 
 
 def test_only_the_front_matter_is_read(repository):

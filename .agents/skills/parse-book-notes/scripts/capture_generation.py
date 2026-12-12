@@ -89,34 +89,19 @@ def validate_variable_name(variable_name: str, value: str) -> None:
 
 
 def parse_entity_spec(raw_value: str, option_name: str) -> EntitySpec:
-    """Parse TITLE or TITLE=variable_name command-line input."""
+    """Parse VALUE or VALUE=variable_name. An author's default variable is the surname."""
     value, separator, variable_name = raw_value.rpartition("=")
     if not separator:
         value = raw_value
-        variable_name = default_variable_name(value)
-
     value = value.strip()
-    variable_name = variable_name.strip()
     if not value:
         raise ValueError(f"{option_name} needs a non-empty title or name")
-    validate_variable_name(variable_name, raw_value)
-    return EntitySpec(value=value, variable_name=variable_name)
-
-
-def parse_author_spec(raw_value: str) -> EntitySpec:
-    """Parse NAME or NAME=variable_name, defaulting to the surname."""
-    value, separator, variable_name = raw_value.rpartition("=")
-    if not separator:
-        value = raw_value.strip()
-        if not value:
-            raise ValueError("--author needs a non-empty name")
-        variable_name = default_variable_name(value.split()[-1])
-
-    value = value.strip()
-    variable_name = variable_name.strip()
-    if not value:
-        raise ValueError("--author needs a non-empty name")
-    validate_variable_name(variable_name, raw_value)
+    if separator:
+        variable_name = variable_name.strip()
+        validate_variable_name(variable_name, raw_value)
+    else:
+        named_for = value.split()[-1] if option_name == "--author" else value
+        variable_name = default_variable_name(named_for)
     return EntitySpec(value=value, variable_name=variable_name)
 
 
@@ -221,7 +206,7 @@ def build_reference_group(
     raw_series: list[str],
 ) -> list[Capture]:
     """Build one complete author, series, and book reference group."""
-    authors = [parse_author_spec(raw_author) for raw_author in raw_authors]
+    authors = [parse_entity_spec(raw_author, "--author") for raw_author in raw_authors]
     author_pairs = [parse_author_pair(raw_pair) for raw_pair in raw_author_pairs]
     if not authors:
         raise ValueError("a reference group requires at least one --author")
@@ -266,16 +251,10 @@ def build_reference_group(
 
 def build_standalone_reference(reference_kind: str, raw_value: str) -> list[Capture]:
     """Build one deliberately unlinked author, book, or series reference."""
-    if reference_kind == "author":
-        return author_captures(parse_author_spec(raw_value))
-
-    tag_names = {"book": "book_link", "series": "series_link"}
-    try:
-        tag_name = tag_names[reference_kind]
-    except KeyError as error:
-        raise ValueError(f"unsupported standalone reference type: {reference_kind}") from error
     entity = parse_entity_spec(raw_value, f"--{reference_kind}")
-    return [link_capture(entity, tag_name, reference_kind)]
+    if reference_kind == "author":
+        return author_captures(entity)
+    return [link_capture(entity, f"{reference_kind}_link", reference_kind)]
 
 
 def build_media_references(

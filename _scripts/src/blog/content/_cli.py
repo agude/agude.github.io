@@ -42,16 +42,10 @@ def add_commands(families) -> None:
         content,
         "backdate",
         _backdate,
-        summary="Set the date of book reviews to when their rating was committed",
+        summary="Set the date of book reviews to when they were first rated in Git",
         example="content backdate _books/matter.md --dry-run",
     )
     add_files(backdate)
-    backdate.add_argument(
-        "--latest", action="store_true", help="use the last change of the rating, not the first"
-    )
-    backdate.add_argument(
-        "--force", action="store_true", help="replace a date that already has a time"
-    )
     backdate.add_argument(
         "--dry-run", action="store_true", help="show the changes without writing them"
     )
@@ -87,17 +81,14 @@ def _backdate(args: argparse.Namespace) -> None:
         date = parts.scalar("date") if parts else None
         if date is None:
             raise ValueError("it has no date")
-        if not args.force and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
-            print(f"{path}: skipped, because its date has a time; use --force to replace it")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            print(f"{path}: skipped, because its date already has a time")
             return
-        commit = find_rating_commit(path, latest=args.latest)
+        commit = find_rating_commit(path)
         if commit is None:
             print(f"{path}: skipped, because no commit gave it a rating")
             return
         new_date = commit.authored.strftime("%Y-%m-%d %H:%M:%S %z")
-        if date == new_date:
-            print(f"{path}: already correct")
-            return
         edited = parts.with_scalar("date", new_date)
         if not args.dry_run:
             write_text(path, edited)

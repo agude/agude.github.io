@@ -18,26 +18,18 @@ class Commit(NamedTuple):
     authored: datetime
 
 
-def find_rating_commit(path: Path, *, latest: bool = False) -> Commit | None:
-    """Return the first commit that gave a review a rating, or None.
+def find_rating_commit(path: Path) -> Commit | None:
+    """Return the first commit in which a review has a rating, or None.
 
-    With `latest`, returns the last commit that changed the rating to another
-    one. Follows one rename. Raises BlogError if Git fails.
+    Follows one rename. Raises BlogError if Git fails.
     """
     path = path.resolve()
     root = Path(_git(path.parent, "rev-parse", "--show-toplevel").strip())
-    found = previous = None
     for commit, name in _history(root, path.relative_to(root).as_posix()):
         text = _text_at(root, commit.hash, name)
-        if text is None:
-            continue
-        rating = _rating(text)
-        if rating is not None and rating != previous:
-            found = commit
-            if not latest:
-                break
-        previous = rating
-    return found
+        if text is not None and _rating(text) is not None:
+            return commit
+    return None
 
 
 def _git(directory: Path, *arguments: str) -> str:
