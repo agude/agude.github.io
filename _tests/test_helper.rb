@@ -19,9 +19,9 @@
 #
 # SimpleCov writes to _coverage/. Mutant workers skip SimpleCov and Minitest
 # autorun because Mutant runs and reports each selected test itself.
-# A full run fails below 95% line or 90%
-# branch coverage. A targeted `make test TEST=...` run sets COVERAGE_PARTIAL
-# and skips both thresholds, because it loads only part of the plugin code.
+# A full run fails below 95% line or 90% branch coverage. For a targeted
+# `make test TEST=...` run, _bin/run_tests.rb sets COVERAGE_PARTIAL, which
+# skips both thresholds, because the run loads only part of the plugin code.
 #
 # A clean run prints nothing but progress dots and the result line. If you
 # add a test that logs, wrap the call in

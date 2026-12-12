@@ -35,21 +35,13 @@ PORT ?= 4000
 LIVERELOAD_PORT ?= 35729
 
 # Define reusable Docker run command to reduce boilerplate
-DOCKER_RUN = docker run --rm $(DOCKER_RUN_OPTS) $(COVERAGE_ENV) -v $(PWD):$(MOUNT) -w $(MOUNT) $(IMAGE)
+DOCKER_RUN = docker run --rm $(DOCKER_RUN_OPTS) -v $(PWD):$(MOUNT) -w $(MOUNT) $(IMAGE)
 
-# Allow overriding the test file/pattern via command line.
-# Defaults to finding all 'test_*.rb' files in the '_tests' directory,
-# excluding 'test_helper.rb' itself.
-# Example usage:
+# TEST names the test files to run. Unset, _bin/run_tests.rb finds them all.
 #   make test
-#   make test TEST=_tests/plugins/test_link_cache_generator.rb
-#   make test TEST=$$(find _tests/plugins/utils -name 'test_*.rb')
-TEST ?= $(shell find _tests -type f -name 'test_*.rb' -not -name 'test_helper.rb')
-
-# A TEST given on the command line runs a subset, whose coverage cannot meet
-# the full-suite threshold; test_helper.rb skips the threshold when
-# COVERAGE_PARTIAL is set.
-COVERAGE_ENV := $(if $(filter command line,$(origin TEST)),-e COVERAGE_PARTIAL=1)
+#   make test TEST=_tests/src/infrastructure/test_link_cache_generator.rb
+#   make test TEST="$$(find _tests/src/ui -name 'test_*.rb')"
+RUN_TESTS = $(DOCKER_RUN) bundle exec ruby _bin/run_tests.rb $(TEST)
 
 # Ruby discovery defaults. A seed override lets a failing run be replayed.
 TARGET ?= html
@@ -248,28 +240,18 @@ rank:
 		$(OPEN) "file://$(PWD)/$(RANKING_TOOL)" >/dev/null 2>&1; \
 	fi
 
-# A run that selects no tests would pass without checking anything.
+# An empty TEST, for example from a find that matched nothing, would run every
+# test instead of the intended subset.
 .PHONY: require-tests
 require-tests:
-	@if [ -z "$(strip $(TEST))" ]; then \
-		echo "ERROR: No test files found. Check the TEST variable or your file structure." >&2; \
+	@if [ "$(origin TEST)" != undefined ] && [ -z "$(strip $(TEST))" ]; then \
+		echo "ERROR: TEST is set but names no test files." >&2; \
 		exit 1; \
 	fi
 
 # Run Minitest tests located in _tests/ inside the Docker container.
-test: require-tests image-build # Depends on the Docker image being built/up-to-date
-	@echo "Running tests..."
-	@# Echoing every discovered file buries the results on a full run.
-	@# The list only helps when TEST was given explicitly, so print it then
-	@# and print a count otherwise.
-	@$(if $(filter command line,$(origin TEST)), \
-		echo "Test files:" && echo "$(TEST)" | tr ' ' '\n', \
-		echo "Found $(words $(TEST)) test files.")
-	@echo "---"
-	@$(DOCKER_RUN) bundle exec ruby -I _plugins -I _tests \
-		-e "require 'test_helper'; ARGV.each { |f| load f }" \
-		$(TEST)
-	@echo "Tests finished successfully."
+test: require-tests image-build
+	@$(RUN_TESTS)
 
 .PHONY: test-properties test-mutations test-mutations-scripts
 test-properties: DOCKER_RUN_OPTS += -e COVERAGE_PARTIAL=1 -e PROPERTY_CASES="$(CASES)" -e PROPERTY_TARGET="$(TARGET)" $(if $(SEED),-e PROPERTY_SEED="$(SEED)") $(if $(STATS),-e PROPERTY_STATS="$(STATS)")
@@ -321,12 +303,7 @@ raise-sites: image-build
 # Run tests and generate a code coverage report.
 test-cov: DOCKER_RUN_OPTS += $(if $(RAISE_EVENTS_FILE),-e RAISE_EVENTS_FILE="$(RAISE_EVENTS_FILE)")
 test-cov: require-tests image-build clean-coverage
-	@echo "Running tests and generating coverage report..."
-	@# The test command is the same as 'test', but SimpleCov (enabled in test_helper)
-	@# will automatically generate the report in the '_coverage/' directory.
-	@$(DOCKER_RUN) bundle exec ruby -I _plugins -I _tests \
-		-e "require 'test_helper'; ARGV.each { |f| load f }" \
-		$(TEST)
+	@$(RUN_TESTS)
 	@echo "---"
 	@echo "Coverage report generated in '_coverage/index.html'."
 	@echo "To view on macOS, run: open _coverage/index.html"
@@ -334,19 +311,8 @@ test-cov: require-tests image-build clean-coverage
 
 # Run coverage and generate a machine-readable summary for LLM agents.
 test-summary: require-tests image-build clean-coverage
-	@echo "Running tests and generating coverage report..."
-	@# First, run the tests once with coverage enabled to generate
-	@# _coverage/coverage.json. The Minitest output stays visible because it
-	@# is the only place a failing test is reported.
-	@$(DOCKER_RUN) bundle exec ruby -I _plugins -I _tests \
-		-e "require 'test_helper'; ARGV.each { |f| load f }" \
-		$(TEST)
-	@echo "---"
-	@echo "Generating machine-readable coverage summary..."
-	@# Then, run the Rake task to parse the JSON and create the summary file.
+	@$(RUN_TESTS)
 	@$(DOCKER_RUN) bundle exec rake coverage:summary
-	@echo "---"
-	@echo "Displaying summary from _coverage/coverage_summary.txt:"
 	@cat _coverage/coverage_summary.txt
 
 # Run RuboCop linter.

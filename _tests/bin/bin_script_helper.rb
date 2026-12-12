@@ -18,12 +18,13 @@ require 'fileutils'
 module BinScriptHelper
   REPO_ROOT = File.expand_path('../..', __dir__)
 
-  # Runs _bin/<script> with `dir` as its working directory.
+  # Runs _bin/<script> with `dir` as its working directory. The caller's
+  # COVERAGE_PARTIAL is removed, so a targeted run behaves like a full one.
   # Returns [combined stdout+stderr, Process::Status].
-  def run_bin_script(script, dir)
+  def run_bin_script(script, dir, *)
     path = File.join(REPO_ROOT, '_bin', script)
     command = script.end_with?('.sh') ? ['bash', path] : [RbConfig.ruby, path]
-    Open3.capture2e(*command, chdir: dir)
+    Open3.capture2e({ 'COVERAGE_PARTIAL' => nil }, *command, *, chdir: dir)
   end
 
   # Yields a fresh temporary directory containing an empty _site/.
