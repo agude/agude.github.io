@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 import fetch_book_metadata
 import yaml
-from fetch_book_metadata import BOOK_PROPERTY_MAP, format_yaml
+from book_metadata import BOOK_PROPERTY_MAP
+from fetch_book_metadata import format_yaml
 from wikidata_fake import BOOK_GRAPH, FakeWikidataApi
 from wikidata_utils import extract_same_as_urls
 
@@ -138,10 +139,7 @@ class TestMain:
         }
         monkeypatch.setattr(sys, "argv", ["fetch_book_metadata.py", "Q302026"])
 
-        with (
-            patch("fetch_book_metadata.fetch_entity", return_value=entity),
-            patch("fetch_book_metadata.get_earliest_edition_isbn", return_value=None),
-        ):
+        with patch("fetch_book_metadata.fetch_entity", return_value=entity):
             fetch_book_metadata.main()
 
         output = capsys.readouterr().out

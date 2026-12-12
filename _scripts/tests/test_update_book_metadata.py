@@ -11,52 +11,9 @@ import yaml
 from update_book_metadata import (
     MANAGED_FIELDS,
     _strip_field,
-    extract_front_matter_keys,
     format_field,
 )
 from wikidata_fake import BOOK_GRAPH, FakeWikidataApi
-
-
-class TestExtractFrontMatterKeys:
-    def test_extracts_simple_values(self):
-        front_matter = dedent("""\
-            title: Test Book
-            rating: 5
-            """)
-        result = extract_front_matter_keys(front_matter)
-        assert result["title"] == "Test Book"
-        assert result["rating"] == "5"
-
-    def test_strips_quotes(self):
-        front_matter = dedent("""\
-            title: "Quoted Title"
-            author: 'Single Quoted'
-            """)
-        result = extract_front_matter_keys(front_matter)
-        assert result["title"] == "Quoted Title"
-        assert result["author"] == "Single Quoted"
-
-    def test_handles_null_value(self):
-        front_matter = "isbn: null\n"
-        result = extract_front_matter_keys(front_matter)
-        assert result["isbn"] == "null"
-
-    def test_ignores_list_items(self):
-        front_matter = dedent("""\
-            awards:
-              - hugo
-              - nebula
-            title: Test
-            """)
-        result = extract_front_matter_keys(front_matter)
-        # awards key exists but value is empty (list continuation not captured)
-        assert "awards" in result
-        assert result["title"] == "Test"
-
-    def test_handles_colons_in_values(self):
-        front_matter = 'url: "https://example.com"\n'
-        result = extract_front_matter_keys(front_matter)
-        assert result["url"] == "https://example.com"
 
 
 class TestFormatField:
@@ -262,7 +219,7 @@ class TestMetadataSelection:
         with patch("update_book_metadata.fetch_metadata", return_value=metadata) as fetch_mock:
             update_book_metadata.main()
 
-        fetch_mock.assert_called_once_with("Q1")
+        fetch_mock.assert_called_once_with("Q1", list(MANAGED_FIELDS))
         content = book_file.read_text(encoding="utf-8")
         assert "wikidata_qid: Q1" in content
         assert 'isbn: "978-0-553-28368-3"' in content
@@ -276,11 +233,8 @@ class TestFetchMetadata:
             "sitelinks": {"enwiki": {"title": "Hyperion (Simmons novel)"}},
             "claims": {"P212": [{"mainsnak": {"datavalue": {"value": "978-0-553-28368-3"}}}]},
         }
-        with (
-            patch("update_book_metadata.fetch_entity", return_value=entity),
-            patch("update_book_metadata.fetch_awards", return_value=[]),
-        ):
-            metadata = update_book_metadata.fetch_metadata("Q302026")
+        with patch("update_book_metadata.fetch_entity", return_value=entity):
+            metadata = update_book_metadata.fetch_metadata("Q302026", MANAGED_FIELDS)
 
         assert metadata["wikidata_qid"] == "Q302026"
         assert metadata["same_as_urls"] == [
@@ -292,7 +246,7 @@ class TestFetchMetadata:
         # its awards share a parent; one award has no known family.
         api = FakeWikidataApi(BOOK_GRAPH)
         with patch("wikidata_utils.api_get", side_effect=api):
-            metadata = update_book_metadata.fetch_metadata("Q1")
+            metadata = update_book_metadata.fetch_metadata("Q1", MANAGED_FIELDS)
 
         assert metadata == {
             "wikidata_qid": "Q1",
@@ -453,3 +407,83 @@ class TestMainFieldSelection:
         assert fm["isbn"] == "old"
         assert fm["awards"] == ["hugo"]
         assert fm["date_published"] == datetime.date(1989, 5, 26)
+
+
+class TestRequests:
+    """Which Wikidata entities each kind of update asks for."""
+
+    @pytest.mark.parametrize(
+        ("flags", "existing", "fetched"),
+        [
+            # Awards need the award entities; the ISBN needs the editions.
+            (["--only", "isbn"], "", {"Q1", "Q10", "Q11"}),
+            (["--only", "awards"], "", {"Q1", "Q20", "Q21", "Q22", "Q30"}),
+            (["--only", "date_published"], "", {"Q1"}),
+            (["--only", "wikidata_qid"], "", set()),
+            # Without flags, only the missing fields.
+            ([], "isbn: null\nawards:\n  - hugo\n", {"Q1"}),
+            (
+                [],
+                "wikidata_qid: Q1\nisbn: x\nawards: []\ndate_published: 1989\nsame_as_urls:\n",
+                set(),
+            ),
+        ],
+    )
+    def test_only_the_needed_entities_are_fetched(
+        self, tmp_path, monkeypatch, flags, existing, fetched
+    ):
+        book_file = tmp_path / "book.md"
+        book_file.write_text(f"---\ntitle: Novel\n{existing}---\nBody.\n", encoding="utf-8")
+        api = FakeWikidataApi(BOOK_GRAPH)
+        argv = ["update_book_metadata.py", str(book_file), "--qid", "Q1", *flags]
+        monkeypatch.setattr(sys, "argv", argv)
+
+        with patch("wikidata_utils.api_get", side_effect=api):
+            update_book_metadata.main()
+
+        assert set(api.fetched) == fetched
+
+
+class TestFileHandling:
+    @pytest.mark.parametrize(
+        ("opening", "closing"), [("---\n", "---\n"), ("--- \n", "---  \n"), ("---\n", "---")]
+    )
+    def test_everything_but_the_new_field_is_unchanged(
+        self, tmp_path, monkeypatch, opening, closing
+    ):
+        text = "title: 'Odd'   # comment\nnotes: |\n  one\n  ---\n  two\n\nlist: [a,  b]\n"
+        body = "" if closing == "---" else "\n  Body  \n---\nMore\n"
+        book_file = tmp_path / "book.md"
+        book_file.write_text(opening + text + closing + body, encoding="utf-8")
+
+        run_main(monkeypatch, book_file, "--qid", "Q1", "--only", "isbn")
+
+        added = 'isbn: "978-0-553-28368-3"\n'
+        assert book_file.read_text(encoding="utf-8") == opening + text + added + closing + body
+
+    @pytest.mark.parametrize(
+        "content", ["No front matter.\n", "---\ntitle: X\n", "---\n[bad\n---\n", "---\n- a\n---\n"]
+    )
+    def test_invalid_front_matter_is_never_rewritten(self, tmp_path, monkeypatch, content):
+        book_file = tmp_path / "book.md"
+        book_file.write_text(content, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as exit_info:
+            run_main(monkeypatch, book_file, "--qid", "Q1")
+
+        assert exit_info.value.code == 1
+        assert book_file.read_text(encoding="utf-8") == content
+
+    def test_the_first_author_in_a_list_ranks_the_candidates(self, tmp_path, monkeypatch):
+        book_file = tmp_path / "book.md"
+        book_file.write_text(
+            "---\ntitle: The Difference Engine\nbook_authors:\n  - William Gibson\n---\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(sys, "argv", ["update_book_metadata.py", str(book_file)])
+        with (
+            patch("update_book_metadata.search_book_entity", return_value=[]) as search,
+            pytest.raises(SystemExit),
+        ):
+            update_book_metadata.main()
+        search.assert_called_once_with("The Difference Engine", "William Gibson")
