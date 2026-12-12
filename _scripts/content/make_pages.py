@@ -30,6 +30,7 @@ import yaml
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
+from front_matter import parse_front_matter
 from yaml_text import yaml_scalar
 
 TEMPLATES = {
@@ -84,21 +85,12 @@ def normalize_filename(name: str) -> str:
     return s.strip("_")
 
 
-def extract_frontmatter(filepath: Path) -> dict:
-    """Extract YAML frontmatter from a markdown file."""
-    text = filepath.read_text(encoding="utf-8")
-    if not text.startswith("---\n"):
-        return {}
-
-    end = text.find("\n---\n", 4)
-    if end == -1:
-        return {}
-
+def read_front_matter(filepath: Path) -> dict:
+    """Return a page's front matter. Raises ValueError, naming the file, if it is invalid."""
     try:
-        parsed = yaml.safe_load(text[4:end])
-        return parsed if isinstance(parsed, dict) else {}
-    except yaml.YAMLError:
-        return {}
+        return parse_front_matter(filepath.read_text(encoding="utf-8"))
+    except (ValueError, yaml.YAMLError) as error:
+        raise ValueError(f"{filepath}: {error}") from error
 
 
 def extract_metadata_from_books(
@@ -109,7 +101,7 @@ def extract_metadata_from_books(
     series: set[str] = set()
 
     for filepath in sorted(book_dir.glob("*.md")):
-        fm = extract_frontmatter(filepath)
+        fm = read_front_matter(filepath)
 
         book_authors = fm.get("book_authors")
         if isinstance(book_authors, str):
@@ -134,7 +126,7 @@ def build_known_authors(author_dir: Path) -> set[str]:
         return known
 
     for filepath in author_dir.glob("*.md"):
-        fm = extract_frontmatter(filepath)
+        fm = read_front_matter(filepath)
         title = fm.get("title")
         if isinstance(title, str) and title.strip():
             known.add(normalize_filename(title))

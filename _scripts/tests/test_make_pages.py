@@ -3,7 +3,11 @@
 import make_pages
 import pytest
 import yaml
-from make_pages import extract_frontmatter, extract_metadata_from_books, normalize_filename
+from make_pages import (
+    build_known_authors,
+    extract_metadata_from_books,
+    normalize_filename,
+)
 
 
 class TestNormalizeFilename:
@@ -48,25 +52,30 @@ class TestNormalizeFilename:
         assert normalize_filename("Tête-à-Tête") == "tête-à-tête"
 
 
-class TestExtractFrontmatter:
-    def test_extracts_yaml(self, tmp_path):
-        f = tmp_path / "test.md"
-        f.write_text("---\ntitle: Test Book\nauthor: Jane\n---\nContent here.")
-        result = extract_frontmatter(f)
-        assert result["title"] == "Test Book"
-        assert result["author"] == "Jane"
+class TestInvalidFrontMatter:
+    @pytest.mark.parametrize("content", ["---\n[invalid yaml\n---\n", "---\ntitle: X\n"])
+    def test_stops_and_names_the_file_before_writing(self, tmp_path, monkeypatch, capsys, content):
+        books = tmp_path / "_books"
+        books.mkdir()
+        (books / "good.md").write_text("---\nbook_authors: Jane Doe\n---\n")
+        (books / "broken.md").write_text(content)
+        monkeypatch.setattr("sys.argv", ["make_pages.py", "--project-root", str(tmp_path)])
 
-    def test_no_frontmatter_returns_empty(self, tmp_path):
-        f = tmp_path / "test.md"
-        f.write_text("No front matter here.")
-        result = extract_frontmatter(f)
-        assert result == {}
+        with pytest.raises(SystemExit) as exit_info:
+            make_pages.main()
 
-    def test_invalid_yaml_returns_empty(self, tmp_path):
-        f = tmp_path / "test.md"
-        f.write_text("---\n[invalid yaml\n---\n")
-        result = extract_frontmatter(f)
-        assert result == {}
+        assert exit_info.value.code == 1
+        assert "broken.md" in capsys.readouterr().err
+        assert not (tmp_path / "books").exists()
+
+
+class TestBuildKnownAuthors:
+    def test_reads_pen_names_from_a_page_that_ends_at_its_front_matter(self, tmp_path):
+        # The page template ends this way. Missing the pen name would create a
+        # second page for the same author.
+        page = "---\ntitle: Iain M. Banks\npen_names:\n  - Iain Banks\n---"
+        (tmp_path / "iain_m_banks.md").write_text(page)
+        assert build_known_authors(tmp_path) == {"iain_m_banks", "iain_banks"}
 
 
 class TestExtractMetadataFromBooks:

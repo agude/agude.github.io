@@ -9,7 +9,6 @@ from extract_book_data import (
     clean_liquid,
     extract_paragraphs,
     load_existing_state,
-    parse_front_matter,
 )
 from ranking_tree import build_tree
 
@@ -80,53 +79,6 @@ class TestCarryOverBook:
     def test_zero_matches_is_carried_over(self):
         result = carry_over_book(seeded_book(matches=3), {"matches": 0})
         assert result["matches"] == 0
-
-
-class TestParseFrontMatter:
-    def test_basic_fields(self):
-        content = "---\ntitle: Hyperion\nrating: 5\n---\nBody text."
-        fm, body = parse_front_matter(content)
-        assert fm["title"] == "Hyperion"
-        assert fm["rating"] == 5
-        assert "Body text." in body
-
-    def test_list_field(self):
-        content = "---\nbook_authors:\n- Dan Simmons\n- Another Author\n---\n"
-        fm, _ = parse_front_matter(content)
-        assert fm["book_authors"] == ["Dan Simmons", "Another Author"]
-
-    def test_boolean_and_null(self):
-        content = "---\npublished: true\ndraft: false\ncanonical_url: null\n---\n"
-        fm, _ = parse_front_matter(content)
-        assert fm["published"] is True
-        assert fm["draft"] is False
-        assert fm["canonical_url"] is None
-
-    def test_quoted_values(self):
-        content = '---\ntitle: "A Book: With Colon"\n---\n'
-        fm, _ = parse_front_matter(content)
-        assert fm["title"] == "A Book: With Colon"
-
-    def test_missing_delimiters(self):
-        fm, body = parse_front_matter("No front matter here.")
-        assert fm == {}
-        assert body == ""
-
-    def test_empty_value_is_none(self):
-        content = "---\nseries:\n---\n"
-        fm, _ = parse_front_matter(content)
-        assert fm["series"] is None
-
-    def test_duplicate_key_uses_last_value(self):
-        content = "---\ntitle: First\ntitle: Second\n---\n"
-        fm, _ = parse_front_matter(content)
-        assert fm["title"] == "Second"
-
-    def test_triple_dash_inside_value(self):
-        content = "---\ntitle: A---B\nrating: 5\n---\nBody.\n"
-        fm, body = parse_front_matter(content)
-        assert fm == {"title": "A---B", "rating": 5}
-        assert body == "Body.\n"
 
 
 class TestExtractParagraphs:

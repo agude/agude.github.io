@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
+# dependencies = ["PyYAML"]
 # ///
 """Re-wrap the first paragraph of a Markdown file to 78 columns.
 
@@ -8,9 +9,15 @@ Example: _books/some_book.md
 """
 
 import glob
+import re
 import sys
 import textwrap
 from pathlib import Path
+
+# `uv run` puts only this script's directory on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+
+from front_matter import split_front_matter
 
 
 def wrap_paragraph(para_lines):
@@ -18,70 +25,28 @@ def wrap_paragraph(para_lines):
     return textwrap.fill(text, width=78, break_long_words=False, break_on_hyphens=False)
 
 
+def wrap_first_paragraph(body):
+    """Return `body` with its first paragraph wrapped; everything else is unchanged."""
+    match = re.match(r"((?:[ \t]*\n)*)((?:.*\S.*(?:\n|\Z))+)", body)
+    if match is None:
+        return body
+    blank_lines, paragraph = match.groups()
+    lines = [line.strip() for line in paragraph.splitlines()]
+    return blank_lines + wrap_paragraph(lines) + "\n" + body[match.end() :]
+
+
 def format_first_paragraph(filepath):
+    """Wrap the first paragraph after the front matter. Leave a file without one alone."""
     filepath = Path(filepath)
-    if not filepath.is_file():
-        print(f"Skipping {filepath} (not a regular file)")
+    content = filepath.read_text(encoding="utf-8")
+    parts = split_front_matter(content)
+    if parts is None:
+        print(f"Skipping {filepath} (no front matter)")
         return
-
-    try:
-        with Path(filepath).open(encoding="utf-8") as f:
-            lines = f.readlines()
-    except Exception as e:
-        print(f"Error reading {filepath}: {e}", file=sys.stderr)
-        return
-
-    out_lines = []
-    state = "START"
-    para_lines = []
-
-    for line in lines:
-        stripped = line.strip()
-
-        if state == "START" and stripped.lstrip("\ufeff") == "---":
-            out_lines.append(line)
-            state = "IN_FRONTMATTER"
-
-        elif state == "START":
-            out_lines.append(line)
-
-        elif state == "IN_FRONTMATTER":
-            out_lines.append(line)
-            if stripped == "---":
-                state = "AFTER_FRONTMATTER"
-
-        elif state == "AFTER_FRONTMATTER":
-            if stripped == "":
-                out_lines.append(line)
-            else:
-                state = "IN_FIRST_PARA"
-                para_lines.append(stripped)
-
-        elif state == "IN_FIRST_PARA":
-            if stripped == "":
-                state = "AFTER_FIRST_PARA"
-
-                wrapped_text = wrap_paragraph(para_lines)
-
-                out_lines.append(wrapped_text + "\n")
-                out_lines.append(line)  # the blank line itself
-            else:
-                para_lines.append(stripped)
-
-        elif state == "AFTER_FIRST_PARA":
-            out_lines.append(line)
-
-    # Edge case: File ends right in the middle of the first paragraph
-    if state == "IN_FIRST_PARA":
-        wrapped_text = wrap_paragraph(para_lines)
-        out_lines.append(wrapped_text + "\n")
-
-    # Write the modified content back out over the original file
-    try:
-        with Path(filepath).open("w", encoding="utf-8") as f:
-            f.writelines(out_lines)
-    except Exception as e:
-        print(f"Error writing to {filepath}: {e}", file=sys.stderr)
+    filepath.write_text(
+        parts._replace(body=wrap_first_paragraph(parts.body)).with_text(parts.text),
+        encoding="utf-8",
+    )
 
 
 def main():

@@ -25,8 +25,8 @@ from pathlib import Path
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from book_index import build_title_index, parse_front_matter
-from front_matter import split_front_matter
+from book_index import build_title_index
+from front_matter import parse_front_matter, split_front_matter
 from yaml_text import yaml_scalar
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -37,7 +37,7 @@ BY_RATING = REPO_ROOT / "books" / "by_rating.md"
 def parse_ranked_list(path):
     """Return ordered list of book titles from the ranked_list front matter."""
     front_matter = parse_front_matter(path.read_text())
-    if front_matter is None:
+    if not front_matter:
         sys.exit("Could not parse front matter in by_rating.md")
 
     titles = front_matter.get("ranked_list") or []
@@ -62,10 +62,9 @@ def rebuild_front_matter(path, new_ranked_list_text):
     split = split_front_matter(path.read_text())
     if split is None:
         sys.exit(f"Could not parse front matter in {path.name}")
-    front, body = split
 
     # Find ranked_list start and end
-    lines = front.splitlines(keepends=True)
+    lines = split.text.splitlines(keepends=True)
     new_lines = []
     in_list = False
     list_done = False
@@ -86,8 +85,7 @@ def rebuild_front_matter(path, new_ranked_list_text):
         else:
             new_lines.append(line)
 
-    new_front = "".join(new_lines)
-    path.write_text(f"---\n{new_front}---\n{body}")
+    path.write_text(split.with_text("".join(new_lines)))
 
 
 def main():

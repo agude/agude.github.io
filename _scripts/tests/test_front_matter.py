@@ -1,51 +1,94 @@
 """Tests for common/front_matter.py."""
 
+import pytest
 import yaml
-from front_matter import split_front_matter
+from front_matter import parse_front_matter, split_front_matter
+
+# (file content, YAML text, body). Jekyll 4.4.1 reads the same block from each.
+BLOCKS = {
+    "plain": ("---\ntitle: X\nrating: 5\n---\n\nBody.\n", "title: X\nrating: 5\n", "\nBody.\n"),
+    "dashes in a value": ("---\ntitle: A---B\n---\nBody.\n", "title: A---B\n", "Body.\n"),
+    "indented dashes in a block scalar": (
+        "---\ntext: |\n  Before\n  ---\n  After\nrating: 5\n---\nBody.\n",
+        "text: |\n  Before\n  ---\n  After\nrating: 5\n",
+        "Body.\n",
+    ),
+    "four dashes": ("---\na: 1\n# x\n----\n---\nBody.\n", "a: 1\n# x\n----\n", "Body.\n"),
+    "a word after the dashes": ("---\na: 1\n---b: 2\n---\nBody.\n", "a: 1\n---b: 2\n", "Body.\n"),
+    "dashes in the body": ("---\na: 1\n---\nb\n---\nc\n", "a: 1\n", "b\n---\nc\n"),
+    "trailing spaces": ("---  \na: 1\n--- \t\nBody.\n", "a: 1\n", "Body.\n"),
+    "closed by dots": ("---\na: 1\n...\nBody.\n", "a: 1\n", "Body.\n"),
+    "ends at the closing line": ("---\na: 1\n---", "a: 1\n", ""),
+    "empty": ("---\n---\nBody\n---\nTail\n", "", "Body\n---\nTail\n"),
+}
+NO_BLOCK = {
+    "no front matter": "No front matter.\n---\n",
+    "delimiter on the second line": "\n---\ntitle: X\n---\n",
+    "text after the opening dashes": "---x\ntitle: X\n---\n",
+}
+UNCLOSED = {
+    "never closed": "---\ntitle: X\n\nBody.\n",
+    "text after the closing dashes": "---\ntitle: X\n---B\n",
+    "only an opening line": "---\n",
+}
+
+
+def cases(table: dict) -> list:
+    return [pytest.param(value, id=name) for name, value in table.items()]
 
 
 class TestSplitFrontMatter:
-    def test_splits_yaml_and_body(self):
-        text = "---\ntitle: Hyperion\nrating: 5\n---\n\nBody.\n"
-        assert split_front_matter(text) == ("title: Hyperion\nrating: 5\n", "\nBody.\n")
+    @pytest.mark.parametrize("case", cases(BLOCKS))
+    def test_finds_the_block(self, case):
+        content, text, body = case
+        parts = split_front_matter(content)
+        assert (parts.text, parts.body) == (text, body)
 
-    def test_triple_dash_inside_value(self):
-        text = "---\ntitle: A---B\nrating: 5\n---\nBody.\n"
-        yaml_text, body = split_front_matter(text)
-        assert yaml.safe_load(yaml_text) == {"title": "A---B", "rating": 5}
-        assert body == "Body.\n"
+    @pytest.mark.parametrize("case", cases(BLOCKS))
+    def test_putting_the_text_back_restores_every_byte(self, case):
+        content = case[0]
+        parts = split_front_matter(content)
+        assert "".join(parts) == content
+        assert parts.with_text(parts.text) == content
 
-    def test_triple_dash_line_inside_block_scalar(self):
-        text = "---\ndescription: |\n  Before\n  ---\n  After\nrating: 5\n---\nBody.\n"
-        yaml_text, body = split_front_matter(text)
-        assert yaml.safe_load(yaml_text) == {"description": "Before\n---\nAfter\n", "rating": 5}
-        assert body == "Body.\n"
+    @pytest.mark.parametrize("content", cases(NO_BLOCK | UNCLOSED))
+    def test_returns_none_without_a_block(self, content):
+        assert split_front_matter(content) is None
 
-    def test_empty_block(self):
-        assert split_front_matter("---\n---\nBody.\n") == ("", "Body.\n")
+    def test_new_text_keeps_the_delimiters_and_body(self):
+        parts = split_front_matter("--- \nold: 1\n--- \n\n  Body\n")
+        assert parts.with_text("new: 2") == "--- \nnew: 2\n--- \n\n  Body\n"
+        assert parts.with_text("") == "--- \n--- \n\n  Body\n"
 
-    def test_empty_block_stops_at_first_closing_line(self):
-        text = "---\n---\nBody\n---\nTail\n"
-        assert split_front_matter(text) == ("", "Body\n---\nTail\n")
 
-    def test_body_triple_dash_line_stays_in_body(self):
-        text = "---\na: 1\n---\nb\n---\nc\n"
-        assert split_front_matter(text) == ("a: 1\n", "b\n---\nc\n")
+class TestParseFrontMatter:
+    def test_returns_the_mapping(self):
+        content = '---\ntitle: "A: B"\nauthors:\n- X\n- Y\nnumber: 4.5\nseries:\n---\nBody.\n'
+        assert parse_front_matter(content) == {
+            "title": "A: B",
+            "authors": ["X", "Y"],
+            "number": 4.5,
+            "series": None,
+        }
 
-    def test_missing_closing_line(self):
-        assert split_front_matter("---\ntitle: Hyperion\n\nBody.\n") is None
+    @pytest.mark.parametrize("content", cases(NO_BLOCK))
+    def test_an_absent_block_is_empty(self, content):
+        assert parse_front_matter(content) == {}
 
-    def test_closing_line_with_trailing_text_does_not_close(self):
-        assert split_front_matter("---\ntitle: Hyperion\n---B\n") is None
+    @pytest.mark.parametrize("content", ["---\n---\nBody.\n", "---\n# comment\n---\n"])
+    def test_a_block_without_fields_is_empty(self, content):
+        assert parse_front_matter(content) == {}
 
-    def test_closing_line_at_end_of_file(self):
-        assert split_front_matter("---\ntitle: Hyperion\n---") == ("title: Hyperion\n", "")
+    @pytest.mark.parametrize("content", cases(UNCLOSED))
+    def test_an_unclosed_block_is_an_error(self, content):
+        with pytest.raises(ValueError, match="no closing"):
+            parse_front_matter(content)
 
-    def test_delimiters_with_trailing_spaces(self):
-        assert split_front_matter("---  \ntitle: X\n--- \nBody.\n") == ("title: X\n", "Body.\n")
+    @pytest.mark.parametrize("text", ["just a string", "- a\n- b", "5", "false"])
+    def test_a_block_that_is_not_a_mapping_is_an_error(self, text):
+        with pytest.raises(ValueError, match="not a YAML mapping"):
+            parse_front_matter(f"---\n{text}\n---\n")
 
-    def test_no_front_matter(self):
-        assert split_front_matter("No front matter.\n---\n") is None
-
-    def test_first_line_must_be_a_delimiter(self):
-        assert split_front_matter("\n---\ntitle: X\n---\n") is None
+    def test_invalid_yaml_is_an_error(self):
+        with pytest.raises(yaml.YAMLError):
+            parse_front_matter("---\n: bad: yaml: [\n---\n")

@@ -27,8 +27,13 @@ from pathlib import Path
 import isbnlib
 import yaml
 
-FRONT_MATTER_RE = re.compile(r"\A---\n(.+?\n)---\n", re.DOTALL)
-ISBN_LINE_RE = re.compile(r"^(isbn:\s*)(.+)$", re.MULTILINE)
+# `uv run` puts only this script's directory on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+
+from front_matter import split_front_matter
+
+# [ \t]*, not \s*: a blank value must not run on into the next line.
+ISBN_LINE_RE = re.compile(r"^(isbn:[ \t]*)(.+)$", re.MULTILINE)
 
 
 def format_isbn(raw: str) -> str | None:
@@ -94,11 +99,11 @@ def process_file(path: str, dry_run: bool) -> bool:
     """Format the isbn field in a single file. Returns True if changed."""
     content = Path(path).read_text(encoding="utf-8")
 
-    fm_match = FRONT_MATTER_RE.match(content)
-    if not fm_match:
+    parts = split_front_matter(content)
+    if parts is None:
         return False
 
-    raw_value = extract_isbn(path, fm_match.group(1))
+    raw_value = extract_isbn(path, parts.text)
     if raw_value is None:
         return False
 
@@ -108,8 +113,7 @@ def process_file(path: str, dry_run: bool) -> bool:
         return False
 
     # Replace the isbn line within the front matter block only.
-    fm_text = fm_match.group(0)
-    isbn_match = ISBN_LINE_RE.search(fm_text)
+    isbn_match = ISBN_LINE_RE.search(parts.text)
     if not isbn_match:
         return False
 
@@ -123,9 +127,8 @@ def process_file(path: str, dry_run: bool) -> bool:
         print(f"  {path}: {old_line} -> {new_line}")
         return True
 
-    new_fm = fm_text[: isbn_match.start()] + new_line + fm_text[isbn_match.end() :]
-    content = new_fm + content[fm_match.end() :]
-    Path(path).write_text(content, encoding="utf-8")
+    new_text = parts.text[: isbn_match.start()] + new_line + parts.text[isbn_match.end() :]
+    Path(path).write_text(parts.with_text(new_text), encoding="utf-8")
 
     print(f"  {path}: {old_line} -> {new_line}")
     return True
