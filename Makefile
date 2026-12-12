@@ -174,7 +174,7 @@ build: image-build
 # Print missing, extra and changed paths to stdout. An empty diff exits zero.
 # Build errors and differences fail the target. Remove the scratch trees on exit.
 golden:
-	@bash _bin/golden.sh "$(MAKE_COMMAND)"
+	@bash _bin/golden.sh $(BASE) $(if $(filter 1,$(EDGES)),--edges) $(if $(filter 1,$(STANDARD_SITE)),--standard-site)
 
 # Profile separately so its configuration cannot displace another mode's cache.
 serve-profile: image-build
@@ -341,7 +341,7 @@ format-scripts:
 # The built-site checks are defined in _bin/check_built.sh, which CI also calls.
 # Ruby runs in Docker; the AT Protocol and browser checks run on the host
 # through uv, because the Jekyll image has neither.
-CHECK_BUILT = RUBY_RUN='$(DOCKER_RUN) bundle exec ruby' bash _bin/check_built.sh
+CHECK_BUILT = bash _bin/check_built.sh
 
 # Build the site, then run one built-site check. The script's header describes
 # each of them.
@@ -366,7 +366,7 @@ verify: check-source build
 # Rehearse CI's rebuild after publication, with a fixture map and no
 # credentials. Run it after changing a layout, the publisher, or the workflow.
 rehearse-publish: image-build
-	@bash _bin/rehearse_publish.sh "$(IMAGE)"
+	@bash _bin/rehearse_publish.sh
 
 # Check that every post and book review can be published to AT Protocol. Reads
 # source files only; `check_built.sh publication` compares them with a build.

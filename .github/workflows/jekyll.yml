@@ -82,6 +82,10 @@ permissions:
   pages: write
   id-token: write
 
+# The runners have the gems installed, so Ruby does not run in Docker there.
+env:
+  RUBY_MODE: native
+
 jobs:
   # Test job - Runs on EVERY branch
   test:

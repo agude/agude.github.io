@@ -20,8 +20,8 @@
 # Every named check runs even if an earlier one fails, and the last line names
 # the failures. The script never builds, publishes, or changes the site.
 #
-# RUBY_RUN is the command that runs a Ruby script. Make sets it to a `docker
-# run` command that mounts this checkout, so DIR must be inside the checkout.
+# The Ruby checks run through _bin/run_ruby.sh, which may mount only this
+# checkout in a container, so DIR must be inside the checkout.
 # Tests: _scripts/tests/test_check_built.py.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
@@ -79,9 +79,7 @@ case "$site_path" in
 esac
 
 run_ruby() {
-  # RUBY_RUN is a command with arguments, so it must split into words.
-  # shellcheck disable=SC2086
-  ${RUBY_RUN:-bundle exec ruby} "$@"
+  _bin/run_ruby.sh bundle exec ruby "$@"
 }
 
 run_publication() {
