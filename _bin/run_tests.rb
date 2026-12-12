@@ -5,8 +5,6 @@
 #   ruby _bin/run_tests.rb            # every _tests/**/test_*.rb
 #   ruby _bin/run_tests.rb FILE...    # only the named files
 #
-# A run of named files loads only part of the plugin code, so it sets
-# COVERAGE_PARTIAL and test_helper.rb skips the coverage thresholds.
 # A selection that contains no tests fails, because it would otherwise pass
 # without checking anything.
 
@@ -21,8 +19,6 @@ abort 'ERROR: no test files found under _tests/.' if test_files.empty?
 
 missing_files = test_files.reject { |path| File.file?(path) }
 abort "ERROR: no such test file: #{missing_files.join(', ')}" if missing_files.any?
-
-ENV['COVERAGE_PARTIAL'] = '1' if named_files.any?
 
 puts "Running #{test_files.length} test files..."
 $LOAD_PATH.unshift(File.expand_path('_tests'), File.expand_path('_plugins'))

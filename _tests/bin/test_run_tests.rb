@@ -5,17 +5,13 @@ require_relative 'bin_script_helper'
 
 # Covers _bin/run_tests.rb, the entry point CI and Make use for Ruby tests.
 # Each test runs the script in a fixture directory whose test_helper.rb only
-# starts Minitest and reports whether the coverage thresholds would apply.
+# starts Minitest.
 class TestRunTests < Minitest::Test
   include BinScriptHelper
 
   SCRIPT = 'run_tests.rb'
-  HELPER = <<~RUBY
-    require 'minitest/autorun'
-    puts "partial=\#{ENV['COVERAGE_PARTIAL'].inspect}"
-  RUBY
 
-  def test_runs_every_test_file_and_applies_coverage_thresholds
+  def test_runs_every_test_file
     in_test_dir do |dir|
       write_test(dir, '_tests/test_first.rb')
       write_test(dir, '_tests/src/deep/test_second.rb')
@@ -25,11 +21,10 @@ class TestRunTests < Minitest::Test
       assert_predicate status, :success?, output
       assert_includes output, 'ran _tests/test_first.rb'
       assert_includes output, 'ran _tests/src/deep/test_second.rb'
-      assert_equal ['partial=nil'], output.lines(chomp: true).grep(/partial=/)
     end
   end
 
-  def test_named_files_run_alone_without_coverage_thresholds
+  def test_named_files_run_alone
     in_test_dir do |dir|
       write_test(dir, '_tests/test_first.rb')
       write_test(dir, '_tests/test_second.rb')
@@ -39,7 +34,6 @@ class TestRunTests < Minitest::Test
       assert_predicate status, :success?, output
       refute_includes output, 'ran _tests/test_first.rb'
       assert_includes output, 'ran _tests/test_second.rb'
-      assert_includes output, 'partial="1"'
     end
   end
 
@@ -88,7 +82,7 @@ class TestRunTests < Minitest::Test
 
   def in_test_dir
     in_fixture_dir do |dir|
-      write_fixture(dir, '_tests/test_helper.rb', HELPER)
+      write_fixture(dir, '_tests/test_helper.rb', "require 'minitest/autorun'\n")
       yield dir
     end
   end

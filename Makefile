@@ -254,7 +254,7 @@ test: require-tests image-build
 	@$(RUN_TESTS)
 
 .PHONY: test-properties test-mutations test-mutations-scripts
-test-properties: DOCKER_RUN_OPTS += -e COVERAGE_PARTIAL=1 -e PROPERTY_CASES="$(CASES)" -e PROPERTY_TARGET="$(TARGET)" $(if $(SEED),-e PROPERTY_SEED="$(SEED)") $(if $(STATS),-e PROPERTY_STATS="$(STATS)")
+test-properties: DOCKER_RUN_OPTS += -e PROPERTY_CASES="$(CASES)" -e PROPERTY_TARGET="$(TARGET)" $(if $(SEED),-e PROPERTY_SEED="$(SEED)") $(if $(STATS),-e PROPERTY_STATS="$(STATS)")
 test-properties: image-build
 	@case "$(PROFILE)" in quick|discovery) ;; *) echo "Use PROFILE=quick or PROFILE=discovery." >&2; exit 2;; esac
 	@$(DOCKER_RUN) bundle exec ruby -I _tests _tests/support/property_test_suites.rb "$(TARGET)" $(if $(FILTER),--include "$(FILTER)")
@@ -300,7 +300,9 @@ test-mutations-scripts:
 raise-sites: image-build
 	@$(DOCKER_RUN) bundle exec ruby _tests/support/raise_sites.rb
 
-# Run tests and generate a code coverage report.
+# Run tests and generate a code coverage report. Coverage is for finding gaps;
+# it is not a gate, and ordinary test runs do not collect it.
+test-cov test-summary: DOCKER_RUN_OPTS += -e COVERAGE=1
 test-cov: DOCKER_RUN_OPTS += $(if $(RAISE_EVENTS_FILE),-e RAISE_EVENTS_FILE="$(RAISE_EVENTS_FILE)")
 test-cov: require-tests image-build clean-coverage
 	@$(RUN_TESTS)

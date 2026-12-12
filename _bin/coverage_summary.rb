@@ -2,7 +2,7 @@
 
 # Summarize the lines and branches that the Ruby tests did not run.
 #
-# Reads _coverage/coverage.json, which SimpleCov writes during a test run.
+# Reads _coverage/coverage.json, which SimpleCov writes when COVERAGE is set.
 # Prints every file under _plugins/ and _bin/ with an uncovered line or an
 # uncovered branch, and writes the same text to _coverage/coverage_summary.txt.
 # A file can run every line and still skip a branch, so line coverage alone
@@ -50,7 +50,7 @@ def file_section(path, file)
   section.join("\n")
 end
 
-abort "ERROR: #{REPORT} not found. Run the tests first." unless File.file?(REPORT)
+abort "ERROR: #{REPORT} not found. Run the tests with COVERAGE=1 first." unless File.file?(REPORT)
 
 files = JSON.parse(File.read(REPORT)).fetch('files')
             .to_h { |file| [file['filename'].delete_prefix("#{Dir.pwd}/"), file] }

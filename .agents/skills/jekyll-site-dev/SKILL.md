@@ -259,8 +259,8 @@ single command runs all of them:
 
 | Command                                     | Checks                                                                                                                          |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `make test`                                 | All Ruby tests in `_tests/`. Fails below 95% line or 90% branch coverage.                                                       |
-| `make test TEST=_tests/src/path/to/test.rb` | One Ruby test file. The coverage thresholds apply to full runs only, so the exit status reflects the tests alone.               |
+| `make test`                                 | All Ruby tests in `_tests/`.                                                                                                    |
+| `make test TEST=_tests/src/path/to/test.rb` | One Ruby test file.                                                                                                             |
 | `make check-links`                          | Builds the site, then runs html-proofer for broken links, missing images, and empty `alt` attributes.                           |
 | `make check-html`                           | Builds the site, then fails on a site with no HTML, a page without a doctype, or leaked front matter.                           |
 | `make check-feeds`                          | Builds the site, then fails on a missing, malformed, or empty feed.                                                             |

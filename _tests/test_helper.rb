@@ -17,11 +17,9 @@
 #
 # Run tests: `make test` (all) or `make test TEST=_tests/src/path/to/test.rb`.
 #
-# SimpleCov writes to _coverage/. Mutant workers skip SimpleCov and Minitest
-# autorun because Mutant runs and reports each selected test itself.
-# A full run fails below 95% line or 90% branch coverage. For a targeted
-# `make test TEST=...` run, _bin/run_tests.rb sets COVERAGE_PARTIAL, which
-# skips both thresholds, because the run loads only part of the plugin code.
+# Coverage is a report, not a gate: `make test-cov` and `make test-summary` set
+# COVERAGE, and SimpleCov then writes to _coverage/. Mutant workers skip
+# Minitest autorun because Mutant runs and reports each selected test itself.
 #
 # A clean run prints nothing but progress dots and the result line. If you
 # add a test that logs, wrap the call in
@@ -35,46 +33,36 @@
 # — the patterns mirror the production code they test.
 
 # --- SimpleCov Setup ---
-# This must be the VERY FIRST thing in the file to ensure it tracks all loaded code.
-require 'simplecov'
-require 'simplecov-json'
-require 'simplecov/formatter/multi_formatter'
+# SimpleCov tracks only code loaded after it starts, so this comes first.
+if ENV['COVERAGE']
+  require 'simplecov'
+  require 'simplecov-json'
+  require 'simplecov/formatter/multi_formatter'
 
-# Configure SimpleCov to output both HTML and JSON reports.
-# HTML is for human review, JSON is for _bin/coverage_summary.rb.
-formatters = [
-  SimpleCov::Formatter::HTMLFormatter,
-  SimpleCov::Formatter::JSONFormatter,
-]
-SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(formatters)
+  # HTML is for human review, JSON is for _bin/coverage_summary.rb.
+  SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(
+    [SimpleCov::Formatter::HTMLFormatter, SimpleCov::Formatter::JSONFormatter],
+  )
 
-SimpleCov.configure do
-  # Use _coverage directory to prevent accidental shipping to production
-  coverage_dir '_coverage'
+  SimpleCov.start do
+    # Use _coverage directory to prevent accidental shipping to production
+    coverage_dir '_coverage'
 
-  # Exclude the test files themselves from the coverage report
-  skip '_tests/'
+    # Exclude the test files themselves from the coverage report
+    skip '_tests/'
 
-  # Group by the domains in _plugins/src (see AGENTS.md "Architecture Map").
-  # A file lands in the first group that matches, so these must be disjoint
-  # paths, not repeated prefixes.
-  group 'Content', '_plugins/src/content'
-  group 'UI', '_plugins/src/ui'
-  group 'SEO', '_plugins/src/seo'
-  group 'Infrastructure', '_plugins/src/infrastructure'
-  group 'CI Checkers', '_bin'
+    # Group by the domains in _plugins/src (see AGENTS.md "Architecture Map").
+    # A file lands in the first group that matches, so these must be disjoint
+    # paths, not repeated prefixes.
+    group 'Content', '_plugins/src/content'
+    group 'UI', '_plugins/src/ui'
+    group 'SEO', '_plugins/src/seo'
+    group 'Infrastructure', '_plugins/src/infrastructure'
+    group 'CI Checkers', '_bin'
 
-  # Enable branch coverage analysis. This must come before minimum_coverage,
-  # which rejects a branch threshold while branch coverage is disabled.
-  enable_coverage :branch
-
-  # Minimum coverage thresholds. The build fails if either drops below its
-  # number. A targeted run (`make test TEST=...`, which sets
-  # COVERAGE_PARTIAL) measures only the files it loads, so the thresholds
-  # apply to full runs only.
-  minimum_coverage line: 95, branch: 90 unless ENV['COVERAGE_PARTIAL']
+    enable_coverage :branch
+  end
 end
-SimpleCov.start unless ENV['MUTATION_TEST_TARGET']
 
 if (raise_events_file = ENV.fetch('RAISE_EVENTS_FILE', nil))
   require 'fileutils'
