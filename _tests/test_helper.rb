@@ -41,7 +41,7 @@ require 'simplecov-json'
 require 'simplecov/formatter/multi_formatter'
 
 # Configure SimpleCov to output both HTML and JSON reports.
-# HTML is for human review, JSON is for machine parsing (e.g., by Rake tasks).
+# HTML is for human review, JSON is for _bin/coverage_summary.rb.
 formatters = [
   SimpleCov::Formatter::HTMLFormatter,
   SimpleCov::Formatter::JSONFormatter,

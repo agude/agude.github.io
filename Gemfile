@@ -30,7 +30,6 @@ group :development, :test do
   gem 'minitest-mock', '~> 5.27'
   gem 'mutant-minitest', '~> 0.17.0'
   gem 'prop_check', '~> 1.0'
-  gem 'rake', '~> 13.0' # For creating command-line tasks
   gem 'rubocop', '~> 1.93' # For Ruby linting
   gem 'simplecov', '~> 1.3' # For code coverage
   gem 'simplecov-json', '~> 0.2.3' # For generating JSON coverage reports

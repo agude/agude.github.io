@@ -312,8 +312,7 @@ test-cov: require-tests image-build clean-coverage
 # Run coverage and generate a machine-readable summary for LLM agents.
 test-summary: require-tests image-build clean-coverage
 	@$(RUN_TESTS)
-	@$(DOCKER_RUN) bundle exec rake coverage:summary
-	@cat _coverage/coverage_summary.txt
+	@$(DOCKER_RUN) ruby _bin/coverage_summary.rb
 
 # Run RuboCop linter.
 lint: image-build
