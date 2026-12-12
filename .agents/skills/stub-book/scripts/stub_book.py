@@ -1,1 +1,0 @@
-../../../../_scripts/skills/stub_book.py

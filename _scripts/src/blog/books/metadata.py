@@ -163,7 +163,7 @@ def plan_update(
             changes[field] = value
     if not changes:
         return Edit(parts.with_text(parts.text), ())
-    text = _replace_fields(parts.text, changes)
+    text = _replace_fields(parts, changes)
     return Edit(parts.with_text(text), tuple(changes))
 
 
@@ -188,7 +188,7 @@ def _format_fields(values: dict) -> str:
     return "".join(f"{line}\n" for line in lines)
 
 
-def _replace_fields(text: str, values: dict) -> str:
+def _replace_fields(parts: FrontMatter, values: dict) -> str:
     """Return front matter text with the old fields removed and `values` at the end.
 
     Raises ValueError or yaml.YAMLError if the result would not hold exactly
@@ -196,12 +196,13 @@ def _replace_fields(text: str, values: dict) -> str:
     way that _strip_field does not find, such as with a quoted key or twice, and
     an edit that would change another field.
     """
+    text = parts.text
     kept = {key: value for key, value in parse_yaml_mapping(text).items() if key not in values}
     for field in values:
         text = _strip_field(text, field)
     if parse_yaml_mapping(text) != kept:
         raise ValueError(f"could not remove only these fields: {', '.join(values)}")
-    added = _format_fields(values)
+    added = _format_fields(values).replace("\n", parts.newline)
     text += added
     if parse_yaml_mapping(text) != kept | parse_yaml_mapping(added):
         raise ValueError("the new fields would change another field")
@@ -214,7 +215,7 @@ def _strip_field(text: str, field: str) -> str:
     Raises ValueError if that would remove a comment.
     """
     lines = text.splitlines(keepends=True)
-    key = re.compile(rf"{re.escape(field)}:(?:[ \t]|$)")
+    key = re.compile(rf"{re.escape(field)}:(?:\s|$)")
     start = next((number for number, line in enumerate(lines) if key.match(line)), None)
     if start is None:
         return text

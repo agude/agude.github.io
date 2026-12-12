@@ -53,6 +53,12 @@ def test_the_installed_command_edits_a_review(installed, tmp_path):
     assert review.read_text(encoding="utf-8") == expected
 
 
+def test_the_installed_command_finds_the_site_by_its_root(installed, site, tmp_path):
+    (site / "_books/a.md").write_text("---\nbook_authors: Jane Doe\n---\n", encoding="utf-8")
+    run(str(installed / "blog"), "content", "pages", "--root", str(site), cwd=tmp_path)
+    assert (site / "books/authors/jane_doe.md").exists()
+
+
 def test_the_installed_package_is_not_the_source_tree(installed, tmp_path):
     location = run(
         str(installed / "python"), "-c", "import blog; print(blog.__file__)", cwd=tmp_path

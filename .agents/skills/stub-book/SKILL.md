@@ -26,11 +26,11 @@ the work belongs to a series, its number in that series, and whether it is an
 anthology or short-story collection.
 
 For a series that already appears on the site, use an existing `_books/` entry
-to match the stored author name, series name, and numbering. The stub script
+to match the stored author name, series name, and numbering. The stub command
 refuses to overwrite an existing output path; treat that error as a path or
 duplicate-book conflict and resolve it before continuing.
 
-The stub script creates a single-author novel. For multiple authors, an
+The stub command creates a single-author novel. For multiple authors, an
 anthology, or another atypical work, use its output only as a starting point:
 
 - Change `book_authors` to a YAML list when applicable.
@@ -39,7 +39,7 @@ anthology, or another atypical work, use its output only as a starting point:
 - Replace the generated opening and captures with forms appropriate to the
   contributors. The standard template assumes one author.
 
-The stub script quotes and escapes YAML-sensitive title, author, series, and
+`just blog book new` quotes and escapes YAML-sensitive title, author, series, and
 QID values. Pass their literal values on the command line; do not add YAML
 escaping yourself.
 
@@ -71,11 +71,11 @@ the required `User-Agent`; raw `requests` or `urllib` calls can receive a 403.
 
 ## Create the stub
 
-Run the script with the known details. Omit `--series` for a standalone work.
+Run the command with the known details. Omit `--series` for a standalone work.
 `--qid` is required and must be a Wikidata item ID such as `Q3400447`.
 
 ```bash
-uv run --locked --project _scripts python _scripts/skills/stub_book.py \
+just blog book new \
     --title "The Honor of the Queen" \
     --author "David Weber" \
     --series "Honor Harrington" \
@@ -83,7 +83,7 @@ uv run --locked --project _scripts python _scripts/skills/stub_book.py \
     --qid Q3400447
 ```
 
-The script writes `_books/<snake_case_title>.md` by default. Use
+The command writes `_books/<snake_case_title>.md` by default. Use
 `--output _books/<filename>.md` or `-o _books/<filename>.md` only after
 confirming that the path is new.
 `--title`, `--author`, and `--qid` are required; `--book-number` defaults to
@@ -140,7 +140,7 @@ Review the result before treating it as final:
 Generate missing author and series page stubs after the new book is in `_books/`:
 
 ```bash
-uv run --locked --project _scripts python _scripts/content/make_pages.py
+just blog content pages
 ```
 
 For each new author page, fetch the person’s metadata:
@@ -154,8 +154,8 @@ returned `wikidata_qid`, `pen_names`, and `same_as_urls` into the author page
 under `books/authors/`. Preserve values already curated on an existing author
 page.
 
-Author pages require `wikidata_qid`, like books. `make_pages.py` leaves it
-blank, and the build fails until it is filled. The `same_as_urls` rule for
+Author pages require `wikidata_qid`, like books. `just blog content pages`
+leaves it blank, and the build fails until it is filled. The `same_as_urls` rule for
 books applies. If no person item exists, report that the author needs a
 Wikidata item.
 

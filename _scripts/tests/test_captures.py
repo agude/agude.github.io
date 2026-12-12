@@ -1,7 +1,9 @@
-"""Tests for content/jekyll_clean_captures.py pure functions."""
+"""Tests for blog.content.captures and `blog content captures`."""
 
 import pytest
-from jekyll_clean_captures import find_unused_captures, main, process_file
+
+from blog.cli import main
+from blog.content.captures import find_unused_captures
 
 
 class TestFindUnusedCaptures:
@@ -141,79 +143,45 @@ class TestNestedCaptures:
         with pytest.raises(ValueError, match="nested"):
             find_unused_captures(content)
 
-    @pytest.mark.parametrize("content", [NESTED_OUTER_UNUSED, NESTED_INNER_UNUSED])
-    def test_write_leaves_nested_file_unchanged(self, tmp_path, capsys, content):
+    @pytest.mark.parametrize("options", [["--write"], []])
+    def test_the_command_names_the_file_and_leaves_it_unchanged(self, tmp_path, capsys, options):
         path = tmp_path / "post.md"
-        path.write_text(content)
-
-        process_file(path, dry_run=False)
-
-        assert path.read_text() == content
+        path.write_text(NESTED_OUTER_UNUSED)
+        assert main(["content", "captures", *options, str(path)]) == 1
+        assert path.read_text() == NESTED_OUTER_UNUSED
         assert str(path) in capsys.readouterr().err
 
 
-class TestProcessFileWrite:
-    def test_write_removes_only_unused_block(self, tmp_path):
+class TestWriting:
+    @staticmethod
+    def cleaned(tmp_path, content: str) -> str:
+        path = tmp_path / "post.md"
+        path.write_text(content)
+        assert main(["content", "captures", "--write", str(path)]) == 0
+        return path.read_text()
+
+    def test_only_the_unused_block_is_removed(self, tmp_path):
         head = "---\ntitle: T\n---\n\n{% capture used %}keep{% endcapture %}\n"
         unused = "{% capture orphan %}\nline 1\n\n\nline 2\n{% endcapture %}\n"
         tail = "\n\n\nBody {{ used }}.\n\n\n\nEnd.\n"
-        path = tmp_path / "post.md"
-        path.write_text(head + unused + tail)
+        assert self.cleaned(tmp_path, head + unused + tail) == head + tail
 
-        process_file(path, dry_run=False)
-
-        assert path.read_text() == head + tail
-
-    def test_write_removing_whole_group_leaves_one_blank_line(self, tmp_path):
-        keep = "{% capture used %}keep{% endcapture %}\n"
-        group = "{% capture a %}x{% endcapture %}\n{% capture b %}y{% endcapture %}\n"
+    def test_removing_a_whole_group_leaves_one_blank_line(self, tmp_path):
+        keep = "{% capture used %}keep{% endcapture %}\n\n"
+        group = "{% capture a %}x{% endcapture %}\n{% capture b %}y{% endcapture %}\n\n"
         body = "Body {{ used }}.\n\n\n\nEnd.\n"
+        assert self.cleaned(tmp_path, keep + group + body) == keep + body
+
+    def test_crlf_line_endings_are_kept(self, tmp_path):
         path = tmp_path / "post.md"
-        path.write_text(keep + "\n" + group + "\n" + body)
+        path.write_bytes(b"A\r\n\r\n{% capture x %}x{% endcapture %}\r\n\r\nB\r\n")
+        assert main(["content", "captures", "--write", str(path)]) == 0
+        assert path.read_bytes() == b"A\r\n\r\nB\r\n"
 
-        process_file(path, dry_run=False)
-
-        assert path.read_text() == keep + "\n" + body
-
-    def test_dry_run_leaves_file_unchanged(self, tmp_path):
-        original = "{% capture orphan %}x{% endcapture %}\nBody.\n"
+    def test_the_default_only_reports(self, tmp_path, capsys):
         path = tmp_path / "post.md"
+        original = "Text.\n{% capture orphan %}x{% endcapture %}\n"
         path.write_text(original)
-
-        process_file(path, dry_run=True)
-
+        assert main(["content", "captures", str(path)]) == 0
         assert path.read_text() == original
-
-
-class TestMain:
-    ORIGINAL = "{% capture orphan %}x{% endcapture %}\nBody.\n"
-
-    def test_default_mode_does_not_modify_file(self, tmp_path):
-        path = tmp_path / "post.md"
-        path.write_text(self.ORIGINAL)
-
-        main([str(path)])
-
-        assert path.read_text() == self.ORIGINAL
-
-    def test_write_flag_applies_changes(self, tmp_path):
-        path = tmp_path / "post.md"
-        path.write_text(self.ORIGINAL)
-
-        main(["--write", str(path)])
-
-        assert path.read_text() == "Body.\n"
-
-    @pytest.mark.parametrize("args", [["--write"], []])
-    def test_nested_file_is_refused_with_nonzero_exit(self, tmp_path, capsys, args):
-        path = tmp_path / "post.md"
-        path.write_text(NESTED_OUTER_UNUSED)
-
-        with pytest.raises(SystemExit) as exit_info:
-            main([*args, str(path)])
-
-        assert exit_info.value.code == 1
-        assert path.read_text() == NESTED_OUTER_UNUSED
-        err = capsys.readouterr().err
-        assert str(path) in err
-        assert "nested" in err
+        assert f"{path}:2: orphan" in capsys.readouterr().out

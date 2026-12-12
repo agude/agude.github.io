@@ -62,6 +62,14 @@ def test_update_keeps_the_line_endings_of_the_body(requests_for, review):
     assert review.read_bytes() == b"---\ntitle: T\nwikidata_qid: Q1\n---\nOne\r\nTwo\rThree"
 
 
+def test_update_keeps_crlf_line_endings(requests_for, review):
+    review.write_bytes(b"---\r\nisbn:\r\n  mine\r\ntitle: T\r\n---\r\nText\r\n")
+    assert main(["book", "update", str(review), "--qid", "Q1", "--only", "isbn,awards"]) == 0
+    assert review.read_bytes() == (
+        b'---\r\ntitle: T\r\nisbn: "978-0-000-00000-0"\r\nawards:\r\n  - hugo\r\n---\r\nText\r\n'
+    )
+
+
 def test_update_uses_the_qid_in_the_review(requests_for, review):
     review.write_text("---\nwikidata_qid: Q1\nisbn: mine\n---\n", encoding="utf-8")
     assert main(["book", "update", str(review)]) == 0
@@ -97,7 +105,6 @@ def test_update_without_a_qid_lists_candidates_and_writes_nothing(
         pytest.param(b"---\ntitle: X\n", id="unclosed"),
         pytest.param(b"---\n[bad\n---\n", id="invalid YAML"),
         pytest.param(b"---\n- a\n---\n", id="not a mapping"),
-        pytest.param(b"---\r\ntitle: X\r\n---\r\n", id="CRLF line endings"),
         pytest.param(b"---\ntitle: \xff\n---\n", id="not UTF-8"),
         pytest.param(b'---\n"isbn": a\n---\n', id="cannot be edited"),
     ],

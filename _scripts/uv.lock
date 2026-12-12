@@ -12,6 +12,7 @@ name = "agude-blog-scripts"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "isbnlib" },
     { name = "pyyaml" },
     { name = "requests" },
 ]
@@ -23,7 +24,6 @@ browser = [
 dev = [
     { name = "fonttools", extra = ["woff"] },
     { name = "hypothesis" },
-    { name = "isbnlib" },
     { name = "mutmut" },
     { name = "pytest" },
     { name = "ruff" },
@@ -31,6 +31,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "isbnlib" },
     { name = "pyyaml" },
     { name = "requests" },
 ]
@@ -40,7 +41,6 @@ browser = [{ name = "playwright", specifier = ">=1.65" }]
 dev = [
     { name = "fonttools", extras = ["woff"], specifier = ">=4.50" },
     { name = "hypothesis", specifier = ">=6.170.15" },
-    { name = "isbnlib" },
     { name = "mutmut", specifier = ">=3.8.1" },
     { name = "pytest" },
     { name = "ruff", specifier = ">=0.16" },

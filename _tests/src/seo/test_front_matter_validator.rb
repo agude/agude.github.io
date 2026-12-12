@@ -249,7 +249,7 @@ class TestFrontMatterValidator < Minitest::Test
   end
 
   def test_empty_same_as_urls_passes
-    # make_pages.py author stubs write an empty `same_as_urls:` (nil).
+    # `blog content pages` author stubs write an empty `same_as_urls:` (nil).
     [create_book_doc('same_as_urls' => nil), create_author_page('same_as_urls' => nil)].each do |doc|
       Jekyll.stub :logger, @silent_logger_stub do
         assert_nil Jekyll::SEO::FrontMatterValidator.validate_document(doc)
