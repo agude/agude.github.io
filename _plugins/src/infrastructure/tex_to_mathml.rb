@@ -33,8 +33,9 @@ module Jekyll
     #   in `.math-display` so a wide equation can scroll within its column.
     # @gotcha Plain fence characters stay fixed-size; only `\left` and
     #   `\right` delimiters stretch. A lone operator used as a script gets zero
-    #   left and right spacing to match TeX. Rebuild the Gude Math subset when a
-    #   converter change adds a character the font must render.
+    #   left and right spacing to match TeX. The Gude Math font must have every
+    #   character used here; `_scripts/tests/test_fonts.py` checks it, and says
+    #   where to find the script that built the font.
     module TexToMathml
       # Command name => [MathML element, content].
       SYMBOLS = {
