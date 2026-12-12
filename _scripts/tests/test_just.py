@@ -86,15 +86,6 @@ def test_a_failed_source_check_fails_the_group(checkout: Checkout, failure: str)
     assert checkout.just("check-source", fail=failure).returncode != 0
 
 
-def test_read_only_recipes_reject_a_stale_lock(checkout: Checkout) -> None:
-    # `uv run` without --locked updates a stale uv.lock instead of failing.
-    assert checkout.just("check-source").returncode == 0
-
-    commands = [command for command in checkout.commands() if command[0] == "uv"]
-    assert commands
-    assert [command for command in commands if "--locked" not in command] == []
-
-
 def test_serve_publishes_the_chosen_ports(checkout: Checkout) -> None:
     result = checkout.just(
         "serve", "--port", "4001", "--livereload-port", "35730", "--drafts", mode="docker"

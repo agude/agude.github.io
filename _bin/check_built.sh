@@ -85,7 +85,7 @@ run_ruby() {
 run_publication() {
   local arguments=(--posts-dir ../_posts --books-dir ../_books --site-dir "$site_path")
   [ -z "$site_time" ] || arguments+=(--site-time "$site_time")
-  (cd _scripts && uv run python atproto/publish.py validate "${arguments[@]}")
+  (cd _scripts && uv run --locked python atproto/publish.py validate "${arguments[@]}")
 }
 
 # Install Chromium once, before the first browser check. GitHub's runners also
@@ -95,7 +95,7 @@ install_browser() {
   if [ -z "$browser_status" ]; then
     local options=(--only-shell)
     [ -z "${CI:-}" ] || options+=(--with-deps)
-    (cd _scripts && uv run --group browser playwright install "${options[@]}" chromium)
+    (cd _scripts && uv run --locked --group browser playwright install "${options[@]}" chromium)
     browser_status=$?
   fi
   return "$browser_status"
@@ -103,7 +103,7 @@ install_browser() {
 
 run_browser_check() {
   install_browser &&
-    (cd _scripts && uv run --group browser python "ci/$1" "$site_path" --baseurl "$baseurl")
+    (cd _scripts && uv run --locked --group browser python "ci/$1" "$site_path" --baseurl "$baseurl")
 }
 
 run_check() {

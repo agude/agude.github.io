@@ -178,10 +178,13 @@ doc-show object:
 scripts:
     @uv run _scripts/list_scripts.py
 
-# Rebuild the book ranking state and open the ranking tool.
+# Rebuild the book ranking state, keeping its match history, and open the tool.
 [group('tools')]
 rank:
-    _bin/rank.sh
+    uv run _scripts/ranking/extract_book_data.py
+    cp _scripts/ranking/book_ranking_state.json "${DOWNLOADS:-$HOME/Downloads}/"
+    @echo "In the tool, load book_ranking_state.json from ${DOWNLOADS:-$HOME/Downloads}."
+    {{ if os() == "macos" { "open" } else { "xdg-open" } }} _scripts/ranking/elo_calculator.html
 
 # Open a shell in the Ruby container.
 [group('tools')]

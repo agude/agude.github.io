@@ -36,7 +36,7 @@ class Checkout:
         self.root = root / "a checkout"
         self.log = root / "docker.log"
         (self.root / "_bin").mkdir(parents=True)
-        for name in ("run_ruby.sh", "build_image.sh"):
+        for name in ("run_ruby.sh", "build_image.sh", "ruby_versions.sh"):
             shutil.copy(REPO_ROOT / "_bin" / name, self.root / "_bin")
         for name in IMAGE_INPUTS:
             shutil.copy(REPO_ROOT / name, self.root)

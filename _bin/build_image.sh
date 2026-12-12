@@ -12,6 +12,7 @@
 # Tests: _scripts/tests/test_run_ruby.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. _bin/ruby_versions.sh
 
 usage_error() {
   echo "ERROR: $1" >&2
@@ -50,13 +51,8 @@ if [ "$image" = ruby ]; then
   tag=jekyll-image-agude
   files=(Dockerfile Gemfile Gemfile.lock .ruby-version)
   dockerfile=Dockerfile
-  versions="${source_dir:-.}"
-  ruby_version="$(grep -v '^#' "$versions/.ruby-version" | tr -d '[:space:]')"
-  # ruby/setup-ruby reads the Bundler version from the same line in CI.
-  bundler_version="$(awk '/^BUNDLED WITH/ { getline; print $1 }' "$versions/Gemfile.lock")"
-  [ -n "$ruby_version" ] || usage_error "$versions/.ruby-version names no version."
-  [ -n "$bundler_version" ] || usage_error "$versions/Gemfile.lock has no BUNDLED WITH version."
-  options+=(--build-arg "RUBY_VERSION=$ruby_version" --build-arg "BUNDLER_VERSION=$bundler_version")
+  read_ruby_versions "${source_dir:-.}"
+  options+=(--build-arg "RUBY_VERSION=$RUBY_VERSION" --build-arg "BUNDLER_VERSION=$BUNDLER_VERSION")
 fi
 
 if [ -n "$source_dir" ]; then

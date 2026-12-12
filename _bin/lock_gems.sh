@@ -8,6 +8,7 @@
 # The site's own image cannot do this: it needs a lockfile that already matches.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. _bin/ruby_versions.sh
 
 case "$*" in
   "" | --update) ;;
@@ -17,9 +18,8 @@ case "$*" in
     ;;
 esac
 
-ruby_version="$(grep -v '^#' .ruby-version | tr -d '[:space:]')"
-bundler_version="$(awk '/^BUNDLED WITH/ { getline; print $1 }' Gemfile.lock)"
+read_ruby_versions .
 docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp \
-  --volume "$(pwd -P):/workspace" --workdir /workspace "ruby:$ruby_version" \
+  --volume "$(pwd -P):/workspace" --workdir /workspace "ruby:$RUBY_VERSION" \
   sh -euc 'gem install bundler -v "$1" --no-document; shift; bundle lock --normalize-platforms "$@"' \
-  lock "$bundler_version" "$@"
+  lock "$BUNDLER_VERSION" "$@"
