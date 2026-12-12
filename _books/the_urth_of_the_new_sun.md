@@ -28,12 +28,12 @@ and returns to witness its destruction and rebirth.
 
 {% capture citadel_autarch %}{% book_link "The Citadel of the Autarch" %}{% endcapture %}
 
-I was impressed with how {{ the_authors_lastname }} was able to maintain the quest narrative
-structure even while Severian was trapped on a spaceship for a quarter of the
-book. I really enjoyed Tzadkiel's spaceship, and Severian's return to Urth as
-the Conciliator. However, the trial on Yesod and some of the later sections
-during the deluge feel simultaneously too philosophical and over-explain some
-of the mysteries from earlier books.
+I was impressed with how {{ the_authors_lastname }} was able to maintain the
+quest narrative structure even while Severian was trapped on a spaceship for a
+quarter of the book. I really enjoyed Tzadkiel's spaceship, and Severian's
+return to Urth as the Conciliator. However, the trial on Yesod and some of the
+later sections during the deluge feel simultaneously too philosophical and
+over-explain some of the mysteries from earlier books.
 
 For example, I had assumed the time gaps in the original four books were due
 to time travel or resurrection, as in each case Severian was in danger and

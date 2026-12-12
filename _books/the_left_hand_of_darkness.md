@@ -66,8 +66,8 @@ journal provides a wonderful counterpoint, often describing the same scenes
 from a Gethenian perspective, highlighting just how much Genly's bias shapes
 his understanding of their world.
 
-{{ this_book }} is my first experience with {{ the_authors_link }} work, and it
-wasn't what I expected. Having just read much of {{ banks }} {{
+{{ this_book }} is my first experience with {{ the_authors_link }} work, and
+it wasn't what I expected. Having just read much of {{ banks }} {{
 the_culture_series }}, I was misled by Genly's role as Envoy and his
 interactions with political leaders into thinking the main conflict would
 center on the territorial dispute between Karhide and Orgoreyn over a fertile
@@ -86,9 +86,10 @@ as deeply as I'd anticipated.
 There are also a lot of parallels with {{ clarkes }} {{ childhood }} as well.
 Both books examine first contact with a peaceful, patient "alien". Both weave
 together telepathy and mysticism with scientific elements. And both explore
-how societies respond to major, fundamental changes: {{ the_authors_link }} work
-looks at how a civilization reacts to moving beyond the gender binary, while
-{{ clarkes }} examines humanity's evolution into something completely new.
+how societies respond to major, fundamental changes: {{ the_authors_link }}
+work looks at how a civilization reacts to moving beyond the gender binary,
+while {{ clarkes }} examines humanity's evolution into something completely
+new.
 
 Still, certain scenes left lasting impressions: Genly's transportation in the
 truck to the gulag, and his and Estraven's escape across the ice. {{
@@ -99,5 +100,5 @@ the_authors_link }} writing is haunting, sprinkled with insights like:
 > we have. We who are so rich, so full of strength, we end up with that small
 > change. We have nothing else to give.
 
-I'll likely explore more of {{ the_authors_link }} books in the future, now that I
-have a better idea of what to expect.
+I'll likely explore more of {{ the_authors_link }} books in the future, now
+that I have a better idea of what to expect.

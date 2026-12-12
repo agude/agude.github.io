@@ -103,9 +103,9 @@ One of the posts even berates the other posters for their obsession with a
 local event that just isn't that important to the rest of the galaxy.
 
 [^ender]:
-    Like the newsgroups in {{ ender }}, it feels a little dated that the
-    exact same communication paradigm that happened to be popular when the
-    book was written persists billions of years into the future.
+    Like the newsgroups in {{ ender }}, it feels a little dated that the exact
+    same communication paradigm that happened to be popular when the book was
+    written persists billions of years into the future.
 
 This approach makes the few times that the protagonists are directly attacked
 feel sudden and tense, because they otherwise are safely removed from the war
@@ -186,14 +186,14 @@ column][5th_column].
 
 One of the themes of {{ this_book }} is autonomy and the loss of it. Pham is
 puppeted by a Power, and even after the Power is destroyed the "god shatter"
-controls his actions some of the time. The Skroderiders likewise are taken over
-by the Blight, with Greenstalk being used to try to assassinate Pham. Similarly,
-each Tine is an amalgamation of multiple "individuals", each controlled by the
-whole, but also influenced by the personalities that make up the whole. Even
-Steel and Flenser's machinations can be seen as a primitive form of thought
-control.
+controls his actions some of the time. The Skroderiders likewise are taken
+over by the Blight, with Greenstalk being used to try to assassinate Pham.
+Similarly, each Tine is an amalgamation of multiple "individuals", each
+controlled by the whole, but also influenced by the personalities that make up
+the whole. Even Steel and Flenser's machinations can be seen as a primitive
+form of thought control.
 
-{{ this_book }} does an excellent job of introducing fascinating
-ideas---the zones, the Tines, the Powers---with really well-written
-characters where everyone feels unique, with different personalities and
-motivations. It is one of my favorite books!
+{{ this_book }} does an excellent job of introducing fascinating ideas---the
+zones, the Tines, the Powers---with really well-written characters where
+everyone feels unique, with different personalities and motivations. It is one
+of my favorite books!

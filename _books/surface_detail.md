@@ -134,9 +134,10 @@ things in the background.
 - The mind backups are similar to the technology in {{ commonwealth }}, but
   this book explores the idea that "the backup isn't you".
 
-- {{ the_authors_lastname }} notes that the galaxy's dead outnumber the living, paralleling
-  {{ so2001 }}'s line: "Behind every man now alive stand thirty ghosts, for
-  that is the ratio by which the dead outnumber the living."
+- {{ the_authors_lastname }} notes that the galaxy's dead outnumber the
+  living, paralleling {{ so2001 }}'s line: "Behind every man now alive stand
+  thirty ghosts, for that is the ratio by which the dead outnumber the
+  living."
 
 - The virtual hells are reminiscent of the _Star Trek: Deep Space Nine_
   episode {% tv_show_title "Hard Time" %}, where Chief O'Brien suffers PTSD

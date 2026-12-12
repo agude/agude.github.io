@@ -17,11 +17,11 @@ same_as_urls:
   - "https://www.google.com/search?kgmid=/m/0hznb"
 ---
 
-{% book_link page.title %}, by {% author_link page.book_authors link=false
-%}, is the second novel in {% series_text page.series link=false %}. It
-tells the story of Jernau Morat Gurgeh, a master game player who is recruited
-to play Azad, an incredibly complex game that serves as the basis for the
-Empire of Azad's entire government.
+{% book_link page.title %}, by {% author_link page.book_authors link=false %},
+is the second novel in {% series_text page.series link=false %}. It tells the
+story of Jernau Morat Gurgeh, a master game player who is recruited to play
+Azad, an incredibly complex game that serves as the basis for the Empire of
+Azad's entire government.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture this_series %}{% series_link page.series %} series{% endcapture %}
@@ -47,10 +47,10 @@ culture, but it was seeing the cracks in the Empire, and finally fully
 rejecting their philosophy and embracing his Culture roots that allowed him to
 dominate.
 
-[{{ the_authors_lastname_possessive }} sadism][wasp], as seen in {{ consider_phlebas }}, reappears in
-{{ this_book }} but in a more controlled manner. Rather than gratuitous, it
-serves to shape the reader's (and Gurgeh's) view of the Azadian Empire and
-pushes Gurgeh to reject their influence.
+[{{ the_authors_lastname_possessive }} sadism][wasp], as seen in {{
+consider_phlebas }}, reappears in {{ this_book }} but in a more controlled
+manner. Rather than gratuitous, it serves to shape the reader's (and Gurgeh's)
+view of the Azadian Empire and pushes Gurgeh to reject their influence.
 
 [wasp]: https://en.wikipedia.org/wiki/The_Wasp_Factory
 

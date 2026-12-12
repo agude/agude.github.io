@@ -56,13 +56,14 @@ that comes with it. The entire civilization is built on hierarchy, with the
 most powerful Patternists controlling those beneath them. Children and those
 outside the houses are fair game for abuse and enslavement. Might makes right.
 
-Weirdly enough, {{ this_book }} reminds me of the anime
-{% tv_show_title "Attack on Titan" %}. Both civilizations---the
-Patternists and the Eldians---are built around genetic superpowers that they
-use to oppress others. Both are under siege by human-monsters---the Clayarks
-and the Titans. Both explore themes of hierarchy and power. I also couldn't
-help but picture the quadrupedal Clayarks as the Cart Titan.
+Weirdly enough, {{ this_book }} reminds me of the anime {% tv_show_title
+"Attack on Titan" %}. Both civilizations---the Patternists and the
+Eldians---are built around genetic superpowers that they use to oppress
+others. Both are under siege by human-monsters---the Clayarks and the Titans.
+Both explore themes of hierarchy and power. I also couldn't help but picture
+the quadrupedal Clayarks as the Cart Titan.
 
 {{ this_book }} was a fun way to finish a very uneven series. I'm glad I made
 it through, but I wish the middle books had been better. I am looking forward
-to reading {{ the_authors_lastname_possessive_link }} masterpiece, {{ pots }}, at some point in the future.
+to reading {{ the_authors_lastname_possessive_link }} masterpiece, {{ pots }},
+at some point in the future.

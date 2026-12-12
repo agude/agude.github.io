@@ -47,14 +47,14 @@ nature. In many ways, {{ this_book }} is their love story.[^enemies]
 
 [fox]: https://www.goodreads.com/review/show/5305542831
 
-{{ the_authors_lastname_possessive_link }} settings are incredibly sparse, giving the book the feel of
-a stage play with rough-painted backdrops that are just enough to suggest a
-location: "a ship", "a village in New York", or "a plantation". Often, her
-settings aren't described at all. This is in stark contrast to {{ banks }},
-whose {{ culture_series }} I read just before this. He builds richly detailed
-places, like the ancient city and waterfall in {{ c7 }} for his stories. The
-effect is perfect for this story though, as---like a play!---it focuses the
-attention on the characters and the dialogue.
+{{ the_authors_lastname_possessive_link }} settings are incredibly sparse,
+giving the book the feel of a stage play with rough-painted backdrops that are
+just enough to suggest a location: "a ship", "a village in New York", or "a
+plantation". Often, her settings aren't described at all. This is in stark
+contrast to {{ banks }}, whose {{ culture_series }} I read just before this.
+He builds richly detailed places, like the ancient city and waterfall in {{ c7
+}} for his stories. The effect is perfect for this story though, as---like a
+play!---it focuses the attention on the characters and the dialogue.
 
 The story has strong Christian themes, essentially functioning as a Genesis
 story. Doro, a god-like figure, is creating his own people. His favored son is
@@ -82,7 +82,7 @@ slaves, controlling them with violence and breeding them to suit his own ends.
 
 [slave]: https://en.wikipedia.org/wiki/Atlantic_slave_trade
 
-{{ the_authors_lastname_possessive_link }} characters really got into my head. I **hated** Doro and
-couldn't understand what Anyanwu saw in him. But by the end, I felt sorry for
-Doro as he feared losing Anyanwu forever. I'm eager to see how his character
-evolves in the next book, {{ p2 }}.
+{{ the_authors_lastname_possessive_link }} characters really got into my head.
+I **hated** Doro and couldn't understand what Anyanwu saw in him. But by the
+end, I felt sorry for Doro as he feared losing Anyanwu forever. I'm eager to
+see how his character evolves in the next book, {{ p2 }}.

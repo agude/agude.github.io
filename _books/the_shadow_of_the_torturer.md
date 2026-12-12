@@ -56,12 +56,13 @@ world an old and alien feeling. I frequently looked up unfamiliar words,
 although you can also treat them as a kind of "technobabble" and infer their
 meanings from context. In this way, the experience is similar to reading {{
 quantum_thief }}, which uses foreign words for a similar effect. I think {{
-the_authors_lastname_possessive }} prose is more successful, because the prosody of archaic English
-matches the rest of the text better. Still it makes for a dense, slow read.
+the_authors_lastname_possessive }} prose is more successful, because the
+prosody of archaic English matches the rest of the text better. Still it makes
+for a dense, slow read.
 
 {{ this_book }} is similar to {{ rajaniemis }} {{ quantum_thief }} in another
 way: they both have very deep worldbuilding at their heart. Again I think {{
-the_authors_lastname_possessive }} is more successful than {{ rajaniemis }} because {{ quantum_thief }}
-feels like it dumps the worldbuilding over you in a torrent, while {{
-this_book }} leaves it hidden in the nooks and crannies of the story for you
-to slowly uncover, making it feel more organic.
+the_authors_lastname_possessive }} is more successful than {{ rajaniemis }}
+because {{ quantum_thief }} feels like it dumps the worldbuilding over you in
+a torrent, while {{ this_book }} leaves it hidden in the nooks and crannies of
+the story for you to slowly uncover, making it feel more organic.

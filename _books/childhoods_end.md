@@ -40,9 +40,9 @@ school library. I don't recall how I stumbled upon it, but I'm lucky that I
 did. It sparked my love for {{ the_author }}, sci-fi, and reading in general.
 
 The book's primary theme is spiritual, but explored through a paranormal and
-sci-fi lens. It presents {{ the_authors_lastname_possessive }} version of the evangelical
-[rapture][rapture]: God sends angels to Earth to shepherd humanity into
-heaven, leaving behind those deemed unworthy. The angels are
+sci-fi lens. It presents {{ the_authors_lastname_possessive }} version of the
+evangelical [rapture][rapture]: God sends angels to Earth to shepherd humanity
+into heaven, leaving behind those deemed unworthy. The angels are
 fallen---forbidden from entering heaven---and so they appear as demons with
 horns, barbed tails, and cloven hooves.
 
@@ -66,8 +66,8 @@ species achieve transcendence.
 multiple storylines within only 200 pages through efficient sentences and
 occasional shifts to an omniscient narrator to depict broad changes. While
 this approach can feel lazy with other authors---telling instead of
-showing---{{ the_authors_lastname }} employs it skillfully to give the passages an almost
-documentary feel.
+showing---{{ the_authors_lastname }} employs it skillfully to give the
+passages an almost documentary feel.
 
 {{ this_book }} is a significant influence on other works of science fiction.
 The concept of a group mind, formed by individuals shedding their
@@ -93,13 +93,14 @@ three_body }}.
     > cold, growing slowly along the veins of mineral when the world was warm
     > again.
 
-{{ the_authors_lastname }} also incorporated references to earlier works in {{ this_book }}.
-One example is when the children use their clairvoyant abilities to witness
-various places in the galaxy. Among the visions is a depiction of a planet
-with two-dimensional life forms that are crushed flat by the force of gravity,
-a reference to {{ flatland }}.
+{{ the_authors_lastname }} also incorporated references to earlier works in {{
+this_book }}. One example is when the children use their clairvoyant abilities
+to witness various places in the galaxy. Among the visions is a depiction of a
+planet with two-dimensional life forms that are crushed flat by the force of
+gravity, a reference to {{ flatland }}.
 
 {{ the_author }} was my favorite author growing up, and {{ this_book }} left a
 big impression on me, so I was worried it wouldn't hold up reading it as an
 adult. But I still loved it, and not just because of nostalgia. I can't wait
-to pick up another of {{ the_authors_lastname_possessive }} books, maybe {{ rama }} or {{ odyssey }}.
+to pick up another of {{ the_authors_lastname_possessive }} books, maybe {{
+rama }} or {{ odyssey }}.

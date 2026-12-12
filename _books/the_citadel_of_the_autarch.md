@@ -34,9 +34,10 @@ war against the Ascians and assumes the role of Autarch.
 {% capture melville %}{% author_link "Herman Melville" %}{% endcapture %}
 
 {{ this_book }} is the final book in the original series, and halfway through
-I was worried {{ the_authors_lastname }} wouldn't be able to wrap it up successfully. By the
-end, I thought he had done a marvelous job tying up almost all the loose ends
-while leaving just enough of the mysteries to give the world depth.
+I was worried {{ the_authors_lastname }} wouldn't be able to wrap it up
+successfully. By the end, I thought he had done a marvelous job tying up
+almost all the loose ends while leaving just enough of the mysteries to give
+the world depth.
 
 One mystery left unsolved is the nature of the megatherians---the gigantic
 beings that are trying to enslave humanity and who have enslaved the Ascians.
@@ -53,8 +54,8 @@ after finishing. I hear the sequel, {{ urth_new_sun }}, answers more questions
 in a different style. I look forward to reading it.
 
 [^melville]:
-    "{{ the_authors_lastname }} is our {{ melville }}." --- {{ ursula }}, on the Tor 1987
-    Hardback of {{ urth_new_sun }}
+    "{{ the_authors_lastname }} is our {{ melville }}." --- {{ ursula }}, on
+    the Tor 1987 Hardback of {{ urth_new_sun }}
 
 [^best]:
     "Years later, [Michael Dirda][dirda] of the Washington Post would call it

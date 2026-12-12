@@ -78,10 +78,10 @@ The book's first section superficially resembles {{ martins }} {{ thrones }},
 with its political intrigue, betrayal, and power struggles set in a chivalrous
 society. However, this proves to be misdirection. After the political
 machinations conclude, the story shifts closer to {{ lovecrafts }} {{ nameless
-}}: the massive Hyeng-zhar waterfall (another of {{ the_authors_link }} memorable
-locations) reveals an ancient, nameless city containing advanced artifacts,
-including one that is conscious and has remained sleeping for eons, waiting to
-awaken.
+}}: the massive Hyeng-zhar waterfall (another of {{ the_authors_link }}
+memorable locations) reveals an ancient, nameless city containing advanced
+artifacts, including one that is conscious and has remained sleeping for eons,
+waiting to awaken.
 
 The cosmic horror---revealed to be a creation of the Iln, an ancient race that
 destroyed many shellworlds before vanishing---ultimately falls short of its

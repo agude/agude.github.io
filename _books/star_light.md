@@ -48,10 +48,10 @@ The plot progresses slowly. The _Kwembly_ remains stuck for most of the book
 of the Mesklinites and humans. However, this tension never really builds and
 is quickly resolved through dialogue in just a few pages in the last chapter.
 
-One of {{ the_authors_link }} weaknesses in these two books is that he likes his
-characters too much. He wants them to be good people, and he wants good things
-to happen to them, so the potential backstabbing and betrayals _that would add
-tension_ are always defused in a few paragraphs.
+One of {{ the_authors_link }} weaknesses in these two books is that he likes
+his characters too much. He wants them to be good people, and he wants good
+things to happen to them, so the potential backstabbing and betrayals _that
+would add tension_ are always defused in a few paragraphs.
 
 {{ the_author }} attempted to address the critique of {{ mission }}---that his
 Mesklinite characters were too human---by having several digressions where he
@@ -61,9 +61,9 @@ They still feel completely human.
 
 Similarly, and just like {{ mission }}, the world didn't feel alien,
 especially when compared to the neutron star in the {{ cheela_series }}. This
-may be partly due to {{ the_authors_link }} philosophy of science fiction, in which it
-is important to establish and stick to scientific rules rather than immersing
-the reader.[^game]
+may be partly due to {{ the_authors_link }} philosophy of science fiction, in
+which it is important to establish and stick to scientific rules rather than
+immersing the reader.[^game]
 
 In the end the book was fine, but slow going. With more tension and tighter
 editing I think it could have surpassed {{ mission }}, but as it stands it's

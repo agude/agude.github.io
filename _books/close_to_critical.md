@@ -41,15 +41,15 @@ caused by the humans' failure to keep the children safe in the first place.
     the only connection between {{ this_book }} and the rest of the {{ series
     }}.
 
-{{ the_author_link }} had trouble creating tension in the other two books of the {{
-series }}: {{ mission }} and {{ star }}. In {{ this_book }} he does better by
-creating an antagonist on the planet who works against the humans and their
-allies. However, like in his other stories, the tension fades away quickly at
-the end.
+{{ the_author_link }} had trouble creating tension in the other two books of
+the {{ series }}: {{ mission }} and {{ star }}. In {{ this_book }} he does
+better by creating an antagonist on the planet who works against the humans
+and their allies. However, like in his other stories, the tension fades away
+quickly at the end.
 
-Once again, {{ the_author_link }} prioritizes his "game"[^game] of world-building and
-maintaining consistency over crafting a compelling narrative. The result is a
-fine but not great book.
+Once again, {{ the_author_link }} prioritizes his "game"[^game] of
+world-building and maintaining consistency over crafting a compelling
+narrative. The result is a fine but not great book.
 
 [^game]:
     {% citedquote

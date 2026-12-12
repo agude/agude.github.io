@@ -37,8 +37,9 @@ itself feels small compared to those ideas. It is the story of one man, Horza.
 
 Horza bumbles his way from situation to situation, each one worse than the
 last. He is unlikable, unskilled, and has little impact on the world.[^banks]
-His vignettes are nasty, brutish, and short. {{ the_authors_lastname_possessive }} use of violence and
-gruesome imagery---something [he is infamous for][wasp]---is off putting.
+His vignettes are nasty, brutish, and short. {{
+the_authors_lastname_possessive }} use of violence and gruesome
+imagery---something [he is infamous for][wasp]---is off putting.
 
 [wasp]: https://en.wikipedia.org/wiki/The_Wasp_Factory
 
@@ -50,11 +51,11 @@ gruesome imagery---something [he is infamous for][wasp]---is off putting.
     %}
     I've read so many SF books where the action is terribly, terribly
     important to the fate of everyone and everything. That fate of a whole
-    planet can hang on the outcome of a protagonist's actions. Sometimes,
-    the fate of the entire universe! Well, if you look at history, this is
-    very unusual indeed. What usually happens is that people suffer and die
-    and get involved in all sorts of mayhem and catastrophe and it doesn't
-    make that much difference in the end.
+    planet can hang on the outcome of a protagonist's actions. Sometimes, the
+    fate of the entire universe! Well, if you look at history, this is very
+    unusual indeed. What usually happens is that people suffer and die and get
+    involved in all sorts of mayhem and catastrophe and it doesn't make that
+    much difference in the end.
 
     That was one of the ideas behind {{ this_book }}.
     {% endcitedquote %}
