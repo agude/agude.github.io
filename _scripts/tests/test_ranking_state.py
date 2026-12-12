@@ -1,0 +1,126 @@
+"""Tests for `blog ranking extract`: the state file that the ranking tools load."""
+
+import json
+
+import pytest
+
+from blog.cli import main
+from blog.ranking.state import STATE_FILE
+from blog.ranking.summaries import extract_paragraphs
+
+
+@pytest.mark.parametrize(
+    ("body", "paragraphs"),
+    [
+        ("", ("", "")),
+        ("\nFirst\nline.\n\nSecond.\n\nThird.\n", ("First line.", "Second.")),
+        ("{% capture x %}a{% endcapture %}\n\nText.\n", ("Text.", "")),
+        ("{% comment %}\na\n{% endcomment %}\n\nText.\n", ("Text.", "")),
+        ("the {% book_link 'X' %} is <cite>good</cite>, {{ y }} yes.", ("The is good, yes.", "")),
+        # The standard opening says nothing that the tools do not show already.
+        (
+            "{% book_link page.title %}, by {% author_link x %}, is the first book in "
+            "{% series_text y %}. It follows a ship.",
+            ("It follows a ship.", ""),
+        ),
+    ],
+)
+def test_paragraphs_are_plain_text(body, paragraphs):
+    assert extract_paragraphs(body) == paragraphs
+
+
+@pytest.fixture
+def library(site):
+    """A checkout with three reviews, of which two are ranked, and the tools' directory."""
+    add_review(site, "dune", "title: Dune\nrating: 4\nbook_authors: Frank Herbert")
+    add_review(site, "emma", "title: Emma\nrating: 5\nbook_authors: [A, B]\nbook_number: 4.5")
+    add_review(site, "new_one", "title: New One\nrating: 2")
+    (site / "books").mkdir()
+    (site / "books/by_rating.md").write_text(
+        "---\nranked_list:\n  # 5 Stars\n  - Emma\n  # 4 Stars\n  - DUNE\n---\n"
+    )
+    (site / STATE_FILE).parent.mkdir(parents=True)
+    return site
+
+
+def add_review(site, slug: str, fields: str) -> None:
+    (site / f"_books/{slug}.md").write_text(f"---\n{fields}\n---\n\nAbout it.\n")
+
+
+def extract(site) -> dict:
+    assert main(["ranking", "extract"]) == 0
+    return json.loads((site / STATE_FILE).read_text(encoding="utf-8"))
+
+
+def test_the_first_state_comes_from_the_reviews(library):
+    state = extract(library)
+    assert state["ranked_list"] == ["emma", "dune", "new_one"]
+    assert state["matches"] == []
+    assert state["books"]["emma"] == {
+        "title": "Emma",
+        "authors": ["A", "B"],
+        "series": None,
+        "book_number": 4.5,
+        "rating": 5,
+        "image": None,
+        "summary_raw": "About it.",
+        "summary_extra": "",
+        "summary": "",
+        "elo": 1900,
+        "matches": 0,
+    }
+    assert state["books"]["dune"]["authors"] == ["Frank Herbert"]
+
+
+def test_a_second_run_changes_nothing(library):
+    extract(library)
+    before = (library / STATE_FILE).read_bytes()
+    extract(library)
+    assert (library / STATE_FILE).read_bytes() == before
+
+
+def test_what_the_tools_wrote_is_kept(library):
+    state = extract(library)
+    votes = [{"left": "emma", "right": "dune", "result": "left", "timestamp": "x"}]
+    state["matches"] = votes
+    state["meta"] = {"created": "2020-01-01", "total_matches": 1, "note": "é"}
+    state["added_by_a_tool"] = [1]
+    state["books"]["dune"] |= {"summary": "Sand.", "elo": 1234, "matches": 0, "extra": True}
+    (library / STATE_FILE).write_text(json.dumps(state), encoding="utf-8")
+    add_review(library, "dune", "title: Dune!\nrating: 1")
+    add_review(library, "later", "title: Later\nrating: 3")
+
+    after = extract(library)
+
+    assert after["matches"] == votes
+    assert after["meta"] == state["meta"]
+    assert after["added_by_a_tool"] == [1]
+    dune = after["books"]["dune"]
+    assert {key: dune[key] for key in ("summary", "elo", "matches", "extra")} == {
+        "summary": "Sand.",
+        "elo": 1234,
+        "matches": 0,
+        "extra": True,
+    }
+    # The review still owns its own facts.
+    assert (dune["title"], dune["rating"]) == ("Dune!", 1)
+    assert after["books"]["later"]["elo"] == 1500
+
+
+@pytest.mark.parametrize(
+    "damaged", ["", "{not json", "[]", "{}", '{"meta": {}, "books": {}}', '{"matches": 1}']
+)
+def test_a_damaged_state_is_never_overwritten(library, capsys, damaged):
+    (library / STATE_FILE).write_text(damaged)
+    assert main(["ranking", "extract"]) == 1
+    assert (library / STATE_FILE).read_text() == damaged
+    assert STATE_FILE.name in capsys.readouterr().err
+
+
+def test_dropped_and_unmatched_books_are_reported(library, capsys):
+    extract(library)
+    (library / "_books/dune.md").unlink()
+    assert "dune" not in extract(library)["books"]
+    errors = capsys.readouterr().err
+    assert "dropped dune" in errors
+    assert "'DUNE'" in errors
