@@ -180,6 +180,60 @@ def test_a_book_without_one_rated_review_stops_everything(
     assert files(library) == before
 
 
+class TestValidate:
+    @pytest.fixture
+    def built(self, library):
+        """The library with its ranking in order, and a page for each current review."""
+        assert main(["ranking", "update-list"]) == 0
+        for name in ("dune", "emma", "hyperion"):
+            self.publish(library, name)
+        return library
+
+    @staticmethod
+    def publish(site, name: str) -> None:
+        add(site, f"_site/books/{name}/index.html", "<!DOCTYPE html>")
+
+    def test_a_complete_ranking_passes(self, built):
+        # The archived review is published too, and needs no place of its own.
+        self.publish(built, "hyperion/review-2023-10-17")
+        assert main(["ranking", "validate"]) == 0
+
+    @pytest.mark.parametrize("rating", ["2", "'2'", "9"])
+    def test_a_published_rated_review_must_be_ranked(self, built, capsys, rating):
+        add(built, "_books/new.md", f"---\ntitle: New One\nrating: {rating}\n---\n")
+        self.publish(built, "new")
+        assert main(["ranking", "validate"]) == 1
+        assert "'New One'" in capsys.readouterr().err
+
+    def test_a_draft_or_a_review_without_a_page_need_not_be(self, built):
+        add(built, "_books/draft.md", "---\ntitle: Draft\nrating: null\n---\n")
+        self.publish(built, "draft")
+        # The build writes no page for a future or an unpublished review.
+        add(built, "_books/future.md", "---\ntitle: Future\nrating: 3\n---\n")
+        assert main(["ranking", "validate"]) == 0
+
+    def test_every_problem_is_listed(self, built, capsys):
+        add(built, "_books/new.md", "---\ntitle: New\nrating: 2\n---\n")
+        self.publish(built, "new")
+        ranked = "  # 4 Stars\n  - Emma\n  # 5 Stars\n  - Hyperion\n  - Ghost\n"
+        add(built, str(PAGE), f"---\nranked_list:\n{ranked}---\n")
+        assert main(["ranking", "validate"]) == 1
+        errors = capsys.readouterr().err
+        for part in ("'New'", "'Dune'", "'Ghost'", "'Hyperion' is under 5", "not in order"):
+            assert part in errors
+        assert "'Emma'" not in errors
+
+    def test_it_changes_nothing(self, built):
+        before = files(built)
+        main(["ranking", "validate"])
+        assert files(built) == before
+
+    def test_another_built_site_can_be_named(self, built):
+        (built / "_site").rename(built / "other site")
+        assert main(["ranking", "validate"]) == 1
+        assert main(["ranking", "validate", "--site-dir", "other site"]) == 0
+
+
 def test_the_two_updates_settle(library):
     # After one brings the sides together, neither has anything to do.
     assert main(["ranking", "update-reviews"]) == 0

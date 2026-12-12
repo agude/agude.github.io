@@ -20,6 +20,7 @@ WORKFLOW = REPO_ROOT / ".github" / "workflows" / "jekyll.yml"
 # A command that runs one check -> the check's name.
 COMMANDS = {
     "publish.py": "publication",
+    "blog ranking validate": "ranking",
     "check_html_structure.rb": "html",
     "check_feeds.rb": "feeds",
     "check_links.rb": "links",

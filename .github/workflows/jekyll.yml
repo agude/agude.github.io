@@ -7,7 +7,7 @@
 #   2. `just preview-publish`, skipped on main: prints what a merge would
 #      publish. It reads public records from bsky.social and refuses every
 #      write. Blocking, so a bsky.social outage fails branch CI; rerun the job.
-#   3. `just build`, then `just check-built`: publication paths, HTML
+#   3. `just build`, then `just check-built`: publication paths, the ranked list, HTML
 #      structure, feeds, links, responsive images, and colors. All of them run
 #      even if one fails, and the last line names the failures.
 #

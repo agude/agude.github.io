@@ -95,6 +95,20 @@ def build_state(
     }
 
 
+def adds_nothing(
+    other: dict, state: dict, reviews: Iterable[Review], ranked_titles: Iterable[str]
+) -> bool:
+    """Return whether another copy of the state holds nothing that `state` lacks.
+
+    An older copy can differ only because reviews changed since. Then building a
+    new state from that copy gives `state` again.
+    """
+    try:
+        return build_state(reviews, ranked_titles, other) == state
+    except BlogError:
+        return False
+
+
 def format_state(state: dict) -> str:
     return json.dumps(state, indent=2, ensure_ascii=False) + "\n"
 

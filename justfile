@@ -186,11 +186,11 @@ blog *args:
 scripts:
     @uv run _scripts/list_scripts.py
 
-# Rebuild the book ranking state, keeping its match history, and open the tool.
+# Rebuild the book ranking state, keeping its votes, and open the tool. Option: --replace.
 [group('tools')]
-rank:
+rank *options:
     {{ python }} blog ranking extract
-    cp _scripts/ranking/book_ranking_state.json "${DOWNLOADS:-$HOME/Downloads}/"
+    {{ python }} blog ranking export "${DOWNLOADS:-$HOME/Downloads}" "$@"
     @echo "In the tool, load book_ranking_state.json from ${DOWNLOADS:-$HOME/Downloads}."
     {{ if os() == "macos" { "open" } else { "xdg-open" } }} _scripts/ranking/elo_calculator.html
 

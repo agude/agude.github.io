@@ -187,3 +187,71 @@ def test_a_failed_write_leaves_the_old_state(library, capsys, monkeypatch):
 
     monkeypatch.setattr("pathlib.Path.replace", fail)
     assert "disk full" in refused(library, capsys)
+
+
+class TestExport:
+    """Votes that were saved only in the exported copy must not be lost."""
+
+    @pytest.fixture
+    def downloads(self, library, tmp_path):
+        extract(library)
+        directory = tmp_path / "Down loads"
+        directory.mkdir()
+        return directory
+
+    @staticmethod
+    def export(directory, *options: str) -> int:
+        return main(["ranking", "export", str(directory), *options])
+
+    @staticmethod
+    def vote(path) -> str:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["matches"].append({"left": "emma", "right": "dune", "result": "left"})
+        state["books"]["emma"] |= {"elo": 1910, "matches": 1}
+        path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        return path.read_text(encoding="utf-8")
+
+    def test_the_first_copy_and_the_same_copy(self, library, downloads):
+        for _ in range(2):
+            assert self.export(downloads) == 0
+            copies = [path.read_bytes() for path in downloads.iterdir()]
+            assert copies == [(library / STATE_FILE).read_bytes()]
+
+    def test_newer_votes_are_kept(self, library, downloads, capsys):
+        self.export(downloads)
+        copy = downloads / STATE_FILE.name
+        voted = self.vote(copy)
+
+        assert self.export(downloads) == 1
+        assert copy.read_text(encoding="utf-8") == voted
+        assert "--replace" in capsys.readouterr().err
+
+        # Copying them back, as the message says, settles it.
+        (library / STATE_FILE).write_text(voted, encoding="utf-8")
+        assert len(extract(library)["matches"]) == 1
+        assert self.export(downloads) == 0
+        assert copy.read_bytes() == (library / STATE_FILE).read_bytes()
+
+    def test_replace_keeps_a_backup(self, library, downloads):
+        self.export(downloads)
+        copy = downloads / STATE_FILE.name
+        voted = self.vote(copy)
+        assert self.export(downloads, "--replace") == 0
+        assert copy.read_bytes() == (library / STATE_FILE).read_bytes()
+        (backup,) = set(downloads.iterdir()) - {copy}
+        assert backup.read_text(encoding="utf-8") == voted
+
+    def test_a_copy_without_newer_votes_is_replaced(self, library, downloads):
+        self.export(downloads)
+        add_review(library, "later", "title: Later\nrating: 3")
+        add_review(library, "dune", "title: Dune\nrating: 1")
+        extract(library)
+        assert self.export(downloads) == 0
+        assert "later" in (downloads / STATE_FILE.name).read_text(encoding="utf-8")
+        assert len(list(downloads.iterdir())) == 1
+
+    def test_a_copy_it_cannot_read_is_kept(self, downloads):
+        copy = downloads / STATE_FILE.name
+        copy.write_text("{half", encoding="utf-8")
+        assert self.export(downloads) == 1
+        assert copy.read_text(encoding="utf-8") == "{half"

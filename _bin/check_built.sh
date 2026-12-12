@@ -9,6 +9,7 @@
 # Checks:
 #   publication  AT Protocol record paths match the built pages, both ways
 #   html         every page has a doctype and no leaked front matter
+#   ranking      the ranked list has every published review, under its rating
 #   feeds        each feed is valid Atom XML with entries
 #   links        html-proofer, heading outline, raw TeX, and SRI
 #   images       responsive image sizes and lazy largest paints, in Chromium
@@ -26,7 +27,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
-ALL_CHECKS=(publication html feeds links images colors)
+ALL_CHECKS=(publication ranking html feeds links images colors)
 site_dir=_site
 baseurl=""
 site_time=""
@@ -109,6 +110,7 @@ run_browser_check() {
 run_check() {
   case "$1" in
     publication) run_publication ;;
+    ranking) uv run --locked --project _scripts blog ranking validate --site-dir "$site_path" ;;
     html) run_ruby _bin/check_html_structure.rb "$site_dir" ;;
     feeds) run_ruby _bin/check_feeds.rb "$site_dir" ;;
     links) run_ruby _bin/check_links.rb "$site_dir" ;;

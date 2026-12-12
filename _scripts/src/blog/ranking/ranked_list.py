@@ -12,7 +12,6 @@ from pathlib import Path
 
 import yaml
 
-from blog.errors import BlogError
 from blog.front_matter import FrontMatter, has_comment, parse_yaml_mapping
 from blog.ranking.reviews import Review
 from blog.ratings import parse_rating
@@ -100,8 +99,10 @@ def _locate(parts: FrontMatter) -> tuple[list[str], int, int]:
     return titles, first, end
 
 
-def match_reviews(titles: Iterable[str], reviews: Iterable[Review]) -> dict[str, Review]:
-    """Return the review of each title. Raises BlogError if one is missing or has no rating."""
+def match_reviews(
+    titles: Iterable[str], reviews: Iterable[Review]
+) -> tuple[dict[str, Review], list[str]]:
+    """Return the rated review of each title, and what is wrong with the other titles."""
     by_title = {review.title.lower(): review for review in reviews}
     found = {}
     problems = []
@@ -115,6 +116,4 @@ def match_reviews(titles: Iterable[str], reviews: Iterable[Review]) -> dict[str,
             problems.append(f"{review.path} has the rating {review.fields['rating']!r}, not 1 to 5")
         else:
             found[title] = review
-    if problems:
-        raise BlogError("nothing was changed:\n  " + "\n  ".join(problems))
-    return found
+    return found, problems
