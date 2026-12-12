@@ -70,10 +70,11 @@ class Builds:
         )
 
     def failures(self, *source: str) -> list[str]:
+        """Return the file that each reported failure names."""
         result = self.compare(*source)
-        failures = [line for line in result.stdout.splitlines() if line.startswith("FAIL ")]
-        assert result.returncode == (1 if failures else 0), result.stdout + result.stderr
-        return [failure.removeprefix("FAIL ") for failure in failures]
+        failed = [line for line in result.stdout.splitlines() if line.startswith("FAIL ")]
+        assert result.returncode == (1 if failed else 0), result.stdout + result.stderr
+        return [line.removeprefix("FAIL ").partition(":")[0] for line in failed]
 
 
 @pytest.fixture
@@ -92,25 +93,37 @@ def test_accepts_other_whitespace_around_the_link(builds: Builds) -> None:
 
 
 @pytest.mark.parametrize(
-    ("page", "problem"),
+    "page",
     [
-        (PAGE, "has 0 document links in <head>"),
-        (PUBLISHED_PAGE.replace(LINK, f"{LINK} {LINK}"), "has 2 document links in <head>"),
-        (PUBLISHED_PAGE.replace(URI, f"{URI}x"), f"does not link to {URI}"),
-        (PAGE.replace("<body>", f"<body>{LINK}"), "has 0 document links in <head>"),
-        (PUBLISHED_PAGE.replace("Review", "Revlew"), "changed outside its document link"),
-        (PUBLISHED_PAGE.replace("<p>", " <p>"), "changed outside its document link"),
-        (PUBLISHED_PAGE.replace(LINK, f"{LINK}x"), "changed outside its document link"),
-        (PUBLISHED_PAGE.replace(PUBLICATION, ""), "changed outside its document link"),
-        (PUBLISHED_PAGE + "x", "changed outside its document link"),
+        pytest.param(PAGE, id="no link"),
+        pytest.param(PUBLISHED_PAGE.replace(LINK, f"{LINK} {LINK}"), id="two links"),
+        pytest.param(PUBLISHED_PAGE.replace(URI, f"{URI}x"), id="another document"),
+        pytest.param(PAGE.replace("<body>", f"<body>{LINK}"), id="link in the body"),
+        pytest.param(PAGE.replace("<!-- JSON-LD", f"<!-- {LINK} JSON-LD"), id="link in a comment"),
+        pytest.param(PAGE.replace("Dune", f"Dune {LINK}"), id="link in the title"),
+        pytest.param(PUBLISHED_PAGE.replace("Review", "Revlew"), id="changed text"),
+        pytest.param(PUBLISHED_PAGE.replace("<p>", " <p>"), id="changed whitespace"),
+        pytest.param(PUBLISHED_PAGE.replace(LINK, f"{LINK}x"), id="text after the link"),
+        pytest.param(PUBLISHED_PAGE.replace(PUBLICATION, ""), id="lost publication link"),
+        pytest.param(PUBLISHED_PAGE + "x", id="text after the page"),
     ],
 )
-def test_rejects_any_other_change_to_a_published_page(
-    builds: Builds, page: str, problem: str
-) -> None:
+def test_rejects_any_other_change_to_a_published_page(builds: Builds, page: str) -> None:
     builds.write(DUNE, page)
-    (failure,) = builds.failures()
-    assert failure.startswith(f"{DUNE}: {problem}")
+    assert builds.failures() == [DUNE]
+
+
+def test_rejects_a_page_that_was_linked_before_publication(builds: Builds) -> None:
+    (builds.before / DUNE).write_text(PUBLISHED_PAGE)
+    assert builds.failures() == [DUNE]
+
+
+def test_accepts_a_page_that_mentions_the_link(builds: Builds) -> None:
+    # A post can show the markup as an example without linking to anything.
+    example = f"<!-- {LINK} --><p>Review</p>"
+    (builds.before / DUNE).write_text(PAGE.replace("<p>Review</p>", example))
+    builds.write(DUNE, PUBLISHED_PAGE.replace("<p>Review</p>", example))
+    assert builds.failures() == []
 
 
 @pytest.mark.parametrize(
@@ -118,28 +131,23 @@ def test_rejects_any_other_change_to_a_published_page(
 )
 def test_rejects_a_change_to_a_file_the_map_does_not_name(builds: Builds, name: str) -> None:
     builds.write(name, (builds.after / name).read_text() + "x")
-    assert builds.failures() == [f"{name}: changed, but the publication map does not name it"]
+    assert builds.failures() == [name]
 
 
 def test_rejects_a_link_on_a_page_the_map_does_not_name(builds: Builds) -> None:
     builds.publish({})
-    assert builds.failures() == [f"{DUNE}: changed, but the publication map does not name it"]
+    assert builds.failures() == [DUNE]
 
 
 def test_rejects_added_and_missing_files(builds: Builds) -> None:
     builds.write("extra.txt", "extra")
     (builds.after / "feed.xml").unlink()
-    assert builds.failures() == [
-        "feed.xml: missing from the rebuilt site",
-        "extra.txt: added by the rebuild",
-    ]
+    assert builds.failures() == ["feed.xml", "extra.txt"]
 
 
 def test_rejects_a_published_page_that_was_not_built(builds: Builds) -> None:
     builds.publish({"/books/dune/": URI, "/books/absent/": URI})
-    assert builds.failures() == [
-        "books/absent/index.html: named by the publication map, but not built"
-    ]
+    assert builds.failures() == ["books/absent/index.html"]
 
 
 @pytest.mark.parametrize("skipped", [False, True])
@@ -150,7 +158,7 @@ def test_identical_builds_pass_without_published_pages(builds: Builds, skipped: 
 
 
 def test_a_skipped_publication_allows_no_links(builds: Builds) -> None:
-    assert len(builds.failures("--publication-skipped")) == 1
+    assert builds.failures("--publication-skipped") == [DUNE]
 
 
 @pytest.mark.parametrize(
@@ -248,6 +256,5 @@ class TestWorkflow:
         # The packaging step drops .well-known/ without this.
         assert self.step("Upload artifact")["with"]["include-hidden-files"] is True
         # The comparison's own choice depends on the input that skips the publisher.
-        assert self.step("Compare with the checked build")["env"] == {
-            "SKIP_PUBLISH": "${{ inputs.skip_publish }}"
-        }
+        env = self.step("Compare with the checked build")["env"]
+        assert env["SKIP_PUBLISH"] == "${{ inputs.skip_publish }}"

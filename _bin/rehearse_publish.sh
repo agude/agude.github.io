@@ -28,11 +28,13 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # Copy what Git tracks or would track, so a local publication map or an
-# ignored file cannot change the result. Encoded images are only a cache.
+# ignored file cannot change the result. tar reads the list itself: xargs could
+# split it into several archives, and the reader stops after the first.
 git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
   if [ -e "$file" ] || [ -L "$file" ]; then printf '%s\0' "$file"; fi
-done | xargs -0 tar -cf - | tar -xf - -C "$scratch"
+done | tar -cf - --null -T - | tar -xf - -C "$scratch"
 mkdir "$scratch/.jekyll-cache"
+# Encoded images are only a cache.
 if [ -d .jekyll-cache/image-derivatives ]; then
   cp -R .jekyll-cache/image-derivatives "$scratch/.jekyll-cache/"
 fi

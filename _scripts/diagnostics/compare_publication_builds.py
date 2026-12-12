@@ -15,8 +15,9 @@ The map must exist and name only pages that were built. An empty map requires
 identical builds. Only a run that skipped the publisher has no map: say so
 with --publication-skipped, which also requires identical builds.
 
-Pages are compared as bytes, not as parsed HTML. The whitespace that touches
-the link may change, because the template and the HTML compressor decide it.
+The link must be a real element in <head>, so the page is parsed to find it.
+The rest of the page is compared as bytes. The whitespace that touches the
+link may change, because the template and the HTML compressor decide it.
 
 Exit codes: 0 when only the links changed, 1 when anything else did, 2 on bad
 input.
@@ -30,6 +31,7 @@ import argparse
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 from golden_diff import differences
@@ -38,7 +40,7 @@ EXIT_CLEAN = 0
 EXIT_FAILED = 1
 EXIT_UNUSABLE = 2
 
-LINK_START = b'<link rel="site.standard.document"'
+DOCUMENT_REL = "site.standard.document"
 DOCUMENT_URI = re.compile(
     r"at://did:[a-z]+:[A-Za-z0-9._:-]+/site\.standard\.document/[A-Za-z0-9._~:-]+"
 )
@@ -67,22 +69,63 @@ def read_map(path: Path) -> dict[Path, str]:
     return pages
 
 
-def link_problem(before: bytes, after: bytes, uri: str) -> str | None:
-    """Return why `after` is not `before` plus the link to `uri`, or None."""
-    link = LINK_START + f' href="{uri}">'.encode()
-    head = after.partition(b"</head>")[0]
-    if LINK_START in before.partition(b"</head>")[0]:
-        return "had a document link before publication"
-    if head.count(LINK_START) != 1:
-        return f"has {head.count(LINK_START)} document links in <head>, expected 1"
-    if link not in head:
-        return f"does not link to {uri}"
+class _HeadLinks(HTMLParser):
+    """Collect the document links that are elements in a page's <head>."""
 
-    start = after.index(link)
-    left = after[:start].rstrip()
-    right = after[start + len(link) :].lstrip()
-    gap = before[len(left) : len(before) - len(right)]
-    if before != left + gap + right or gap.strip():
+    # A browser reads markup inside these as text, or never renders it.
+    INERT = frozenset(["title", "style", "script", "template", "noscript"])
+
+    def __init__(self, page: bytes):
+        super().__init__()
+        self.uris: list[str | None] = []
+        self._in_head = False
+        self._inert: str | None = None
+        self.feed(page.decode("utf-8", errors="replace"))
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("head", "body"):
+            self._in_head = tag == "head"
+        elif self._in_head and self._inert is None:
+            attributes = dict(attrs)
+            if tag in self.INERT:
+                self._inert = tag
+            elif tag == "link" and DOCUMENT_REL in (attributes.get("rel") or "").split():
+                self.uris.append(attributes.get("href"))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == self._inert:
+            self._inert = None
+        elif tag == "head":
+            self._in_head = False
+
+
+def only_adds(before: bytes, after: bytes, markup: bytes) -> bool:
+    """Return whether `after` is `before` with one `markup` inserted.
+
+    The whitespace that touches the inserted markup may differ.
+    """
+    for match in re.finditer(re.escape(markup), after):
+        left = after[: match.start()].rstrip()
+        right = after[match.end() :].lstrip()
+        gap = before[len(left) : len(before) - len(right)]
+        if before == left + gap + right and not gap.strip():
+            return True
+    return False
+
+
+def link_problem(before: bytes, after: bytes, uri: str) -> str | None:
+    """Return why `after` is not `before` plus the link to `uri`, or None.
+
+    Parsing shows that the page gained a working link. Comparing bytes shows
+    that it gained nothing else.
+    """
+    if _HeadLinks(before).uris:
+        return "had a document link before publication"
+    uris = _HeadLinks(after).uris
+    if uris != [uri]:
+        return f"has document links {uris} in <head>, expected one to {uri}"
+    if not only_adds(before, after, f'<link rel="{DOCUMENT_REL}" href="{uri}">'.encode()):
         return "changed outside its document link"
     return None
 
