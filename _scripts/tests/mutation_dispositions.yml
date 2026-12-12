@@ -40,8 +40,8 @@ functions:
   x_validate_documents: 54c02d48d6a2
   x_init_publication: eb374c4936b4
   x__reverse_sweep_errors: c34f6c102622
-  x_parse_post: fbda5c70c73e
-  x_parse_book: c10c5a7cbb15
+  x_parse_post: 0ac0f6c76968
+  x_parse_book: 0f7ce1250f7c
   x_is_future: 2baa2803e969
   x_parse_site_time: 9749dc84723c
   x__slugify: f3da2f0fea26
@@ -52,7 +52,6 @@ functions:
   x__document_sources: bceaa8666c87
   x__source_files: f20f8bb5f251
   x__reject_permalink_overrides: 3d716d35f721
-  x__extract_frontmatter_strict: 70fa41027e7b
   x__extract_rkey: 60b2c950bd27
   x_desired_publication_record: 01446dfbcebb
   x__verify_publication: ac408cc38020

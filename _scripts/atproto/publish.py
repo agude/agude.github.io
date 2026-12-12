@@ -43,6 +43,11 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
+# Running this file puts only its own directory on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+
+from front_matter import parse_front_matter
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -224,7 +229,7 @@ def parse_post(path: Path, site_time: datetime | None = None) -> dict | None:
 
     date_str, slug = m.group(1), m.group(2)
 
-    fm = _extract_frontmatter_strict(path.read_text(encoding="utf-8"))
+    fm = parse_front_matter(path.read_text(encoding="utf-8"))
 
     if fm.get("published") is False:
         return None
@@ -272,24 +277,6 @@ def _reject_permalink_overrides(fm: dict) -> None:
         )
 
 
-def _extract_frontmatter_strict(text: str) -> dict:
-    """
-    Extract front matter; raises yaml.YAMLError on bad YAML and ValueError
-    when the front matter parses to something other than a mapping.
-    """
-    if not text.startswith("---"):
-        return {}
-    # Split on delimiter *lines*, not the substring: a --- inside a front
-    # matter value must not truncate the YAML.
-    m = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", text, re.DOTALL)
-    if not m:
-        return {}
-    fm = yaml.safe_load(m.group(1)) or {}
-    if not isinstance(fm, dict):
-        raise ValueError(f"front matter is not a YAML mapping (got {type(fm).__name__})")
-    return fm
-
-
 def _can_derive_date(date_val: Any) -> bool:
     """Return True if date_val can produce a valid YYYY-MM-DD publishedAt."""
     # str() of a date or datetime is ISO 8601, so one check covers YAML
@@ -315,7 +302,7 @@ def parse_book(path: Path, books_dir: Path, site_time: datetime | None = None) -
     matter) are skipped: the canonical page owns the record. Raises like
     parse_post (yaml.YAMLError, ValueError on slug/permalink overrides).
     """
-    fm = _extract_frontmatter_strict(path.read_text(encoding="utf-8"))
+    fm = parse_front_matter(path.read_text(encoding="utf-8"))
 
     if fm.get("published") is False:
         return None

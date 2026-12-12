@@ -18,7 +18,6 @@ from atproto import publish
 from atproto.publish import (
     AtprotoClient,
     _can_derive_date,
-    _extract_frontmatter_strict,
     _extract_rkey,
     _get_env,
     _plain_title,
@@ -1184,25 +1183,6 @@ class TestCanDeriveDate:
 
     def test_year_month_only_fails(self) -> None:
         assert _can_derive_date("2025-01") is False
-
-
-class TestExtractFrontmatterStrict:
-    def test_valid_yaml_returns_dict(self, tmp_path: Path) -> None:
-        result = _extract_frontmatter_strict("---\ntitle: Hello\n---\nBody")
-        assert result == {"title": "Hello"}
-
-    def test_invalid_yaml_raises(self) -> None:
-        with pytest.raises(yaml.YAMLError):
-            _extract_frontmatter_strict("---\n: bad: yaml: [\n---\n")
-
-    def test_no_frontmatter_returns_empty(self) -> None:
-        assert _extract_frontmatter_strict("No front matter") == {}
-
-    def test_non_mapping_frontmatter_raises(self) -> None:
-        # A bare string between the fences is not a mapping; used to
-        # AttributeError deep in the parser instead of a per-file error.
-        with pytest.raises(ValueError):
-            _extract_frontmatter_strict("---\njust a string\n---\n")
 
 
 # ---------------------------------------------------------------------------
@@ -2823,12 +2803,6 @@ class TestOrphanAnnotations:
         assert "::warning" in capsys.readouterr().out
 
 
-class TestFrontmatterDelimiterLines:
-    def test_triple_dash_inside_value_not_a_delimiter(self) -> None:
-        text = '---\ntitle: "a --- b"\n---\nBody'
-        assert _extract_frontmatter_strict(text) == {"title": "a --- b"}
-
-
 class TestMissingSweepSection:
     def test_missing_section_dir_is_error(self, tmp_path: Path, capsys) -> None:
         posts = tmp_path / "posts"
@@ -3642,18 +3616,19 @@ class TestSourceFilesNestedUnderscore:
 
 
 class TestFrontmatterErrorWording:
-    def test_non_mapping_error_names_the_type(self) -> None:
-        with pytest.raises(ValueError) as exc_info:
-            _extract_frontmatter_strict("---\njust a string\n---\n")
-        message = str(exc_info.value)
-        assert "YAML mapping" in message
-        assert "got str" in message
-
     def test_non_mapping_front_matter_is_a_parse_error_for_the_file(self, tmp_path: Path) -> None:
         f = tmp_path / "2025-01-01-post.md"
         f.write_text("---\njust a string\n---\n")
         with pytest.raises(ValueError, match="got str"):
             parse_post(f)
+
+    @pytest.mark.parametrize("content", ["---\n[bad\n---\n", "---\ntitle: Never closed\n"])
+    def test_unreadable_front_matter_fails_validation(
+        self, tmp_path: Path, capsys, content: str
+    ) -> None:
+        (tmp_path / "2025-01-01-post.md").write_text(content)
+        assert validate_documents(tmp_path) is False
+        assert "2025-01-01-post.md" in capsys.readouterr().err
 
 
 class TestPermalinkOverrideMessage:

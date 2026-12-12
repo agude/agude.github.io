@@ -62,6 +62,8 @@ pythonpath = [".", "common", "content", "diagnostics", "metadata", "ranking", "s
 # set by _bin/test_mutations_python.sh.
 [tool.mutmut]
 source_paths = ["atproto"]
+# publish.py imports the front matter parser, which has its own tests.
+also_copy = ["common"]
 # No mutants on lines that only pass CLI help text (see _dispatch): wording
 # is not a contract, and each line would otherwise yield several survivors.
 do_not_mutate_patterns = ['^\s*(help|description)=']
