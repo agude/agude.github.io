@@ -69,7 +69,8 @@ on:
         type: boolean
         default: false
 
-# Each job asks for what it needs. Only the deploy job can write.
+# Each job asks for what it needs. Only the deploy job has GitHub write
+# permissions. The build job writes AT Protocol records with its own secret.
 permissions: {}
 
 # The runners have the gems installed, so Ruby does not run in Docker there.
