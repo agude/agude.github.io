@@ -43,10 +43,7 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
-# Running this file puts only its own directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import parse_front_matter
+from blog.front_matter import parse_front_matter
 
 # ---------------------------------------------------------------------------
 # Constants

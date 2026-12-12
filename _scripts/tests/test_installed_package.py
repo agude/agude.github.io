@@ -1,0 +1,60 @@
+"""Build the package, install the wheel elsewhere, and run its command.
+
+The other tests import an editable install, which finds every file in the source
+tree. This catches a module or dependency that only that tree provides.
+"""
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+
+PROJECT = Path(__file__).resolve().parents[1]
+
+
+def run(*command, cwd: Path) -> str:
+    environment = {
+        name: value
+        for name, value in os.environ.items()
+        if name not in {"PYTHONPATH", "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT"}
+    }
+    result = subprocess.run(command, cwd=cwd, env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    return result.stdout
+
+
+@pytest.fixture(scope="module")
+def installed(tmp_path_factory) -> Path:
+    """Install the wheel with its locked dependencies; return the bin directory."""
+    scratch = tmp_path_factory.mktemp("installed")
+    requirements = scratch / "requirements.txt"
+    environment = scratch / "environment"
+    export = ("uv", "export", "--quiet", "--locked", "--no-dev", "--no-emit-project")
+    run(*export, "--output-file", str(requirements), cwd=PROJECT)
+    run("uv", "build", "--quiet", "--wheel", "--out-dir", str(scratch), cwd=PROJECT)
+    run("uv", "venv", "--quiet", str(environment), cwd=scratch)
+    (wheel,) = scratch.glob("*.whl")
+    install = ("uv", "pip", "install", "--quiet", "--python", str(environment / "bin/python"))
+    run(*install, "--requirements", str(requirements), cwd=scratch)
+    run(*install, "--no-deps", str(wheel), cwd=scratch)
+    return environment / "bin"
+
+
+def test_the_installed_command_edits_a_review(installed, tmp_path):
+    review = tmp_path / "a review.md"
+    review.write_text("---\ntitle: T\n---\nText.\n", encoding="utf-8")
+
+    # A Q-ID alone needs no request.
+    command = ("book", "update", review.name, "--qid", "Q1", "--only", "wikidata_qid")
+    run(str(installed / "blog"), *command, cwd=tmp_path)
+
+    expected = "---\ntitle: T\nwikidata_qid: Q1\n---\nText.\n"
+    assert review.read_text(encoding="utf-8") == expected
+
+
+def test_the_installed_package_is_not_the_source_tree(installed, tmp_path):
+    location = run(
+        str(installed / "python"), "-c", "import blog; print(blog.__file__)", cwd=tmp_path
+    )
+    assert PROJECT not in Path(location.strip()).parents

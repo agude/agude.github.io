@@ -2,7 +2,8 @@
 
 import pytest
 import yaml
-from front_matter import parse_front_matter, split_front_matter
+
+from blog.front_matter import parse_front_matter, split_front_matter
 
 # (file content, YAML text, body). Jekyll 4.4.1 reads the same block from each.
 BLOCKS = {

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["PyYAML"]
-# ///
 """Re-wrap the first paragraph of a Markdown file to 78 columns.
 
 Example: _books/some_book.md
@@ -14,10 +10,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import split_front_matter
+from blog.front_matter import split_front_matter
 
 
 def wrap_paragraph(para_lines):

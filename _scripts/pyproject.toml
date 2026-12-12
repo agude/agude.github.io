@@ -2,12 +2,21 @@
 name = "agude-blog-scripts"
 version = "0.0.0"
 requires-python = ">=3.12"
+dependencies = ["pyyaml", "requests"]
+
+[project.scripts]
+blog = "blog.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "blog"
 
 [dependency-groups]
 dev = [
     "pytest",
-    "pyyaml",
-    "requests",
     "isbnlib",
     "ruff>=0.16",
     "fonttools[woff]>=4.50",
@@ -55,15 +64,16 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "common", "content", "diagnostics", "metadata", "ranking", "skills", "atproto", "ci", "fonts"]
+pythonpath = [".", "content", "diagnostics", "metadata", "ranking", "skills", "atproto", "ci", "fonts"]
 
 # Mutation testing for the AT Protocol publisher (`just test-mutations-python`).
 # Only the two publish test files select tests; the quick Hypothesis profile is
 # set by _bin/test_mutations_python.sh.
 [tool.mutmut]
 source_paths = ["atproto"]
-# publish.py imports the front matter parser, which has its own tests.
-also_copy = ["common"]
+# mutmut takes the project's own src/ off sys.path, so publish.py imports the
+# blog package from this copy. Its modules have their own tests.
+also_copy = ["src"]
 # No mutants on lines that only pass CLI help text (see _dispatch): wording
 # is not a contract, and each line would otherwise yield several survivors.
 do_not_mutate_patterns = ['^\s*(help|description)=']

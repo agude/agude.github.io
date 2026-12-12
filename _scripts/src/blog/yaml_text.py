@@ -1,10 +1,4 @@
-# not-a-script
-"""Serialize strings as YAML scalars that parse back to the same string.
-
-Shared by every script that writes YAML front matter as text. CLIs outside
-this directory import it after adding it to sys.path, because `uv run` puts
-only the script's own directory on the path.
-"""
+"""Serialize strings as YAML scalars that parse back to the same string."""
 
 from __future__ import annotations
 

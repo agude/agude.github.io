@@ -49,15 +49,15 @@ Use a work-level QID when one exists. It identifies the original literary work
 and normally has more complete metadata than an edition or translation.
 
 ```bash
-(cd _scripts/metadata && uv run fetch_book_metadata.py "Book Title")
+just blog book metadata "Book Title"
 ```
 
-The script lists candidates on stderr and never selects one, even when the
+The command lists candidates on stderr and never selects one, even when the
 search returns exactly one result. Inspect the candidates, choose the correct
 work explicitly, and rerun the command with its QID:
 
 ```bash
-(cd _scripts/metadata && uv run fetch_book_metadata.py Q_WORK_ID)
+just blog book metadata Q_WORK_ID
 ```
 
 Use that same explicit QID with the stub command below. Every book requires
@@ -66,7 +66,7 @@ build fails without it. If no candidate is correct, do not select a fallback
 and do not create the stub; report that the work needs a Wikidata item, and
 create the stub once one exists.
 
-Use the metadata scripts rather than an ad hoc Wikidata request. They include
+Use these commands rather than an ad hoc Wikidata request. They include
 the required `User-Agent`; raw `requests` or `urllib` calls can receive a 403.
 
 ## Create the stub
@@ -75,7 +75,7 @@ Run the script with the known details. Omit `--series` for a standalone work.
 `--qid` is required and must be a Wikidata item ID such as `Q3400447`.
 
 ```bash
-uv run _scripts/skills/stub_book.py \
+uv run --locked --project _scripts python _scripts/skills/stub_book.py \
     --title "The Honor of the Queen" \
     --author "David Weber" \
     --series "Honor Harrington" \
@@ -104,8 +104,7 @@ The opening paragraph is the excerpt. Keep capture blocks below it.
 Populate the metadata from the QID:
 
 ```bash
-(cd _scripts/metadata && uv run update_book_metadata.py \
-    _books/the_honor_of_the_queen.md)
+just blog book update _books/the_honor_of_the_queen.md
 ```
 
 By default, the updater only adds missing values. It manages
@@ -125,7 +124,7 @@ Review the result before treating it as final:
   available. To inspect editions, run:
 
   ```bash
-  (cd _scripts/metadata && uv run list_editions.py Q_WORK_ID)
+  just blog book editions Q_WORK_ID
   ```
 
 - For an anthology, inspect awards for the individual stories as well as the
@@ -141,13 +140,13 @@ Review the result before treating it as final:
 Generate missing author and series page stubs after the new book is in `_books/`:
 
 ```bash
-uv run _scripts/content/make_pages.py
+uv run --locked --project _scripts python _scripts/content/make_pages.py
 ```
 
 For each new author page, fetch the person’s metadata:
 
 ```bash
-(cd _scripts/metadata && uv run fetch_author_same_as.py "Author Name")
+just blog author metadata "Author Name"
 ```
 
 Select the person rather than a bibliography or disambiguation item. Copy the

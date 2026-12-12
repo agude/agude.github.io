@@ -1,6 +1,11 @@
-"""A fake Wikidata API that serves wbgetentities from a fixed graph and counts requests."""
+"""A fake Wikidata that serves a fixed graph and counts requests."""
 
+import json
 from collections import Counter
+
+import requests
+
+from blog.books._wikidata import LOOKUP_LIMIT
 
 
 def item_claims(prop: str, *qids: str) -> dict:
@@ -43,15 +48,37 @@ BOOK_GRAPH = {
 }
 
 
-class FakeWikidataApi:
-    """Callable stand-in for wikidata_utils.api_get."""
+class FakeWikidata:
+    """A Lookup that serves a fixed graph and counts how often each entity is asked for."""
 
     def __init__(self, graph: dict[str, dict]):
         self.graph = graph
         self.fetched: Counter = Counter()
 
-    def __call__(self, params: dict[str, str]) -> dict:
-        assert params["action"] == "wbgetentities", params
-        ids = params["ids"].split("|")
-        self.fetched.update(ids)
-        return {"entities": {qid: self.graph[qid] for qid in ids}}
+    def __call__(self, qids) -> dict[str, dict]:
+        assert len(qids) <= LOOKUP_LIMIT
+        self.fetched.update(qids)
+        return {qid: self.graph[qid] for qid in qids if qid in self.graph}
+
+
+def serve(monkeypatch, graph: dict[str, dict], search: list[dict] = ()) -> Counter:
+    """Answer every HTTP request from a graph and a list of search results.
+
+    Returns the count of requests for each entity.
+    """
+    lookup = FakeWikidata(graph)
+
+    def get(_session, _url, *, params, timeout):
+        response = requests.Response()
+        response.status_code = 200
+        if params["action"] == "wbsearchentities":
+            data = {"search": list(search)}
+        else:
+            qids = params["ids"].split("|")
+            missing = {qid: {"id": qid, "missing": ""} for qid in qids}
+            data = {"entities": missing | lookup(qids)}
+        response._content = json.dumps(data).encode()
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    return lookup.fetched

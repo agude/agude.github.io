@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["isbnlib", "PyYAML"]
-# ///
 """Format ISBN values in book review front matter.
 
 Reads _books/*.md files and rewrites each isbn field with correct
@@ -11,10 +7,9 @@ and incorrect hyphens. Skips files with no isbn or isbn: null. Leaves a file
 unchanged, and exits 1 after the others, if it cannot edit the file safely.
 
 Usage:
-    uv run format_isbn.py                           # all books
-    uv run format_isbn.py _books/matter.md          # single file
-    uv run format_isbn.py '_books/hyperion/*.md'    # glob pattern
-    uv run format_isbn.py --dry-run                 # preview changes
+    uv run --locked --project _scripts python _scripts/metadata/format_isbn.py [--dry-run] [FILE ...]
+
+Each FILE is a path or a glob pattern. The default is every book.
 """
 
 from __future__ import annotations
@@ -27,10 +22,7 @@ from pathlib import Path
 import isbnlib
 import yaml
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import FRONT_MATTER_ERRORS, parse_yaml_mapping, split_front_matter
+from blog.front_matter import FRONT_MATTER_ERRORS, parse_yaml_mapping, split_front_matter
 
 NULL_TAG = "tag:yaml.org,2002:null"
 

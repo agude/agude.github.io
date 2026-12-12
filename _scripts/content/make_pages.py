@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["PyYAML"]
-# ///
 """Generate author and series pages from book front matter.
 
 Scans _books/*.md for book_authors and series fields, then creates
@@ -11,10 +7,10 @@ already exist.
 
 Usage:
     # From anywhere — auto-detects project root via git:
-    uv run _scripts/content/make_pages.py
+    uv run --locked --project _scripts python _scripts/content/make_pages.py
 
     # Explicit project root:
-    uv run _scripts/content/make_pages.py --project-root /path/to/site
+    uv run --locked --project _scripts python _scripts/content/make_pages.py --project-root /path/to/site
 """
 
 from __future__ import annotations
@@ -25,11 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import FRONT_MATTER_ERRORS, parse_front_matter
-from yaml_text import yaml_scalar
+from blog.front_matter import FRONT_MATTER_ERRORS, parse_front_matter
+from blog.yaml_text import yaml_scalar
 
 TEMPLATES = {
     "author": """---

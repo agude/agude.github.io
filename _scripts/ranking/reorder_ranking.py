@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["PyYAML"]
-# ///
 """Reorder the ranked_list in books/by_rating.md to match current front matter ratings.
 
 Example: --dry-run
@@ -22,12 +18,10 @@ book has no rating, or two book files share a title.
 import sys
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
 from book_index import build_title_index
-from front_matter import FRONT_MATTER_ERRORS, parse_front_matter, split_front_matter
-from yaml_text import yaml_scalar
+
+from blog.front_matter import FRONT_MATTER_ERRORS, parse_front_matter, split_front_matter
+from blog.yaml_text import yaml_scalar
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BOOKS_DIR = REPO_ROOT / "_books"
