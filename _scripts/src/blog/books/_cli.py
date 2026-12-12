@@ -136,12 +136,15 @@ def _format_isbns(args: argparse.Namespace) -> None:
     def format_one(path: Path, text: str) -> None:
         parts = split_front_matter(text)
         isbn = parts.scalar("isbn") if parts else None
-        if isbn is None or isbn == format_isbn(isbn):
+        if isbn is None:
             return
-        edited = parts.with_scalar("isbn", format_isbn(isbn))
+        formatted = format_isbn(isbn)
+        if formatted == isbn:
+            return
+        edited = parts.with_scalar("isbn", formatted)
         if not args.dry_run:
             write_text(path, edited)
-        print(f"{path}: {isbn} -> {format_isbn(isbn)}")
+        print(f"{path}: {isbn} -> {formatted}")
 
     paths = expand(args.files) if args.files else review_paths(find_root(args.root))
     process_files(paths, format_one)
