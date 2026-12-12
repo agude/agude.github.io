@@ -57,9 +57,9 @@ ignore = [
 testpaths = ["tests"]
 pythonpath = [".", "common", "content", "diagnostics", "metadata", "ranking", "skills", "atproto", "ci", "fonts"]
 
-# Mutation testing for the AT Protocol publisher (`make test-mutations-scripts`).
+# Mutation testing for the AT Protocol publisher (`just test-mutations-python`).
 # Only the two publish test files select tests; the quick Hypothesis profile is
-# set by the make target.
+# set by _bin/test_mutations_python.sh.
 [tool.mutmut]
 source_paths = ["atproto"]
 # No mutants on lines that only pass CLI help text (see _dispatch): wording

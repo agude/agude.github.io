@@ -7,7 +7,9 @@
 #   ruby _bin/run_properties.rb html --filter TEST --seed N --cases N
 #
 # The quick profile runs 100 cases for each property and discovery runs 1,000.
-# A failing property prints the last form, which replays it.
+# A failing property prints the last form, which replays it. Each case depends
+# on the cases before it, so --cases must include the failing one. --stats
+# changes no inputs or results.
 require 'optparse'
 require_relative '../_tests/support/property_test_suites'
 

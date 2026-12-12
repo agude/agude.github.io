@@ -19,7 +19,7 @@ module Jekyll
       # - render: returns the full HTML card string
       class BookCardRenderer
         DEFAULT_TITLE_FOR_BOOK_CARD = 'Untitled Book'
-        # The card cover's width, held by `make check-images`: the 180px
+        # The card cover's width, held by `just check-images`: the 180px
         # image column ($card-image-width) minus the cover's 0.2em padding,
         # stacked or beside the text. ImageDimensionsInjector keeps this
         # instead of the configured cover `sizes`, which describes the lead

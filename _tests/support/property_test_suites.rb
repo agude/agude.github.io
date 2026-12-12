@@ -169,7 +169,7 @@ module PropertyTestSuites
     suite.each_key { |path| require_relative "../#{path}" }
   end
 
-  # Test modes for `make test-mutations TESTS=...`. 'all' loads every test file
+  # Test modes for `just test-mutations SUITE --tests ...`. 'all' loads every test file
   # and runs every inline property test. 'examples' loads only the example
   # files and skips inline property tests, so a mutant can be killed only by
   # an example test. Both modes use the same subjects.

@@ -4,7 +4,7 @@ require_relative '../test_helper'
 require_relative '../../_bin/reference_link_scanner'
 
 # Covers ReferenceLinkScanner (_bin/reference_link_scanner.rb), the pure
-# scanning logic behind `make check-refs`. The regression cases at the bottom
+# scanning logic behind `just check-refs`. The regression cases at the bottom
 # are the false positives that made the first version of the checker unusable.
 class TestReferenceLinkScanner < Minitest::Test
   def scan(content, line_offset: 0)

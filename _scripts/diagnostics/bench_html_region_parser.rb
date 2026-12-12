@@ -16,10 +16,8 @@
 # timed calls. The median of the timed calls is reported. This file loads only
 # the parser; it does not load SimpleCov or _tests/test_helper.rb.
 #
-# Run from the repository root with the Jekyll image (run `make image-build`
-# first if the image is missing):
-#   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/workspace \
-#     -w /workspace jekyll-image-agude ruby _scripts/diagnostics/bench_html_region_parser.rb
+# Run it in the Ruby environment:
+#   _bin/run_ruby.sh ruby _scripts/diagnostics/bench_html_region_parser.rb
 #
 # Timings depend on host load. Compare ratios across runs rather than absolute
 # values.

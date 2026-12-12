@@ -1,4 +1,4 @@
-# Alive mutants that are accepted, with the reason for each. `make test-mutations`
+# Alive mutants that are accepted, with the reason for each. `just test-mutations`
 # (TESTS=all) fails on any alive mutant that is not listed here, and on any
 # entry here that no alive mutant matches.
 #

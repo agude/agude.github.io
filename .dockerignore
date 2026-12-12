@@ -22,7 +22,7 @@ vendor
 .sass-cache/
 
 # Ignore development/build artifacts
-Makefile
+justfile
 Dockerfile
 README.md
 LICENSE.md

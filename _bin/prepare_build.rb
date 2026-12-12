@@ -5,7 +5,7 @@ require 'digest'
 require 'fileutils'
 
 # Retains conversion data while discarding output and incremental state.
-# Run only through Makefile targets, before Jekyll starts.
+# Run only from the build and serve scripts, before Jekyll starts.
 module BuildCache
   MODES = %w[production serve serve-drafts profile].freeze
 

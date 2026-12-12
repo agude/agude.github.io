@@ -1,6 +1,6 @@
 """Tests for the browser-free parts of ci/check_image_sizes.py.
 
-The browser measurement itself runs in `make check-images`; these tests
+The browser measurement itself runs in `just check-images`; these tests
 cover the checks applied to its measurements, the viewport widths derived
 from the stylesheet, how pages are sampled per slot and per layout, and
 the lazy Largest Contentful Paint failure.

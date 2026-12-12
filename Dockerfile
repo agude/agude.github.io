@@ -5,7 +5,7 @@ ARG RUBY_VERSION=3.4
 # Use the specific version provided by the build argument.
 # Keep the full (non-slim) variant: it ships ImageMagick with WebP support,
 # which _plugins/src/infrastructure/image_derivatives.rb requires. Nothing
-# below installs ImageMagick, so a slim base image breaks `make build`.
+# below installs ImageMagick, so a slim base image breaks `just build`.
 FROM ruby:${RUBY_VERSION}
 
 # Avoid prompt for time zone info.
@@ -40,7 +40,7 @@ RUN bundle config set --global frozen 1
 RUN bundle install --jobs 4
 
 # No COPY . . command.
-# We do not copy source files. We mount them via Makefile at runtime.
+# We do not copy source files. _bin/run_ruby.sh mounts them at runtime.
 # This prevents rebuilding the image layer every time you change a test or post.
 
 # No CMD needed, will be provided by docker run
