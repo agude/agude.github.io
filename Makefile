@@ -71,7 +71,7 @@ OPEN := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null)
 .PHONY: serve build verify test test-scripts lint lint-scripts format-scripts clean debug scripts
 
 # Tier 2: Command variants
-.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors check-built check-source check-publish doc-index doc-show
+.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors check-built check-source check-publish rehearse-publish doc-index doc-show
 
 # Tier 3: Domain operations
 .PHONY: image-build image-rebuild deps-lock hooks-install prettier-image-build prettier-image-rebuild format-md prettier rank
@@ -362,6 +362,11 @@ check-source: lint lint-scripts test test-scripts check-refs check-liquid check-
 # and every check on that build. It needs no credentials and publishes nothing.
 verify: check-source build
 	@$(CHECK_BUILT)
+
+# Rehearse CI's rebuild after publication, with a fixture map and no
+# credentials. Run it after changing a layout, the publisher, or the workflow.
+rehearse-publish: image-build
+	@bash _bin/rehearse_publish.sh "$(IMAGE)"
 
 # Check that every post and book review can be published to AT Protocol. Reads
 # source files only; `check_built.sh publication` compares them with a build.
