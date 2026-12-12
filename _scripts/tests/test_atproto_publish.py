@@ -3457,6 +3457,42 @@ class TestWorkflowCommitOrder:
         assert "needs.build.outputs.current == 'true'" in jobs["deploy"]["if"]
 
 
+class TestWorkflowSmokeTest:
+    CONFIG = f'standard_site:\n  publication_uri: "{PUB_URI}"\n'
+
+    @pytest.mark.parametrize(
+        ("config", "response", "passes"),
+        [
+            (CONFIG, PUB_URI, True),
+            (CONFIG, "wrong", False),
+            (CONFIG, None, False),
+            # No expected URI and no response are both empty and must not match.
+            ("title: Example\n", None, False),
+        ],
+    )
+    def test_passes_only_when_the_site_serves_the_configured_uri(
+        self, tmp_path: Path, config: str, response: str | None, passes: bool
+    ) -> None:
+        step = _step(_workflow_steps("deploy"), "Smoke-test deployed .well-known")
+        (tmp_path / "_config.yml").write_text(config)
+        commands = {"curl": f"echo '{response}'" if response else "exit 22", "sleep": "exit 0"}
+        for name, body in commands.items():
+            command = tmp_path / name
+            command.write_text(f"#!/bin/sh\n{body}\n")
+            command.chmod(0o755)
+        page_url = "${{ steps.deployment.outputs.page_url }}"
+        assert page_url in step["run"]
+        result = subprocess.run(
+            ["bash", "-e", "-c", step["run"].replace(page_url, "https://site.test/")],
+            cwd=tmp_path,
+            env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert (result.returncode == 0) is passes, result.stdout + result.stderr
+
+
 # ---------------------------------------------------------------------------
 # CLI behavior with real handlers and a simulated PDS
 # ---------------------------------------------------------------------------

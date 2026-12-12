@@ -78,7 +78,7 @@ OPEN := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null)
 .PHONY: serve build test test-scripts lint lint-scripts format-scripts clean debug scripts
 
 # Tier 2: Command variants
-.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-refs check-liquid check-images check-colors doc-index doc-show
+.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors doc-index doc-show
 
 # Tier 3: Domain operations
 .PHONY: image-build image-rebuild deps-lock hooks-install prettier-image-build prettier-image-rebuild format-md prettier rank
@@ -248,14 +248,17 @@ rank:
 		$(OPEN) "file://$(PWD)/$(RANKING_TOOL)" >/dev/null 2>&1; \
 	fi
 
-# Run Minitest tests located in _tests/ inside the Docker container.
-test: image-build # Depends on the Docker image being built/up-to-date
-	@echo "Running tests..."
-	@# Check if the TEST variable is empty.
-	@if [ -z "$(TEST)" ]; then \
-		echo "Warning: No test files found. Check the TEST variable or your file structure."; \
-		exit 0; \
+# A run that selects no tests would pass without checking anything.
+.PHONY: require-tests
+require-tests:
+	@if [ -z "$(strip $(TEST))" ]; then \
+		echo "ERROR: No test files found. Check the TEST variable or your file structure." >&2; \
+		exit 1; \
 	fi
+
+# Run Minitest tests located in _tests/ inside the Docker container.
+test: require-tests image-build # Depends on the Docker image being built/up-to-date
+	@echo "Running tests..."
 	@# Echoing every discovered file buries the results on a full run.
 	@# The list only helps when TEST was given explicitly, so print it then
 	@# and print a count otherwise.
@@ -317,7 +320,7 @@ raise-sites: image-build
 
 # Run tests and generate a code coverage report.
 test-cov: DOCKER_RUN_OPTS += $(if $(RAISE_EVENTS_FILE),-e RAISE_EVENTS_FILE="$(RAISE_EVENTS_FILE)")
-test-cov: image-build clean-coverage
+test-cov: require-tests image-build clean-coverage
 	@echo "Running tests and generating coverage report..."
 	@# The test command is the same as 'test', but SimpleCov (enabled in test_helper)
 	@# will automatically generate the report in the '_coverage/' directory.
@@ -330,7 +333,7 @@ test-cov: image-build clean-coverage
 	@echo "To view on Linux, run: xdg-open _coverage/index.html"
 
 # Run coverage and generate a machine-readable summary for LLM agents.
-test-summary: image-build clean-coverage
+test-summary: require-tests image-build clean-coverage
 	@echo "Running tests and generating coverage report..."
 	@# First, run the tests once with coverage enabled to generate
 	@# _coverage/coverage.json. The Minitest output stays visible because it
@@ -369,6 +372,17 @@ format-scripts:
 check-links: build
 	@echo "Checking generated site for broken links and HTML issues..."
 	@$(DOCKER_RUN) bundle exec ruby _bin/check_links.rb
+
+# Build the site and check that Jekyll rendered every page: HTML exists,
+# starts with a doctype, and contains no leaked front matter.
+check-html: build
+	@echo "Checking the structure of generated HTML files..."
+	@$(DOCKER_RUN) bundle exec ruby _bin/check_html_structure.rb
+
+# Build the site and check that each feed is valid Atom XML with entries.
+check-feeds: build
+	@echo "Checking generated feeds..."
+	@$(DOCKER_RUN) bundle exec ruby _bin/check_feeds.rb
 
 # Check markdown reference links: undefined [text][id], duplicate [id]:,
 # and orphaned [id]: definitions. All three fail the build.
@@ -425,13 +439,15 @@ doc-show: image-build
 		'$(OBJ)'
 
 # Install the custom pre-commit hook that runs formatters inside Docker.
-# This target must be run on the HOST machine.
+# This target must be run on the HOST machine. Git names the directory: in a
+# linked worktree .git is a file, and the hooks belong to the main checkout.
 hooks-install: image-build prettier-image-build _bin/pre-commit.sh
 	@echo "Installing custom Docker-based pre-commit hook..."
-	@mkdir -p .git/hooks
-	@cp _bin/pre-commit.sh .git/hooks/pre-commit
-	@chmod +x .git/hooks/pre-commit
-	@echo "Pre-commit hook installed at .git/hooks/pre-commit."
+	@hooks=$$(git rev-parse --git-path hooks) && \
+		mkdir -p "$$hooks" && \
+		cp _bin/pre-commit.sh "$$hooks/pre-commit" && \
+		chmod +x "$$hooks/pre-commit" && \
+		echo "Pre-commit hook installed at $$hooks/pre-commit."
 	@echo "It will run RuboCop on staged .rb files, Prettier on staged .md files,"
 	@echo "and Ruff on staged .py files."
 
