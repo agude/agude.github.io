@@ -32,6 +32,8 @@ same_as_urls:
 {% capture the_authors_lastname_link %}{% author_link page.book_authors link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
+{% capture banksian %}{% author_link page.book_authors link=false link_text="Banksian" %}{% endcapture %}
+
 {% capture culture %}{% series_link "Culture" %}{% endcapture %}
 
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
@@ -151,6 +153,30 @@ rough year so far. I've only read two true great works: {{ gibsons }} {{
 neuromancer }} and {{ falls }} {{ i_sexually_identify_as_an_attack_helicopter
 }}. So it was the right time to read {{ this_book }}.
 
+The story takes place in the Ulubis star system, part of the Mercatoria
+Empire, made up of hundreds of species including humans. The largest planet in
+the Ulubis system is Nasqueron, and like almost every other gas giant in the
+galaxy, it is inhabited by the Dwellers. They are an alien species that is
+billions of years old, has extremely advanced technology, and is completely
+isolationist. Or almost completely. There are just a handful planets where
+they allow outsiders, called "Slow Seers", and Nasqueron is one of them.
+
+What drives the action in this story is the invasion of Ulubis by the tyrant
+Archimandrite Luseferous. He has heard rumor of a secrete Dweller wormhole
+network, and that the key to it is on Nasqueron. This causes the Mercatoria to
+draft Fassin Taak, a slow seer, to try to find the key before Luseferous.
+
 ### Leaving the Culture
 
-{{ this_book }}
+{{ this_book }} is **not** the Culture. There are no Minds: AI is anathema,
+hunted down and slaughtered. There is no convenient faster-than-light travel:
+ships power around crushing their occupants under high-thrust, wormholes are
+the only way between systems and the first thing destroyed in an attack. And
+there is no safety-net: evil people have great power, entire habitats are
+wiped out.
+
+But the story is _unmistakably_ {{ banksian }}. There is a sadistic ruler
+whose atrocities {{ the_author }} delights in detailing. There are alien
+stand-ins for the British Empire. There is an obsession with hedonism in life
+and cruelty in death. The is a high-stakes quest for a mysterious item that
+only shows that history is too large for any one person.
