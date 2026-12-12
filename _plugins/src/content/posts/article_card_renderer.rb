@@ -13,7 +13,7 @@ module Jekyll
     # - extract_data: returns a frozen hash of raw card data (no HTML)
     # - render: returns the full HTML card string
     class ArticleCardRenderer
-      # The card image's width, held by `make check-images`. Beside the text
+      # The card image's width, held by `just check-images`. Beside the text
       # it is the 180px image column ($card-image-width) minus 0.2em padding
       # on each side. Stacked, it fills the card: the window less the
       # 1rem page padding on each side. A card list goes beside the text

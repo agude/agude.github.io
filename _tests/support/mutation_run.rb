@@ -3,7 +3,7 @@
 require 'fileutils'
 require 'tmpdir'
 
-# Setup for a `make test-mutations` run: the Minitest seed that fixes test
+# Setup for a `just test-mutations` run: the Minitest seed that fixes test
 # order, and a scratch copy of the checkout that Mutant runs in. Mutant and
 # the mutated code write relative to the working directory, so a run in the
 # checkout could leave files there (a mutant that makes the image manifest
@@ -14,7 +14,7 @@ module MutationRun
   # starts with no session files; the runner copies its own session back.
   COPY_EXCLUDES = %w[.git .worktrees .mutant .jekyll-cache _site _coverage vendor].freeze
 
-  # The seed from MUTATION_SEED, which the Makefile sets (default 1). Raises
+  # The seed from MUTATION_SEED, which _bin/run_mutations.rb sets (default 1). Raises
   # ArgumentError when it is missing or is not a non-negative integer.
   def self.seed(env = ENV)
     raw = env.fetch('MUTATION_SEED') { raise ArgumentError, 'MUTATION_SEED is not set' }

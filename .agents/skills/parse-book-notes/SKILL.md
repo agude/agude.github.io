@@ -36,7 +36,7 @@ means.
 6. Draft with every generated author variant. After the prose is complete,
    remove only capture variants the prose does not use.
 7. Check the remaining names, titles, and variable names. Run
-   `make check-liquid` after inserting or pruning captures.
+   `just check-liquid` after inserting or pruning captures.
 
 Run the scripts from `.agents/skills/parse-book-notes/`. Every reference value
 accepts `NAME` or `NAME=variable_name`. Use an explicit variable name for a
@@ -163,7 +163,7 @@ The script refuses a file with nested capture blocks: it names the file on
 stderr, leaves it unchanged, and exits non-zero.
 
 Remove only variants confirmed unused by the completed prose, then run
-`make check-liquid`.
+`just check-liquid`.
 
 ## Other reference types
 
@@ -204,4 +204,4 @@ than guessing.
 
 Return the generated blocks and identify every unresolved spelling, identity,
 or capture-name choice. Before publishing the completed review, run
-`make check-links && make check-refs && make check-liquid`.
+`just check-links && just check-refs && just check-liquid`.

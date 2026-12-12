@@ -13,7 +13,7 @@ description: >
 
 Use this skill to locate the authoritative implementation notes, policy
 guides, tests, and verification commands for the alexgude.com Jekyll site.
-The site runs Jekyll in Docker. Run site operations through `make`; do not run
+The site runs Jekyll in Docker. Run site operations through `just`; do not run
 `jekyll` or `bundle` directly.
 
 ## Start with the relevant source of truth
@@ -47,18 +47,18 @@ the code:
 List all tagged objects:
 
 ```text
-make doc-index
-make doc-index QUERY='has_tag?(:gotcha)'
+just doc-index
+just doc-index 'has_tag?(:gotcha)'
 ```
 
 Display one object’s full docstring:
 
 ```text
-make doc-show OBJ=Jekyll::Books::Core::BookLinkResolver
-make doc-show OBJ='Jekyll::Books::Core::BookLinkResolver#resolve'
+just doc-show Jekyll::Books::Core::BookLinkResolver
+just doc-show 'Jekyll::Books::Core::BookLinkResolver#resolve'
 ```
 
-For a top-level method, use `OBJ='#method_name'`. A constant, class method, or
+For a top-level method, use `'#method_name'`. A constant, class method, or
 instance method can be passed by its full object path. Reading the source file
 reported by the index is equivalent when that is easier.
 
@@ -190,7 +190,7 @@ Read the named exemplar before modifying the corresponding subsystem:
   commit it created, never by stash position, and leaves the stash with
   recovery commands when the restore fails. `_scripts/tests/test_pre_commit.py`
   runs it in a temporary repository with stub `docker` and `uv` executables;
-  run it with `make test-scripts` after any hook change.
+  run it with `just test-python` after any hook change.
 - **CI gates**: `_bin/check_*` scripts run as real subprocesses against
   throwaway fixture directories. The header of
   `_tests/bin/bin_script_helper.rb` documents the fixture builders and test
@@ -254,31 +254,12 @@ affected code. Do not add implementation documentation to `references/`.
 
 ## Verification
 
-Run commands from the repository root. `make verify` runs everything that
-gates a merge; the other commands run parts of it:
-
-| Command                                     | Checks                                                                                                                          |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `make verify`                               | Everything below that gates a merge: source checks, one build, and every check on that build.                                   |
-| `make check-source`                         | Both linters, both test suites, and the reference-link, strict-Liquid, and AT Protocol checks.                                  |
-| `make check-built`                          | Every built-site check on the existing `_site`, without rebuilding it.                                                          |
-| `make test`                                 | All Ruby tests in `_tests/`.                                                                                                    |
-| `make test TEST=_tests/src/path/to/test.rb` | One Ruby test file.                                                                                                             |
-| `make check-links`                          | Builds the site, then runs html-proofer for broken links, missing images, and empty `alt` attributes.                           |
-| `make check-html`                           | Builds the site, then fails on a site with no HTML, a page without a doctype, or leaked front matter.                           |
-| `make check-feeds`                          | Builds the site, then fails on a missing, malformed, or empty feed.                                                             |
-| `make check-refs`                           | Finds undefined, duplicate, and orphaned Markdown reference links.                                                              |
-| `make check-liquid`                         | Renders documents with strict Liquid checking.                                                                                  |
-| `make check-images`                         | Builds the site and measures image slots in headless Chromium; fails on `srcset` images that do not fit their slot.             |
-| `make check-colors`                         | Builds the site and loads every page in light and dark schemes in headless Chromium; checks scheme switching and text contrast. |
-| `make check`                                | Alias for `make check-links`; it does not run the other content checks.                                                         |
-| `make lint`                                 | Runs the repository lint checks.                                                                                                |
-| `make format-md`                            | Formats every Markdown file in the repository. Do not use it to format a change; it rewrites unrelated files.                   |
-| `make prettier FILE.md ...`                 | Formats the named Markdown files with Prettier.                                                                                 |
+`just check` runs everything that gates a merge. Run `just` to list the recipes
+for its parts and for focused tests.
 
 For a content or plugin change, run the targeted test first and then the
 checks that cover the changed behavior. Do not merge a branch straight into
-`main`. Open a pull request, or run `make verify` locally before merging.
+`main`. Open a pull request, or run `just check` locally before merging.
 These checks must run before the change can publish.
 
 The AT Protocol publish step runs on `main` only. Its PDS is the state store;

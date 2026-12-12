@@ -16,12 +16,12 @@ visual_book_ranker.html
 _coverage
 .mutant/
 
-# Profiling output: make profile writes Liquid profiles here, and ad hoc
+# Profiling output: just profile writes Liquid profiles here, and ad hoc
 # stackprof runs write CPU dumps
 /_profile/
 *.dump
 
-# mutmut (make test-mutations-scripts): symlinks that let publish.py and the
+# mutmut (just test-mutations-python): symlinks that let publish.py and the
 # workflow test find repo files from _scripts/mutants/, plus mutmut's output
 /_scripts/_config.yml
 /_scripts/.github
@@ -49,7 +49,7 @@ _site
 _data/standard_site.json
 .lycheecache
 
-# Make stamp files
+# Left in older checkouts by the Makefile that the justfile replaced
 .prettier-image.stamp
 .jekyll-image.stamp
 

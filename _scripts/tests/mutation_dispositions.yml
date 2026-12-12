@@ -1,5 +1,5 @@
 # Surviving mutmut mutants of atproto/publish.py that are accepted, with the
-# reason for each. `make test-mutations-scripts` runs
+# reason for each. `just test-mutations-python` runs
 # ci/check_mutation_dispositions.py after mutmut. For every function listed
 # under `functions`, the check fails on:
 #   - a surviving mutant that is not listed under `survivors` (unlisted);

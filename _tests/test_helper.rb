@@ -3,7 +3,7 @@
 # Shared test helper, required by every test under _tests/. Provides mock
 # Jekyll objects (MockDocument, MockSite, MockCollection) and factory methods
 # (create_context, create_site, create_doc — see their docstrings via
-# `make doc-show OBJ=<method>`).
+# `just doc-show <method>`).
 #
 # Tests mirror _plugins/src/ exactly:
 #   _plugins/src/content/books/lists/by_year_finder.rb
@@ -15,10 +15,10 @@
 # scripts as subprocesses against fixture directories rather than loading
 # them — see the header of _tests/bin/bin_script_helper.rb.
 #
-# Run tests: `make test` (all) or `make test TEST=_tests/src/path/to/test.rb`.
+# Run tests: `just test` (all) or `just test-ruby _tests/src/path/to/test.rb`.
 #
-# Coverage is a report, not a gate: `make test-cov` and `make test-summary` set
-# COVERAGE, and SimpleCov then writes to _coverage/. Mutant workers skip
+# Coverage is a report, not a gate: `just coverage` sets COVERAGE, and SimpleCov
+# then writes to _coverage/. Mutant workers skip
 # Minitest autorun because Mutant runs and reports each selected test itself.
 #
 # A clean run prints nothing but progress dots and the result line. If you

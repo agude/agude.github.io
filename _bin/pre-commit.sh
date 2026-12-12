@@ -228,10 +228,10 @@ if [ ${#STAGED_PY_FILES[@]} -gt 0 ]; then
 
   # Ruff lives in the _scripts uv project; --project makes it resolvable from
   # the repo root, and its pyproject.toml supplies the config for every path.
-  uv run --project _scripts ruff check --fix "${STAGED_PY_FILES[@]}"
+  uv run --locked --project _scripts ruff check --fix "${STAGED_PY_FILES[@]}"
   RUFF_CHECK_EXIT=$?
 
-  uv run --project _scripts ruff format "${STAGED_PY_FILES[@]}"
+  uv run --locked --project _scripts ruff format "${STAGED_PY_FILES[@]}"
   RUFF_FORMAT_EXIT=$?
 
   restage "${STAGED_PY_FILES[@]}"

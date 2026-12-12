@@ -162,12 +162,12 @@ Wikidata item.
 
 ## Validate and report
 
-Run `make check-liquid` after the stub and supporting pages are complete. It
+Run `just check-liquid` after the stub and supporting pages are complete. It
 renders the generated Liquid without requiring a finished review. Before
 publishing the completed review and cover image, run all content gates:
 
 ```bash
-make check-links && make check-refs && make check-liquid
+just check-links && just check-refs && just check-liquid
 ```
 
 Report the file and supporting pages created, the QID and metadata added, and

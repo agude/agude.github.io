@@ -1,6 +1,6 @@
 """Tests for _bin/check_built.sh, which runs the checks on a built site.
 
-The script runs in a scratch checkout with stub `ruby` and `uv` commands that
+The script runs in a scratch checkout with stub `bundle` and `uv` commands that
 record their arguments, so these tests cover what the script adds: which
 checks run, what they are given, and how failures are reported. Each check has
 its own tests. They run on the host so that they cover macOS's Bash 3.2.
@@ -38,17 +38,19 @@ class Checkout:
         self.log = root / "commands.log"
         (self.root / "_bin").mkdir(parents=True)
         (self.root / "_scripts").mkdir()
-        shutil.copy(SCRIPT, self.root / "_bin")
+        for name in (SCRIPT.name, "run_ruby.sh"):
+            shutil.copy(SCRIPT.with_name(name), self.root / "_bin")
+        shutil.copy(REPO_ROOT / "justfile", self.root)
         self.add_site("_site")
         stubs = root / "stubs"
         stubs.mkdir()
-        for name in ("ruby", "uv"):
+        for name in ("bundle", "uv"):
             (stubs / name).write_text(STUB)
             (stubs / name).chmod(0o755)
         self.env = {key: value for key, value in os.environ.items() if key != "CI"}
         self.env.update(
             PATH=f"{stubs}{os.pathsep}{os.environ['PATH']}",
-            RUBY_RUN="ruby -W0",
+            RUBY_MODE="native",
             STUB_LOG=str(self.log),
         )
 
@@ -184,7 +186,7 @@ def test_ci_checks_both_builds_around_the_publish_step(checkout: Checkout) -> No
     runs = []
     for index, step in enumerate(steps):
         command = step.get("run", "")
-        if "check_built.sh" not in command:
+        if "just check-built" not in command:
             continue
         for expression, value in values.items():
             command = command.replace(expression, value)

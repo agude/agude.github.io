@@ -5,7 +5,7 @@ require 'tmpdir'
 require_relative '../test_helper'
 require_relative 'mutation_run'
 
-# Covers the seed and scratch-copy setup of `make test-mutations`.
+# Covers the seed and scratch-copy setup of `just test-mutations`.
 class TestMutationRun < Minitest::Test
   def test_seed_reads_a_non_negative_integer
     assert_equal 7, MutationRun.seed({ 'MUTATION_SEED' => '7' })

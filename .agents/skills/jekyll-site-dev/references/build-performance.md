@@ -52,21 +52,19 @@ Check this section before proposing a compression change.
 
 ## Conversion caches and full startup renders (D9)
 
-`make build`, `make serve`, `make serve-drafts`, and `make serve-profile`
+`just build`, `just serve`, `just serve --drafts`, and `just profile`
 retain conversion caches in separate directories under `.jekyll-cache/`:
 `production`, `serve`, `serve-drafts`, and `profile`.
 
 Before Jekyll starts, `_bin/prepare_build.rb` removes `_site` and
-`.jekyll-metadata`. Each target calls it as the first command of its own
-recipe, not as a shared prerequisite: make runs a prerequisite once per
-invocation, so `make build serve` would prepare only `production`.
-`test_one_make_invocation_prepares_every_mode_before_its_jekyll_command`
-checks this with `make -n`. Every invocation starts with a full render,
-including preview targets that use incremental rendering while the server
-runs.
-`make check-links` therefore checks fresh output. CI still builds from its
-fresh checkout; the workflow does not restore site conversion caches.
-`make clean` remains a full reset of output, all conversion caches, and
+`.jekyll-metadata`. Each recipe calls it immediately before Jekyll, with the
+mode whose overlay Jekyll reads; `_scripts/tests/test_just.py` checks this.
+Every invocation starts with a full render, including previews that use
+incremental rendering while the server runs.
+`just check-links` therefore checks fresh output. CI builds from a fresh
+checkout and restores no conversion cache; its second build on `main` reuses
+the conversions of the first.
+`just clean` remains a full reset of output, all conversion caches, and
 incremental metadata.
 
 The preparer hashes paths and contents of `Gemfile.lock`, `Dockerfile`,
@@ -75,11 +73,11 @@ A changed fingerprint removes that mode's cache before reuse. Adding or
 deleting a config or plugin also invalidates it. The generated YAML overlays
 select `cache_dir`; Jekyll 4.4.1 rejects a `--cache-dir` command-line option.
 Fingerprints and overlays live beside the cache directories and disappear
-with `make clean`. The caches cannot serve stale cross-document output:
+with `just clean`. The caches cannot serve stale cross-document output:
 Jekyll's disk cache holds only its config hash and Markdown conversions keyed
 by input, and no plugin uses `Jekyll::Cache`. Targets that build with the
 default config (`check-liquid`, `check-refs`) write the same input-keyed
-entries to `.jekyll-cache/Jekyll/`, which only `make clean` removes. Ordinary
+entries to `.jekyll-cache/Jekyll/`, which only `just clean` removes. Ordinary
 content changes preserve conversions, whose keys include their rendered
 Markdown input; plugins and related lists still run for every page at
 startup.
@@ -127,10 +125,10 @@ D9_PREVIEW_ONLY
 {% endif %}
 ```
 
-1. Run `make build`. Confirm Beta's backlinks name Alpha and its related
+1. Run `just build`. Confirm Beta's backlinks name Alpha and its related
    card shows rating 4. Write a sentinel file inside
    `.jekyll-cache/production/`.
-2. Rename Alpha in its front matter; run `make build` again. Confirm Beta's
+2. Rename Alpha in its front matter; run `just build` again. Confirm Beta's
    HTML and Markdown backlinks use the new title and the sentinel survives.
 3. Change Alpha's rating to 5 and build again. Confirm Beta's related card
    shows 5, no longer shows 4, and the sentinel survives.
@@ -139,23 +137,24 @@ D9_PREVIEW_ONLY
    to HTML output. Build again. Confirm the sentinel is removed and every
    recorded HTML page contains the marker. Remove the plugin and build again.
 5. Seed the production sentinel again. Write `_site/obsolete.txt`, then run
-   `make serve-drafts` to its server-address message. Confirm the draft
+   `just serve --drafts` to its server-address message. Confirm the draft
    exists, output contains only `D9_PREVIEW_ONLY`, obsolete output is gone,
    and the production sentinel survives. Stop the server.
 6. Seed a sentinel inside `.jekyll-cache/serve-drafts/`. Rename Alpha again,
-   add obsolete output, and restart `make serve-drafts`. Confirm Beta's
+   add obsolete output, and restart `just serve --drafts`. Confirm Beta's
    backlink reflects the new title, obsolete output is gone, and the draft
    cache sentinel survives. This checks a full initial render with warm
    conversions and saved incremental metadata. Stop the server.
-7. Run `make build` again. Confirm the draft is absent, only
+7. Run `just build` again. Confirm the draft is absent, only
    `D9_PRODUCTION_ONLY` appears, and both mode sentinels survive.
-8. Run `make serve`. Confirm drafts are absent, only `D9_PREVIEW_ONLY`
+8. Run `just serve`. Confirm drafts are absent, only `D9_PREVIEW_ONLY`
    appears, and the other modes' sentinels survive. Stop the server.
-9. Run `make clean`. Confirm `_site`, `.jekyll-cache`, and `.jekyll-metadata`
+9. Run `just clean`. Confirm `_site`, `.jekyll-cache`, and `.jekyll-metadata`
    are gone.
 
-All nine checks passed on 2026-10-17. The temporary fixture used the real
-Makefile and plugins; each build and server ran in its own Docker process.
+All nine checks passed on 2026-10-17, with the Make targets that the `just`
+recipes replaced. The temporary fixture used the real
+plugins; each build and server ran in its own Docker process.
 `_tests/bin/test_prepare_build.rb` additionally checks dependency edits with
 unchanged mtimes, added/deleted inputs, mode separation, content-only edits,
 generated overlays, output removal, and invalid mode rejection.

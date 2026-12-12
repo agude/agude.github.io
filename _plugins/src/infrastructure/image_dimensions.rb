@@ -26,7 +26,7 @@ module Jekyll
     # Sizes are memoized per path for one build, because a cover appears on
     # many pages (its book, cards, previews). The memo is cleared when the
     # site resets, before generators run, so neither ImageDerivatives nor a
-    # page in a `make serve` rebuild reuses a stale size.
+    # page in a `just serve` rebuild reuses a stale size.
     #
     # @validator An image file that is unreadable, in an unsupported format,
     #   truncated before its size, or zero pixels wide or high, and an SVG

@@ -3,7 +3,7 @@
 require_relative '../test_helper'
 require_relative 'property_test_suites'
 
-# Covers the Mutant subject-count guard used by `make test-mutations`.
+# Covers the Mutant subject-count guard used by `just test-mutations`.
 class TestPropertyTestSuites < Minitest::Test
   def test_every_suite_declares_a_subject_count
     assert_equal PropertyTestSuites::SUITES.keys.sort, PropertyTestSuites::DECLARED_SUBJECT_COUNTS.keys.sort

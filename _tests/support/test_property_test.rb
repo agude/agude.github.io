@@ -28,7 +28,7 @@ class TestPropertyTest < Minitest::Test
   end
 
   def expected_replay(seed, cases)
-    "make test-properties TARGET=<suite> FILTER=#{name} SEED=#{seed} CASES=#{cases}"
+    "just test-properties <suite> --filter #{name} --seed #{seed} --cases #{cases}"
   end
 
   # Clears the PROPERTY_* variables for the block, then restores them.
@@ -58,7 +58,7 @@ class TestPropertyTest < Minitest::Test
     with_property_env do
       error, seen = failing_run(SEED)
       successful = seen.index(BAD_VALUE)
-      assert_includes error.message, "SEED=#{SEED} CASES=#{successful + 1}"
+      assert_includes error.message, "--seed #{SEED} --cases #{successful + 1}"
 
       replayed = []
       run_seeded_property(INPUT, seed: SEED, runs: successful) { |value| replayed << value }
@@ -84,7 +84,7 @@ class TestPropertyTest < Minitest::Test
       assert_operator successful, :>=, 1, 'override seed must fail after at least one successful run'
       assert_includes error.message, "[property seed=#{OTHER_SEED}]"
       assert_includes error.message.lines.map(&:chomp), expected_replay(OTHER_SEED, successful + 1)
-      refute_includes error.message, "SEED=#{SEED} "
+      refute_includes error.message, "--seed #{SEED} "
     end
   end
 
@@ -92,7 +92,7 @@ class TestPropertyTest < Minitest::Test
     with_property_env('PROPERTY_TARGET' => 'link-cache') do
       error, = failing_run(SEED)
 
-      assert_includes error.message.lines.map(&:chomp).join, 'make test-properties TARGET=link-cache FILTER='
+      assert_includes error.message.lines.map(&:chomp).join, 'just test-properties link-cache --filter '
     end
   end
 

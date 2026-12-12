@@ -1,16 +1,39 @@
 #!/usr/bin/env bash
+# Compare this checkout's production output with another revision's.
+#
+#   _bin/golden.sh REF [--edges] [--standard-site]
+#
+# Both trees are built with the same site.time, because the feeds and the
+# sidebar show it, and with fresh caches. Every output byte is compared. The
+# script prints each missing, extra, and changed path, and exits nonzero if
+# there is one or if a build fails.
+#
+# --edges adds the content in _bin/golden_edges/ and builds drafts, future, and
+# unpublished documents. --standard-site adds a publication map that names a
+# post and a book review.
+#
+# REF needs only a Dockerfile, .ruby-version, and Gemfile.lock, so revisions
+# from before the justfile work too.
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-make_command=$1
-: "${BASE:?Use make golden BASE=<ref>}"
-case ${STANDARD_SITE:-0} in
-    0|1) ;;
-    *) echo 'Use STANDARD_SITE=0 or STANDARD_SITE=1.' >&2; exit 2 ;;
-esac
-case ${EDGES:-0} in
-    0|1) ;;
-    *) echo 'Use EDGES=0 or EDGES=1.' >&2; exit 2 ;;
-esac
+ref=""
+edges=false
+standard_site=false
+for argument in "$@"; do
+    case $argument in
+        --edges) edges=true ;;
+        --standard-site) standard_site=true ;;
+        -*) echo "ERROR: unknown option '$argument'. Use --edges or --standard-site." >&2; exit 2 ;;
+        *)
+            [[ -z $ref ]] || { echo 'ERROR: name one revision.' >&2; exit 2; }
+            ref=$argument
+            ;;
+    esac
+done
+[[ -n $ref ]] || { echo 'Usage: just golden REF [--edges] [--standard-site]' >&2; exit 2; }
+git rev-parse --verify --quiet "$ref^{commit}" > /dev/null ||
+    { echo "ERROR: no such revision: $ref" >&2; exit 2; }
 
 root=$(pwd -P)
 mkdir -p .jekyll-cache
@@ -21,7 +44,7 @@ trap 'exit 143' TERM
 
 base="$scratch/base"
 mkdir "$base"
-git archive --format=tar -- "$BASE" | tar -x -C "$base"
+git archive --format=tar "$ref" | tar -x -C "$base"
 # Git archives give every file the commit time. jekyll-sitemap reads PDF mtimes.
 find "$base" -type f -name '*.pdf' -print0 | while IFS= read -r -d '' pdf; do
     working_pdf="$root/${pdf#"$base/"}"
@@ -32,9 +55,11 @@ build_time=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 render() (
     cd "$1"
     cache=$2
+    mounts=()
+    build_options=()
     mkdir -p .jekyll-cache "$cache"
     printf 'time: "%s"\n' "$build_time" > "$cache/golden.yml"
-    if [[ ${STANDARD_SITE:-0} == 1 ]]; then
+    if [[ $standard_site == true ]]; then
         # Docker needs a mount point in the read-only source. Stage the data so
         # a local publish map survives and Jekyll still reads its configured path.
         if [[ ! -d _data ]]; then
@@ -45,8 +70,10 @@ render() (
         cp -R _data/. "$cache/_data/"
         rm -f "$cache/_data/standard_site.json"
         cp "$root/_bin/golden_standard_site.json" "$cache/_data/standard_site.json"
+        mounts+=(--volume "$cache/_data:/workspace/_data:ro")
     fi
-    if [[ ${EDGES:-0} == 1 ]]; then
+    if [[ $edges == true ]]; then
+        build_options+=(--drafts --future --unpublished)
         for path in _posts _books _drafts books/authors books/series; do
             staged="$cache/edges/$path"
             mkdir -p "$staged"
@@ -56,10 +83,22 @@ render() (
                 # This existing draft references a deleted SVG and cannot build with --drafts.
                 rm -f "$staged/2018-10-23-my_sons_colors.md"
             fi
+            mounts+=(--volume "$staged:/workspace/$path:ro")
         done
     fi
-    "$make_command" --no-print-directory -f Makefile -f "$root/_bin/golden.mk" \
-        golden-render "PWD=$PWD" "GOLDEN_CACHE=$cache" "EDGES=${EDGES:-0}"
+    # Build each tree's own image, untagged: a revision with other dependencies
+    # must not replace the image of this checkout.
+    image=$("$root/_bin/build_image.sh" --source "$1" ruby)
+    echo "Golden source: $1" >&2
+    if ! docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp --env JEKYLL_ENV=production \
+        --volume "$1:/workspace:ro" --workdir /workspace ${mounts[@]+"${mounts[@]}"} \
+        --volume "$cache:/workspace/.jekyll-cache" "$image" \
+        bundle exec jekyll build --config _config.yml,.jekyll-cache/golden.yml \
+        ${build_options[@]+"${build_options[@]}"} --destination .jekyll-cache/site \
+        > "$cache/build.log" 2>&1; then
+        cat "$cache/build.log" >&2
+        exit 1
+    fi
 )
 
 render "$base" "$scratch/before"

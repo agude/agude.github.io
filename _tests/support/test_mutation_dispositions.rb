@@ -4,7 +4,7 @@ require 'tmpdir'
 require_relative '../test_helper'
 require_relative 'mutation_dispositions'
 
-# Covers how `make test-mutations` matches Mutant survivors to dispositions.
+# Covers how `just test-mutations` matches Mutant survivors to dispositions.
 class TestMutationDispositions < Minitest::Test
   SUBJECT = 'Jekyll::Infrastructure::HtmlAttributes.remove'
   SOURCE = "def self.remove(tag, name)\n  tag\nend"

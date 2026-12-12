@@ -1,6 +1,6 @@
 """Tests for the browser-free parts of ci/check_color_scheme.py.
 
-The browser readings themselves run in `make check-colors`; these tests
+The browser readings themselves run in `just check-colors`; these tests
 cover which pages are read and how readings become failures.
 """
 

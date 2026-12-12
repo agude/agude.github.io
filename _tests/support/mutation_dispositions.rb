@@ -6,7 +6,7 @@ require 'yaml'
 require 'zlib'
 require_relative 'property_test_suites'
 
-# Decides whether a `make test-mutations` run passes. Mutant leaves a mutant
+# Decides whether a `just test-mutations` run passes. Mutant leaves a mutant
 # alive when no test fails on it; a run passes only when every alive mutant is
 # listed in mutation_dispositions.yml with a reason.
 #

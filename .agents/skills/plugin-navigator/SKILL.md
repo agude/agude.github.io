@@ -127,8 +127,8 @@ plugin file.
 ## When changing a plugin
 
 1. Run `test-for-plugin` before editing to locate every existing test, and
-   `make doc-show OBJ=<Class>` to read the class's tagged docs (`@gotcha`,
-   `@validator`, `@pattern`, `@pipeline`). `make doc-index` lists every tagged
+   `just doc-show <Class>` to read the class's tagged docs (`@gotcha`,
+   `@validator`, `@pattern`, `@pipeline`). `just doc-index` lists every tagged
    object.
 2. Add or update a test in the same relative directory. Use
    `test_<name>.rb` for the primary test or `test_<name>_<purpose>.rb` for a
@@ -136,7 +136,7 @@ plugin file.
 3. Run each affected test through the repository task runner:
 
    ```bash
-   make test TEST=_tests/src/path/to/test_file.rb
+   just test-ruby _tests/src/path/to/test_file.rb
    ```
 
 4. Run `coverage-stats --list-missing` and `orphan-tests` when changing file

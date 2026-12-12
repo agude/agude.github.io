@@ -20,8 +20,8 @@
 # Every named check runs even if an earlier one fails, and the last line names
 # the failures. The script never builds, publishes, or changes the site.
 #
-# RUBY_RUN is the command that runs a Ruby script. Make sets it to a `docker
-# run` command that mounts this checkout, so DIR must be inside the checkout.
+# The Ruby checks run through _bin/run_ruby.sh, which may mount only this
+# checkout in a container, so DIR must be inside the checkout.
 # Tests: _scripts/tests/test_check_built.py.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
@@ -79,15 +79,13 @@ case "$site_path" in
 esac
 
 run_ruby() {
-  # RUBY_RUN is a command with arguments, so it must split into words.
-  # shellcheck disable=SC2086
-  ${RUBY_RUN:-bundle exec ruby} "$@"
+  _bin/run_ruby.sh bundle exec ruby "$@"
 }
 
 run_publication() {
   local arguments=(--posts-dir ../_posts --books-dir ../_books --site-dir "$site_path")
   [ -z "$site_time" ] || arguments+=(--site-time "$site_time")
-  (cd _scripts && uv run python atproto/publish.py validate "${arguments[@]}")
+  (cd _scripts && uv run --locked python atproto/publish.py validate "${arguments[@]}")
 }
 
 # Install Chromium once, before the first browser check. GitHub's runners also
@@ -97,7 +95,7 @@ install_browser() {
   if [ -z "$browser_status" ]; then
     local options=(--only-shell)
     [ -z "${CI:-}" ] || options+=(--with-deps)
-    (cd _scripts && uv run --group browser playwright install "${options[@]}" chromium)
+    (cd _scripts && uv run --locked --group browser playwright install "${options[@]}" chromium)
     browser_status=$?
   fi
   return "$browser_status"
@@ -105,7 +103,7 @@ install_browser() {
 
 run_browser_check() {
   install_browser &&
-    (cd _scripts && uv run --group browser python "ci/$1" "$site_path" --baseurl "$baseurl")
+    (cd _scripts && uv run --locked --group browser python "ci/$1" "$site_path" --baseurl "$baseurl")
 }
 
 run_check() {

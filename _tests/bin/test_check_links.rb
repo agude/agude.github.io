@@ -101,7 +101,7 @@ class TestCheckLinks < Minitest::Test
   end
 
   def test_livereload_script_is_not_fetched
-    # `make serve` injects /livereload.js, which does not exist on disk.
+    # `just serve` injects /livereload.js, which does not exist on disk.
     in_fixture_dir do |dir|
       valid_site(dir, body: '<script src="/livereload.js?snipver=1"></script>')
 
