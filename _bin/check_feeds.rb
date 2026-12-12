@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
-# Validate each declared feed in _site/: it must exist, start with an XML
+# Validate each declared feed in the site at ARGV[0] (default _site): it must
+# exist, start with an XML
 # declaration (not raw Liquid/HTML), parse as XML, have an Atom <feed> root,
 # and contain entries. The list is declared rather than discovered, so a
 # feed that stops being generated fails the check instead of dropping out of
 # it.
 require 'rexml'
 
-EXPECTED_FEEDS = %w[_site/feed.xml _site/feed/books.xml].freeze
+SITE_DIR = ARGV.fetch(0, '_site')
+EXPECTED_FEEDS = %w[feed.xml feed/books.xml].map { |feed| File.join(SITE_DIR, feed) }.freeze
 ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom'
 
 def check_feed(path)

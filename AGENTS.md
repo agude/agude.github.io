@@ -118,42 +118,35 @@ directory.
 
 ### Content checks
 
-**No single command runs every check.** `make check` is only an alias for
-`check-links`. The suite is five separate commands, and each catches a class
-the others are blind to:
+**Run `make verify` before merging.** It runs the source checks, builds the
+site once, and runs every check on that build. It needs no credentials and
+publishes nothing. `uv` must be on the host.
 
-- **`make check-links`** — builds the site, then runs html-proofer over
-  `_site/` for broken links, missing images, and empty `alt`, plus two
-  custom checks in `_bin/`: heading outline (one `<h1>`, no skipped levels),
-  raw TeX left unconverted in page text, and Subresource Integrity on
-  external scripts and stylesheets.
-- **`make check-html`** — builds the site, then fails on a site with no HTML,
-  a page without a doctype, or leaked front matter.
-- **`make check-feeds`** — builds the site, then fails on a feed that is
-  missing, malformed, or empty.
-- **`make check-refs`** — markdown reference links: undefined `[text][id]`,
-  duplicate `[id]:`, orphaned `[id]:`. All three fail the build.
-- **`make check-liquid`** — strict-Liquid render of every document.
+- **`make check-source`**: both linters, both test suites, and the checks that
+  read source files:
+  - `make check-refs`: undefined `[text][id]`, duplicate `[id]:`, and orphaned
+    `[id]:` reference links.
+  - `make check-liquid`: a strict-Liquid render of every document.
+  - `make check-publish`: every post and book review can be published to
+    AT Protocol.
+- **`make check-built`**: every check on an existing build, without rebuilding
+  it. Set `SITE_DIR=<dir>` to check a build other than `_site`. All of the
+  checks run even if one fails, and the last line names the failures.
 
-`make check-images` is a sixth, layout-level check: it builds the site and
-measures every image slot in headless Chromium, failing when a `srcset`
-image's `sizes` or candidate widths do not fit the slot, or when a page's
-Largest Contentful Paint element is a lazy image. CI runs it; run it
-locally after changing image CSS, layouts, or `image_derivatives`. It needs
-`uv` on the host.
+`_bin/check_built.sh` defines the built-site checks, and CI calls the same
+script. Its header describes each one. To build the site and run one of them,
+use `make check-links`, `check-html`, `check-feeds`, `check-images`, or
+`check-colors`. Run `check-images` after changing image CSS, layouts, or
+`image_derivatives`, and `check-colors` after changing colors or
+`color-scheme`. `make check` is only an alias for `check-links`.
 
-`make check-colors` is a seventh, also browser-based: it loads every page in
-the light and dark color schemes. It checks that computed colors switch
-and that text clears the contrast minimum on its paired backgrounds.
-Three light-mode pairs retain their existing lower thresholds. CI runs this
-check. Run it locally after changing colors or `color-scheme`.
+No check replaces another: the header of `_bin/check_reference_links.rb`
+explains what the rendered-site checks cannot see.
 
-Why they do not overlap: the header of `_bin/check_reference_links.rb`.
-
-`make check-links`, `make check-html`, `make check-feeds`,
-`make check-images`, and `make check-colors` run `make build`, which replaces `_site`. A running `make serve` then serves the
-production build, with production URLs, until it regenerates. Run production
-checks in a separate worktree while a preview is running.
+`make verify` and the single built-site checks run `make build`, which
+replaces `_site`. A running `make serve` then serves the production build, with
+production URLs, until it regenerates. Run production checks in a separate
+worktree while a preview is running.
 
 ## Architecture Map
 
@@ -205,7 +198,7 @@ checks in a separate worktree while a preview is running.
   prose rewrap, kramdown swallowed the second, and the live page rendered a
   bare Wikipedia URL in the middle of a paragraph. Before merging, either push
   the branch and let its CI run pass (a PR shows that run), or run
-  `make check-links check-html check-feeds check-refs check-liquid` locally.
+  `make verify` locally.
 
 ## Development Rules
 

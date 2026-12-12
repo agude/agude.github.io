@@ -12,15 +12,9 @@
 #      what a merge would publish. No secrets: it reads public records
 #      from bsky.social and refuses every write. Blocking, so a
 #      bsky.social outage fails branch CI; rerun the job.
-#   7. Build, then six site gates on every branch: the AT-path cross-check
-#      (validate --site-dir, both directions), HTML structure
-#      (_bin/check_html_structure.rb), feed XML (_bin/check_feeds.rb),
-#      broken links (_bin/check_links.rb), responsive image sizes
-#      (_scripts/ci/check_image_sizes.py), and light/dark color switching
-#      (_scripts/ci/check_color_scheme.py); the last two use headless
-#      Chromium from Playwright. (Only the `test` job's steps run
-#      on every branch; `build` runs everywhere too but `deploy` only runs
-#      for main via the `needs:`/`if:` chain.)
+#   7. Build, then every check in _bin/check_built.sh: publication paths,
+#      HTML structure, feeds, links, responsive images, and colors. All of
+#      them run even if one fails, and the last line names the failures.
 #
 # Main-only steps in the build job (gated on github.ref == refs/heads/main),
 # ordered so PDS records — an external, not-automatically-reversible
@@ -31,9 +25,8 @@
 #      repo secret and a non-empty standard_site.publication_uri (an empty
 #      value is a hard failure — repo rule 5).
 #   9. A second Jekyll build embeds the per-document link tags, then the
-#      first four gates re-run against the artifact that actually deploys.
-#      The rebuild changes only link tags, so the image check is not
-#      re-run.
+#      checks that need no browser re-run against the artifact that
+#      actually deploys.
 #
 # The build job fixes one `time:` before the first build and shares it with
 # both builds (a config overlay), both cross-checks, and publish
@@ -128,8 +121,7 @@ jobs:
       - name: Run script tests
         run: make test-scripts
 
-      # Fast, credential-free subset of the build job's --site-dir
-      # cross-check (keep the two invocations' flags in sync).
+      # Fast, credential-free subset of the build job's publication check.
       - name: Validate posts for AT Protocol publish
         working-directory: _scripts
         run: uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books
@@ -210,38 +202,14 @@ jobs:
         env:
           JEKYLL_ENV: production
 
-      # All five site gates must pass BEFORE the publish step below may
+      # Every built-site check must pass BEFORE the publish step below may
       # write records to the PDS: records are an external,
-      # not-automatically-reversible system. The cross-check is a superset
-      # of the test job's credential-free validate step (keep the two
-      # invocations' flags in sync, except --site-time, which only the
-      # build job has).
-      - name: Cross-check AT record paths against built site
-        working-directory: _scripts
-        run: uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books --site-dir ../_site --site-time "${{ steps.build-time.outputs.value }}"
-
-      - name: Validate HTML structure
-        run: bundle exec ruby _bin/check_html_structure.rb
-
-      - name: Validate feed XML
-        run: bundle exec ruby _bin/check_feeds.rb
-
-      - name: Check for broken links
-        run: bundle exec ruby _bin/check_links.rb
-
-      # Measures every image slot at each CSS breakpoint and density
-      # (`make check-images`).
-      - name: Check responsive image sizes
-        working-directory: _scripts
-        run: |
-          uv run --group browser playwright install --with-deps --only-shell chromium
-          uv run --group browser python ci/check_image_sizes.py ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
-
-      # Loads every page in the light and dark color schemes and fails when
-      # a probed color does not switch (`make check-colors`).
-      - name: Check light and dark color schemes
-        working-directory: _scripts
-        run: uv run --group browser python ci/check_color_scheme.py ../_site --baseurl "${{ steps.pages.outputs.base_path }}"
+      # not-automatically-reversible system. `make verify` runs the same script.
+      - name: Check built site
+        run: >-
+          ./_bin/check_built.sh
+          --baseurl "${{ steps.pages.outputs.base_path }}"
+          --site-time "${{ steps.build-time.outputs.value }}"
 
       - name: Skip superseded commits
         if: github.ref == 'refs/heads/main'
@@ -267,7 +235,9 @@ jobs:
 
       # The first build ran without _data/standard_site.json (publish had
       # not run yet), so main rebuilds to embed the per-document link tags,
-      # then re-runs every site gate against the artifact that deploys.
+      # then re-checks the artifact that deploys. The browser checks are not
+      # repeated: the rebuild should change only link tags, and a flaky browser
+      # failure here would leave published records with no deploy.
       - name: Rebuild with document link tags
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
         run: bundle exec jekyll build --config "_config.yml,$RUNNER_TEMP/build_time.yml" --baseurl "${{ steps.pages.outputs.base_path }}"
@@ -276,11 +246,10 @@ jobs:
 
       - name: Re-check final artifact
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
-        run: |
-          (cd _scripts && uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books --site-dir ../_site --site-time "${{ steps.build-time.outputs.value }}")
-          bundle exec ruby _bin/check_html_structure.rb
-          bundle exec ruby _bin/check_feeds.rb
-          bundle exec ruby _bin/check_links.rb
+        run: >-
+          ./_bin/check_built.sh
+          --site-time "${{ steps.build-time.outputs.value }}"
+          publication html feeds links
 
       - name: Upload artifact
         # Only upload if we are on main (where deployment happens).

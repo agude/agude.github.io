@@ -68,10 +68,10 @@ RANKING_TOOL := _scripts/ranking/elo_calculator.html
 OPEN := $(shell command -v xdg-open 2>/dev/null || command -v open 2>/dev/null)
 
 # Tier 1: Daily drivers
-.PHONY: serve build test test-scripts lint lint-scripts format-scripts clean debug scripts
+.PHONY: serve build verify test test-scripts lint lint-scripts format-scripts clean debug scripts
 
 # Tier 2: Command variants
-.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors doc-index doc-show
+.PHONY: serve-drafts serve-profile test-cov test-summary lint-fix check-links check-html check-feeds check-refs check-liquid check-images check-colors check-built check-source check-publish doc-index doc-show
 
 # Tier 3: Domain operations
 .PHONY: image-build image-rebuild deps-lock hooks-install prettier-image-build prettier-image-rebuild format-md prettier rank
@@ -338,21 +338,36 @@ format-scripts:
 	@cd _scripts && uv run ruff format ..
 	@cd _scripts && uv run ruff check --fix ..
 
-# Build the site and check for broken links/HTML issues.
-check-links: build
-	@echo "Checking generated site for broken links and HTML issues..."
-	@$(DOCKER_RUN) bundle exec ruby _bin/check_links.rb
+# The built-site checks are defined in _bin/check_built.sh, which CI also calls.
+# Ruby runs in Docker; the AT Protocol and browser checks run on the host
+# through uv, because the Jekyll image has neither.
+CHECK_BUILT = RUBY_RUN='$(DOCKER_RUN) bundle exec ruby' bash _bin/check_built.sh
 
-# Build the site and check that Jekyll rendered every page: HTML exists,
-# starts with a doctype, and contains no leaked front matter.
-check-html: build
-	@echo "Checking the structure of generated HTML files..."
-	@$(DOCKER_RUN) bundle exec ruby _bin/check_html_structure.rb
+# Build the site, then run one built-site check. The script's header describes
+# each of them.
+check-links check-html check-feeds check-images check-colors: check-%: build
+	@$(CHECK_BUILT) $*
 
-# Build the site and check that each feed is valid Atom XML with entries.
-check-feeds: build
-	@echo "Checking generated feeds..."
-	@$(DOCKER_RUN) bundle exec ruby _bin/check_feeds.rb
+# Run every built-site check on an existing build, without rebuilding it.
+#   make check-built
+#   make check-built SITE_DIR=.jekyll-cache/other_site
+SITE_DIR ?= _site
+check-built: image-build
+	@$(CHECK_BUILT) --site-dir "$(SITE_DIR)"
+
+# Lint, tests, and the checks that read source files instead of a build.
+check-source: lint lint-scripts test test-scripts check-refs check-liquid check-publish
+
+# Everything to pass before merging: the source checks, one production build,
+# and every check on that build. It needs no credentials and publishes nothing.
+verify: check-source build
+	@$(CHECK_BUILT)
+
+# Check that every post and book review can be published to AT Protocol. Reads
+# source files only; `check_built.sh publication` compares them with a build.
+check-publish:
+	@echo "Validating posts and books for AT Protocol publishing..."
+	@cd _scripts && uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books
 
 # Check markdown reference links: undefined [text][id], duplicate [id]:,
 # and orphaned [id]: definitions. All three fail the build.
@@ -364,25 +379,6 @@ check-refs: image-build
 check-liquid: image-build
 	@echo "Checking all documents for strict Liquid compliance..."
 	@$(DOCKER_RUN) bundle exec ruby _bin/check_strict.rb
-
-# Measure every image slot in headless Chromium at each CSS breakpoint and
-# at 1x/2x/3x density. Fails when a srcset image's `sizes` or candidate
-# widths do not fit its slot; prints each slot's width range. Runs on the
-# host through uv, not in Docker: the Jekyll image has no browser.
-check-images: build
-	@echo "Measuring image slots in headless Chromium..."
-	@cd _scripts && uv run --group browser playwright install --only-shell chromium
-	@cd _scripts && uv run --group browser python ci/check_image_sizes.py ../_site
-
-# Load every styled page in headless Chromium with the light and then the
-# dark color scheme. Fails when a probed color (text, links, code, cards,
-# rules) does not change between schemes, or the page background is not
-# white / theme_color_dark: catches a lost or overridden `color-scheme`,
-# which the light-dark() tokens depend on. Runs on the host through uv.
-check-colors: build
-	@echo "Checking light and dark color schemes in headless Chromium..."
-	@cd _scripts && uv run --group browser playwright install --only-shell chromium
-	@cd _scripts && uv run --group browser python ci/check_color_scheme.py ../_site
 
 # Query YARD for code objects carrying a doc tag (default: any custom tag
 # declared in .yardopts — derived from it directly so a new --tag entry

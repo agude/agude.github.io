@@ -3390,17 +3390,29 @@ class TestWorkflowDryRun:
                         ","
                     )
                     phases.append("build")
-                elif "atproto/publish.py" in line:
-                    args = shlex.split(line.rstrip(")"))
+                elif "atproto/publish.py" in line or "_bin/check_built.sh" in line:
+                    args = shlex.split(line)
                     assert (
                         args[args.index("--site-time") + 1]
                         == "${{ steps.build-time.outputs.value }}"
                     )
-                    phases.append(args[args.index("atproto/publish.py") + 1])
+                    publisher = "atproto/publish.py" in args
+                    phases.append("publish" if publisher else "check")
                 else:
                     continue
                 assert steps.index(clock) < steps.index(step)
-        assert phases == ["build", "validate", "publish", "build", "validate"]
+        assert phases == ["build", "check", "publish", "build", "check"]
+
+    def test_both_artifacts_are_checked(self) -> None:
+        steps = _workflow_steps("build")
+        # Records cannot be withdrawn automatically, so every check must pass
+        # before the publish step. Naming no check runs them all.
+        first = shlex.split(_step(steps, "Check built site")["run"])
+        assert first[:2] == ["./_bin/check_built.sh", "--baseurl"]
+        assert [*first[3:4], *first[5:]] == ["--site-time"]
+        assert "if" not in _step(steps, "Check built site")
+        final = shlex.split(_step(steps, "Re-check final artifact")["run"])
+        assert {"publication", "html", "feeds", "links"} <= set(final)
 
 
 class TestWorkflowCommitOrder:
