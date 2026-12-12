@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from blog.errors import BlogError
-from blog.front_matter import FrontMatter, parse_yaml_mapping
+from blog.front_matter import FrontMatter, has_comment, parse_yaml_mapping
 from blog.ranking.reviews import Review
 from blog.ratings import parse_rating
 from blog.yaml_text import yaml_scalar
@@ -58,10 +58,12 @@ def read_ranked_list(parts: FrontMatter) -> dict[str, int]:
 def with_ranked_list(parts: FrontMatter, ratings: Mapping[str, int]) -> str:
     """Return the whole page with its list replaced by these titles, grouped by rating.
 
-    Titles keep their order within a tier. Raises ValueError as read_ranked_list
-    does, or if the edit would change another field.
+    Titles keep their order within a tier. If nothing differs, returns the page as
+    it is. Raises ValueError as read_ranked_list does, or if the edit would lose a
+    comment on a title or change another field.
     """
-    read_ranked_list(parts)  # Refuses a list with lines that this would lose.
+    if list(read_ranked_list(parts).items()) == list(ratings.items()):
+        return "".join(parts)
     _, first, end = _locate(parts)
     new_lines = []
     ordered = []
@@ -70,6 +72,9 @@ def with_ranked_list(parts: FrontMatter, ratings: Mapping[str, int]) -> str:
         new_lines += [f"  # {tier} Stars", *(f"  - {yaml_scalar(title)}" for title in titles)]
         ordered += titles
     old_lines = parts.text.splitlines(keepends=True)
+    for line in old_lines[first:end]:
+        if line.strip().startswith("- ") and has_comment(line):
+            raise ValueError(f"a new ranked_list would lose the comment in {line.strip()!r}")
     new_list = "".join(line + parts.newline for line in new_lines)
     text = "".join(old_lines[:first]) + new_list + "".join(old_lines[end:])
     if parse_yaml_mapping(text) != parts.parse() | {"ranked_list": ordered}:
@@ -98,8 +103,18 @@ def _locate(parts: FrontMatter) -> tuple[list[str], int, int]:
 def match_reviews(titles: Iterable[str], reviews: Iterable[Review]) -> dict[str, Review]:
     """Return the review of each title. Raises BlogError if one is missing or has no rating."""
     by_title = {review.title.lower(): review for review in reviews}
-    found = {title: by_title.get(title.lower()) for title in titles}
-    unusable = [title for title, review in found.items() if review is None or review.rating is None]
-    if unusable:
-        raise BlogError(f"no rated review has the title: {'; '.join(unusable)}")
+    found = {}
+    problems = []
+    for title in titles:
+        review = by_title.get(title.lower())
+        if review is None:
+            problems.append(f"a ranked title has no review: {title!r}")
+        elif review.fields.get("rating") is None:
+            problems.append(f"{review.path} has no rating, but it is ranked")
+        elif review.rating is None:
+            problems.append(f"{review.path} has the rating {review.fields['rating']!r}, not 1 to 5")
+        else:
+            found[title] = review
+    if problems:
+        raise BlogError("nothing was changed:\n  " + "\n  ".join(problems))
     return found

@@ -13,8 +13,6 @@ import re
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
-import yaml
-
 from blog.books._awards import read_awards
 from blog.books._wikidata import (
     Candidate,
@@ -27,7 +25,7 @@ from blog.books._wikidata import (
 )
 from blog.books.editions import read_editions, read_isbn, select_isbn
 from blog.books.lookup import Lookup, get_entity
-from blog.front_matter import FrontMatter, parse_yaml_mapping
+from blog.front_matter import FrontMatter, has_comment, parse_yaml_mapping
 from blog.yaml_text import yaml_scalar
 
 log = logging.getLogger(__name__)
@@ -227,7 +225,7 @@ def _strip_field(text: str, field: str) -> str:
             end = number + 1
         elif lines[number].strip() and not _is_comment(lines[number]):
             break
-    if _has_comment("".join(lines[start:end])):
+    if has_comment("".join(lines[start:end])):
         raise ValueError(f"{field} has a comment, which replacing it would lose")
     return "".join(lines[:start] + lines[end:])
 
@@ -245,13 +243,3 @@ def _is_continuation(line: str) -> bool:
 
 def _is_comment(line: str) -> bool:
     return line.lstrip().startswith("#")
-
-
-def _has_comment(text: str) -> bool:
-    """Return whether YAML text has a comment: a `#` that is outside every token."""
-    position = 0
-    for token in yaml.scan(text):
-        if "#" in text[position : token.start_mark.index]:
-            return True
-        position = max(position, token.end_mark.index)
-    return False

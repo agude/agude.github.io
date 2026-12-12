@@ -39,6 +39,16 @@ def parse_yaml_mapping(text: str) -> dict:
     return parsed
 
 
+def has_comment(text: str) -> bool:
+    """Return whether YAML text has a comment: a `#` that is outside every token."""
+    position = 0
+    for token in yaml.scan(text):
+        if "#" in text[position : token.start_mark.index]:
+            return True
+        position = max(position, token.end_mark.index)
+    return False
+
+
 class FrontMatter(NamedTuple):
     """A file's parts. Joined in order, they are the file, byte for byte."""
 

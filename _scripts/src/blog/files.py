@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+import tempfile
 from pathlib import Path
 
 from blog.errors import BlogError
@@ -23,3 +25,27 @@ def write_text(path: Path, text: str, *, new: bool = False) -> None:
             file.write(text)
     except OSError as error:
         raise BlogError(f"cannot write {path}: {error}") from error
+
+
+def replace_text(path: Path, text: str) -> None:
+    """Write a UTF-8 file in one step, so that a failure leaves the old one whole.
+
+    For a file whose content exists nowhere else.
+    """
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", newline="", dir=path.parent, delete=False
+        ) as file:
+            temporary = Path(file.name)
+            file.write(text)
+        if path.exists():
+            shutil.copymode(path, temporary)
+        else:
+            temporary.chmod(0o644)
+        temporary.replace(path)
+    except OSError as error:
+        raise BlogError(f"cannot write {path}: {error}") from error
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)

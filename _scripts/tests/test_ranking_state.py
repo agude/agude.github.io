@@ -85,7 +85,14 @@ def test_what_the_tools_wrote_is_kept(library):
     state["matches"] = votes
     state["meta"] = {"created": "2020-01-01", "total_matches": 1, "note": "é"}
     state["added_by_a_tool"] = [1]
-    state["books"]["dune"] |= {"summary": "Sand.", "elo": 1234, "matches": 0, "extra": True}
+    state["books"]["dune"] |= {
+        "summary": "Sand.",
+        "elo": 1234,
+        "matches": 0,
+        "extra": True,
+        "blank": None,
+    }
+    state["books"]["emma"] |= {"summary": None, "elo": None}
     (library / STATE_FILE).write_text(json.dumps(state), encoding="utf-8")
     add_review(library, "dune", "title: Dune!\nrating: 1")
     add_review(library, "later", "title: Later\nrating: 3")
@@ -96,19 +103,26 @@ def test_what_the_tools_wrote_is_kept(library):
     assert after["meta"] == state["meta"]
     assert after["added_by_a_tool"] == [1]
     dune = after["books"]["dune"]
-    assert {key: dune[key] for key in ("summary", "elo", "matches", "extra")} == {
-        "summary": "Sand.",
-        "elo": 1234,
-        "matches": 0,
-        "extra": True,
-    }
+    expected = {"summary": "Sand.", "elo": 1234, "matches": 0, "extra": True, "blank": None}
+    assert {key: dune[key] for key in expected} == expected
+    # The tools need these, so a null gets the value of a new book.
+    assert (after["books"]["emma"]["summary"], after["books"]["emma"]["elo"]) == ("", 1900)
     # The review still owns its own facts.
     assert (dune["title"], dune["rating"]) == ("Dune!", 1)
     assert after["books"]["later"]["elo"] == 1500
 
 
 @pytest.mark.parametrize(
-    "damaged", ["", "{not json", "[]", "{}", '{"meta": {}, "books": {}}', '{"matches": 1}']
+    "damaged",
+    [
+        "",
+        "{not json",
+        "[]",
+        "{}",
+        '{"meta": {}, "books": {}}',
+        '{"meta": {}, "matches": 1, "books": {}}',
+        '{"meta": {}, "matches": [], "books": {"dune": null}}',
+    ],
 )
 def test_a_damaged_state_is_never_overwritten(library, capsys, damaged):
     (library / STATE_FILE).write_text(damaged)
@@ -117,10 +131,59 @@ def test_a_damaged_state_is_never_overwritten(library, capsys, damaged):
     assert STATE_FILE.name in capsys.readouterr().err
 
 
-def test_dropped_and_unmatched_books_are_reported(library, capsys):
+def refused(site, capsys, *options: str) -> str:
+    """Check that a run fails and leaves the state file alone; return its error."""
+    before = (site / STATE_FILE).read_bytes()
+    assert main(["ranking", "extract", *options]) == 1
+    assert (site / STATE_FILE).read_bytes() == before
+    assert [path.name for path in (site / STATE_FILE).parent.iterdir()] == [STATE_FILE.name]
+    return capsys.readouterr().err
+
+
+def test_a_book_is_dropped_only_with_prune(library, capsys):
+    votes = [{"left": "emma", "right": "dune", "result": "left", "timestamp": "x"}]
+    (library / STATE_FILE).write_text(json.dumps(extract(library) | {"matches": votes}))
+    (library / "_books/dune.md").rename(library / "_books/dune_2.md")
+
+    errors = refused(library, capsys)
+    assert "dune" in errors
+    assert "--prune" in errors
+
+    assert main(["ranking", "extract", "--prune"]) == 0
+    state = json.loads((library / STATE_FILE).read_text())
+    assert set(state["books"]) == {"dune_2", "emma", "new_one"}
+    assert state["matches"] == votes
+
+
+@pytest.mark.parametrize("options", [[], ["--prune"]])
+def test_a_checkout_without_reviews_is_refused(library, capsys, options):
     extract(library)
-    (library / "_books/dune.md").unlink()
-    assert "dune" not in extract(library)["books"]
-    errors = capsys.readouterr().err
-    assert "dropped dune" in errors
-    assert "'DUNE'" in errors
+    for path in (library / "_books").iterdir():
+        path.unlink()
+    assert "no reviews" in refused(library, capsys, *options)
+
+
+def test_two_reviews_with_one_filename_are_refused(library, capsys):
+    extract(library)
+    (library / "_books/family").mkdir()
+    add_review(library, "family/dune", "title: Another\nrating: 1")
+    errors = refused(library, capsys)
+    assert "_books/dune.md" in errors
+    assert "_books/family/dune.md" in errors
+
+
+def test_a_ranked_title_without_a_review_is_reported(library, capsys):
+    add_review(library, "dune", "title: Arrakis\nrating: 4")
+    extract(library)
+    assert "'DUNE'" in capsys.readouterr().err
+
+
+def test_a_failed_write_leaves_the_old_state(library, capsys, monkeypatch):
+    extract(library)
+    add_review(library, "later", "title: Later\nrating: 3")
+
+    def fail(*_arguments):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("pathlib.Path.replace", fail)
+    assert "disk full" in refused(library, capsys)

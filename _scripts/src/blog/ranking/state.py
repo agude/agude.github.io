@@ -1,7 +1,14 @@
 """Build the state file that the ranking tools load: books, votes, and the ranked list.
 
-Reviews own a book's title, rating, and other facts. The tools own the votes,
-the ELO scores, and the summaries, which exist nowhere else.
+Each part of the file has one owner:
+
+- the reviews: a book's title, authors, series, rating, image, and first paragraphs;
+- the ranked page: the order of ranked_list;
+- the ranking tools: the votes, the ELO scores, the match counts, and the
+  summaries, which exist nowhere else;
+- this module: total_matches, and the first values of a new book.
+
+Anything else belongs to a tool that this module does not know, and is kept.
 """
 
 from __future__ import annotations
@@ -10,6 +17,7 @@ import json
 from collections.abc import Iterable
 from pathlib import Path
 
+from blog.errors import BlogError
 from blog.ranking.reviews import Review
 from blog.ranking.summaries import extract_paragraphs
 
@@ -35,24 +43,46 @@ def parse_state(text: str) -> dict:
         isinstance(state.get(key), kind) for key, kind in shape.items()
     ):
         raise ValueError("it is not a ranking state")
+    if broken := [slug for slug, book in state["books"].items() if not isinstance(book, dict)]:
+        raise ValueError(f"these books have no data: {', '.join(broken)}")
     return state
 
 
 def build_state(
-    reviews: Iterable[Review], ranked_titles: Iterable[str], previous: dict | None = None
+    reviews: Iterable[Review],
+    ranked_titles: Iterable[str],
+    previous: dict | None = None,
+    *,
+    prune: bool = False,
 ) -> dict:
     """Return the new state, with everything that the tools own from the previous one.
 
     Ranked titles without a review are left out. Books that are not ranked yet
     go at the end of the list.
+
+    Raises BlogError if there are no reviews, or if two have the same filename,
+    which names a book in the state. Unless `prune` is set, raises it too if a
+    book in the previous state has no review now: its file may have been renamed.
     """
     previous = previous or {"meta": {}, "matches": [], "books": {}}
-    books = {}
-    slug_of = {}
+    review_of: dict[str, Review] = {}
     for review in sorted(reviews, key=lambda review: review.path):
-        slug = review.path.stem
-        books[slug] = _book(review, previous["books"].get(slug, {}))
-        slug_of[review.title.lower()] = slug
+        other = review_of.setdefault(review.path.stem, review)
+        if other is not review:
+            raise BlogError(f"{other.path} and {review.path} have the same filename")
+    if not review_of:
+        raise BlogError("there are no reviews")
+    gone = sorted(set(previous["books"]) - set(review_of))
+    if gone and not prune:
+        raise BlogError(
+            f"no review has the filename of these books: {', '.join(gone)}. If a review was "
+            "renamed, rename its book in the state file. To drop their scores and summaries, "
+            "use --prune"
+        )
+    books = {
+        slug: _book(review, previous["books"].get(slug, {})) for slug, review in review_of.items()
+    }
+    slug_of = {review.title.lower(): slug for slug, review in review_of.items()}
     ranked = [slug_of[title.lower()] for title in ranked_titles if title.lower() in slug_of]
     matches = previous["matches"]
     meta = {"created": _DEFAULT_CREATED, **previous["meta"], "total_matches": len(matches)}
@@ -86,6 +116,6 @@ def _book(review: Review, previous: dict) -> dict:
     from_tools = {
         key: value
         for key, value in previous.items()
-        if key not in from_review and value is not None
+        if key not in from_review and not (key in new and value is None)
     }
     return from_review | new | from_tools

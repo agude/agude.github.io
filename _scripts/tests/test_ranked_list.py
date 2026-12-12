@@ -3,6 +3,8 @@
 from pathlib import Path
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from blog.cli import main
 from blog.front_matter import parse_front_matter, split_front_matter
@@ -45,10 +47,41 @@ class TestReading:
 
 
 class TestWriting:
-    def test_the_real_page_comes_back_byte_for_byte(self):
+    def test_moving_a_book_and_moving_it_back_restores_the_real_page(self):
         content = REAL_PAGE.read_bytes().decode()
         parts = split_front_matter(content)
-        assert with_ranked_list(parts, read_ranked_list(parts)) == content
+        ratings = read_ranked_list(parts)
+        last_best = [title for title, rating in ratings.items() if rating == 5][-1]
+        moved = with_ranked_list(parts, ratings | {last_best: 4})
+        assert moved != content
+        assert with_ranked_list(split_front_matter(moved), ratings) == content
+
+    def test_the_same_ratings_change_no_byte(self):
+        parts = page("# 4 Stars\n\n- One  # signed\n# 5 Stars\n- 'Two'\n")
+        assert with_ranked_list(parts, read_ranked_list(parts)) == "".join(parts)
+
+    def test_a_comment_on_a_title_is_not_lost(self):
+        parts = page("  # 5 Stars\n  - One  # signed\n")
+        with pytest.raises(ValueError, match="comment"):
+            with_ranked_list(parts, {"One": 4})
+
+    def test_a_hash_in_a_title_is_not_a_comment(self):
+        parts = page("  # 5 Stars\n  - 'Book #1 # x'\n  - C#\n")
+        assert "# 4 Stars" in with_ranked_list(parts, {"Book #1 # x": 4, "C#": 4})
+
+    @given(st.lists(st.tuples(st.integers(1, 5), st.integers(1, 5)), min_size=1, max_size=12))
+    def test_the_list_agrees_with_the_reviews_after_an_update(self, tiers):
+        old = {f"Book {number}": tier for number, (tier, _) in enumerate(tiers)}
+        new = {f"Book {number}": rating for number, (_, rating) in enumerate(tiers)}
+        start = "".join(f"  # {tier} Stars\n  - {title}\n" for title, tier in old.items())
+
+        updated = split_front_matter(with_ranked_list(page(start), new))
+
+        result = read_ranked_list(updated)
+        assert result == new
+        for tier in set(new.values()):
+            assert [t for t in result if new[t] == tier] == [t for t in new if new[t] == tier]
+        assert with_ranked_list(updated, result) == "".join(updated)
 
     @pytest.mark.parametrize("title", ["No", "null", "123", "Book #1", "A: B", "'Q'", 'Say "hi"'])
     def test_titles_stay_strings(self, title):
@@ -94,23 +127,23 @@ def files(site) -> dict[str, str]:
     return {str(path.relative_to(site)): path.read_text(encoding="utf-8") for path in paths}
 
 
-def test_pull_ratings_moves_books_to_the_tier_of_their_review(library):
+def test_update_list_moves_books_to_the_tier_of_their_review(library):
     before = files(library)
-    assert main(["ranking", "pull-ratings"]) == 0
+    assert main(["ranking", "update-list"]) == 0
     moved = "  # 5 Stars\n  - Dune\n  # 4 Stars\n  - Emma\n  - Hyperion\n"
     assert files(library) == before | {str(PAGE): f"---\nranked_list:\n{moved}---\nBody.\n"}
 
 
-def test_push_ratings_gives_reviews_the_rating_of_their_tier(library):
+def test_update_reviews_gives_reviews_the_rating_of_their_tier(library):
     before = files(library)
-    assert main(["ranking", "push-ratings"]) == 0
+    assert main(["ranking", "update-reviews"]) == 0
     assert files(library) == before | {
         "_books/dune.md": "---\ntitle: Dune\nrating: 4 # up\n---\nrating: 4\n",
         "_books/emma.md": "---\ntitle: 'EMMA'\nrating: 5\n---\nText.\n",
     }
 
 
-@pytest.mark.parametrize("command", ["pull-ratings", "push-ratings"])
+@pytest.mark.parametrize("command", ["update-list", "update-reviews"])
 def test_a_dry_run_shows_the_changes_and_writes_nothing(library, capsys, command):
     before = files(library)
     assert main(["ranking", command, "--dry-run"]) == 0
@@ -121,13 +154,20 @@ def test_a_dry_run_shows_the_changes_and_writes_nothing(library, capsys, command
     assert files(library) == before
 
 
-@pytest.mark.parametrize("command", ["pull-ratings", "push-ratings"])
+@pytest.mark.parametrize("command", ["update-list", "update-reviews"])
 @pytest.mark.parametrize(
     ("name", "text", "named"),
     [
         pytest.param("_books/copy.md", "---\ntitle: dune\n---\n", "copy.md", id="same title"),
-        pytest.param("_books/dune.md", "---\ntitle: Other\n---\n", "Dune", id="no review"),
-        pytest.param("_books/dune.md", "---\ntitle: Dune\nrating:\n---\n", "Dune", id="unrated"),
+        pytest.param(
+            "_books/dune.md", "---\ntitle: Other\n---\n", "no review: 'Dune'", id="no review"
+        ),
+        pytest.param(
+            "_books/dune.md", "---\ntitle: Dune\nrating:\n---\n", "dune.md has no", id="unrated"
+        ),
+        pytest.param(
+            "_books/dune.md", "---\ntitle: Dune\nrating: 9\n---\n", "rating 9", id="bad rating"
+        ),
     ],
 )
 def test_a_book_without_one_rated_review_stops_everything(
@@ -140,15 +180,30 @@ def test_a_book_without_one_rated_review_stops_everything(
     assert files(library) == before
 
 
-def test_push_ratings_writes_nothing_if_one_review_cannot_be_edited(library, capsys):
+def test_the_two_updates_settle(library):
+    # After one brings the sides together, neither has anything to do.
+    assert main(["ranking", "update-reviews"]) == 0
+    settled = files(library)
+    assert main(["ranking", "update-list"]) == 0
+    assert main(["ranking", "update-reviews"]) == 0
+    assert files(library) == settled
+
+
+def test_an_unrated_book_that_is_not_ranked_blocks_nothing(library):
+    add(library, "_books/draft.md", "---\ntitle: Draft\nrating: null\n---\n")
+    assert main(["ranking", "update-reviews"]) == 0
+    assert "rating: 5" in files(library)["_books/emma.md"]
+
+
+def test_update_reviews_writes_nothing_if_one_review_cannot_be_edited(library, capsys):
     add(library, "_books/hyperion.md", "---\ntitle: Hyperion\nrating: &x 1\n---\n")
     before = files(library)
-    assert main(["ranking", "push-ratings"]) == 1
+    assert main(["ranking", "update-reviews"]) == 1
     assert "hyperion.md" in capsys.readouterr().err
     assert files(library) == before
 
 
-@pytest.mark.parametrize("command", ["extract", "pull-ratings", "push-ratings"])
+@pytest.mark.parametrize("command", ["extract", "update-list", "update-reviews"])
 @pytest.mark.parametrize("broken", ["_books/dune.md", str(PAGE)])
 @pytest.mark.parametrize("text", ["---\ntitle: Never closed\n", "---\n[bad\n---\n", "None.\n"])
 def test_invalid_front_matter_is_named_before_any_write(library, capsys, command, broken, text):
