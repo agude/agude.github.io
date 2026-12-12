@@ -209,6 +209,8 @@ exclude:
     - LICENSE.md
     - Makefile
     - README.md
+    - justfile
+    - plan.md
     - _coverage
     - _scripts
     - redirect.json

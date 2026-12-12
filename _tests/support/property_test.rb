@@ -23,11 +23,11 @@ module PropertyTestSupport
   # Runs a seeded property. With `classify:`, a lambda that returns the names
   # of the interactions an input exercises, and `interactions:`, every name
   # the report must list (even at zero), stats are collected when
-  # PROPERTY_STATS is set (make test-properties STATS=1). Stats are read-only:
+  # PROPERTY_STATS is set (just test-properties SUITE --stats). Stats are read-only:
   # they never change the generated inputs, seeds, or pass/fail results, and
   # the classifier runs only when stats are on.
   def check_property(generator, seed:, runs: 100, classify: nil, interactions: [], &property)
-    # Examples-only mutation runs (make test-mutations TESTS=examples) skip
+    # Examples-only mutation runs (just test-mutations SUITE --tests examples) skip
     # inline property tests. A skip is not a failure, so Mutant does not count
     # it as a kill. Normal runs never set the flag.
     skip 'inline property tests are skipped in examples-only mutation runs' if PropertyTestSuites.examples_only?
@@ -76,15 +76,15 @@ module PropertyTestSupport
 
   def replay_command(seed, successful_runs)
     [
-      'make test-properties',
-      "TARGET=#{replay_target}",
-      "FILTER=#{replay_method}",
-      "SEED=#{seed}",
-      "CASES=#{successful_runs + 1}",
+      'just test-properties',
+      replay_target,
+      "--filter #{replay_method}",
+      "--seed #{seed}",
+      "--cases #{successful_runs + 1}",
     ].join(' ')
   end
 
-  # The Makefile sets PROPERTY_TARGET. Without it (plain `make test`), find the
+  # _bin/run_properties.rb sets PROPERTY_TARGET. Without it (`just test`), find the
   # suite that lists this test class.
   def replay_target
     env_target = ENV.fetch('PROPERTY_TARGET', '')

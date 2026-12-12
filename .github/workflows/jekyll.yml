@@ -121,6 +121,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
 
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          just-version: '1.59.0'
+
       - name: Lint Python scripts
         run: make lint-scripts
 
