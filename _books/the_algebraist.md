@@ -175,11 +175,12 @@ the only way between systems and the first thing destroyed in an attack. And
 there is no safety net: evil people have great power, entire cities are wiped
 out.
 
-But the story is _unmistakably_ {{ banksian }}. There is a sadistic ruler
-whose atrocities {{ the_authors_lastname }} delights in detailing. There are
-alien stand-ins for the British Empire. There is an obsession with hedonism in
-life and cruelty in death. There is a high-stakes quest for a mysterious item
-that only shows that history is too large for any one person.
+But the story is _unmistakably_ {{ banksian }}. There is a high-stakes quest
+for a mysterious item that only shows that history is too large for any one
+person. There are competing hierarchies and alien stand-ins for the British
+Empire. There is a sadistic ruler whose atrocities {{ the_authors_lastname }}
+delights in detailing. There is an obsession with hedonism in life and cruelty
+in death.
 
 {{ the_authors_lastname }} writes wildly different books, but what pulls them
 together are shared themes and style. {{ this_book }} makes that more obvious:
@@ -215,3 +216,18 @@ behind the scenes; it all really is futile.
 
     That was one of the ideas behind {{ consider_phlebas }}.
     {% endcitedquote %}
+
+Another recurring theme in {{ the_authors_lastname_possessive }} work is the
+hierarchy and empire contrasted against the flat, post-scarcity socialism of
+the Culture. We see this in the Azad's complicated, game-based system from {{
+the_player_of_games }}, the Chelgrian castes in {{ look_to_windward }}, and
+physically in the stacked shells of {{ matter }}. In {{ this_book }}, he pits
+the tiered Mercatoria system---stratified by function, species, and
+religion---against the Dwellers who run their civilization through a bunch of
+19th century gentlemen clubs, complete with wars scored by elegance and kudos
+instead of currency. People often compare the Dwellers and the Minds, but they
+serve a completely different roles: the Minds actively steer, ensuring that
+actions have some purpose even if we can't figure out what it is, while the
+Dwellers are isolationist, absentee aristocrats.
+
+
