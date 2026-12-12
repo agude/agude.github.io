@@ -248,14 +248,17 @@ rank:
 		$(OPEN) "file://$(PWD)/$(RANKING_TOOL)" >/dev/null 2>&1; \
 	fi
 
-# Run Minitest tests located in _tests/ inside the Docker container.
-test: image-build # Depends on the Docker image being built/up-to-date
-	@echo "Running tests..."
-	@# Check if the TEST variable is empty.
-	@if [ -z "$(TEST)" ]; then \
-		echo "Warning: No test files found. Check the TEST variable or your file structure."; \
-		exit 0; \
+# A run that selects no tests would pass without checking anything.
+.PHONY: require-tests
+require-tests:
+	@if [ -z "$(strip $(TEST))" ]; then \
+		echo "ERROR: No test files found. Check the TEST variable or your file structure." >&2; \
+		exit 1; \
 	fi
+
+# Run Minitest tests located in _tests/ inside the Docker container.
+test: require-tests image-build # Depends on the Docker image being built/up-to-date
+	@echo "Running tests..."
 	@# Echoing every discovered file buries the results on a full run.
 	@# The list only helps when TEST was given explicitly, so print it then
 	@# and print a count otherwise.
@@ -317,7 +320,7 @@ raise-sites: image-build
 
 # Run tests and generate a code coverage report.
 test-cov: DOCKER_RUN_OPTS += $(if $(RAISE_EVENTS_FILE),-e RAISE_EVENTS_FILE="$(RAISE_EVENTS_FILE)")
-test-cov: image-build clean-coverage
+test-cov: require-tests image-build clean-coverage
 	@echo "Running tests and generating coverage report..."
 	@# The test command is the same as 'test', but SimpleCov (enabled in test_helper)
 	@# will automatically generate the report in the '_coverage/' directory.
@@ -330,7 +333,7 @@ test-cov: image-build clean-coverage
 	@echo "To view on Linux, run: xdg-open _coverage/index.html"
 
 # Run coverage and generate a machine-readable summary for LLM agents.
-test-summary: image-build clean-coverage
+test-summary: require-tests image-build clean-coverage
 	@echo "Running tests and generating coverage report..."
 	@# First, run the tests once with coverage enabled to generate
 	@# _coverage/coverage.json. The Minitest output stays visible because it
