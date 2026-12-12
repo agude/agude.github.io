@@ -30,7 +30,6 @@ Example: ../_site
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import re
 import sys
@@ -38,11 +37,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
-from check_image_sizes import SITE_ORIGIN, route_handler
-
-EXIT_CLEAN = 0
-EXIT_FAILED = 1
-EXIT_UNUSABLE = 2
+from built_site import (
+    EXIT_CLEAN,
+    EXIT_FAILED,
+    EXIT_UNUSABLE,
+    BuiltSite,
+    open_browser,
+    parse_site,
+)
 
 CONFIG_YML = Path(__file__).resolve().parents[2] / "_config.yml"
 STYLESHEET = "/assets/css/main.css"
@@ -216,7 +218,7 @@ value => {
 
 
 async def read_site(
-    site: Path, baseurl: str, site_url: str, pages: list[str], expected: dict[str, str]
+    site: BuiltSite, pages: list[str], expected: dict[str, str]
 ) -> tuple[list[Reading], dict[str, str], list[str]]:
     """Read every probe on every page in each scheme.
 
@@ -224,44 +226,35 @@ async def read_site(
     CSS color) normalized by the browser, and every page that did not load
     with status 200. Readings are empty when any page failed to load.
     """
-    from playwright.async_api import async_playwright
-
-    handler = route_handler(site, baseurl, (SITE_ORIGIN, site_url.rstrip("/")))
     query = [[p.selector, p.prop] for p in PROBES]
     values: dict[tuple[str, str], list[str | None]] = {}
     errors: list[str] = []
     normalized: dict[str, str] = {}
     limit = asyncio.Semaphore(CONCURRENCY)
 
-    async with async_playwright() as p:
-        browser = await p.chromium.launch()
+    async with open_browser(site) as new_context:
         for scheme in SCHEMES:
-            context = await browser.new_context(color_scheme=scheme)
-            await context.route("**/*", handler)
-            # Images and fonts carry no colors this check reads.
-            await context.route(SKIPPED, lambda route: route.abort())
+            async with new_context(color_scheme=scheme) as context:
+                # Images and fonts carry no colors this check reads.
+                await context.route(SKIPPED, lambda route: route.abort())
 
-            async def read(path: str, context=context, scheme=scheme) -> None:
-                async with limit:
-                    page = await context.new_page()
-                    try:
-                        response = await page.goto(SITE_ORIGIN + baseurl + path)
-                        if response is None or response.status != 200:
-                            status = response.status if response else "no response"
-                            errors.append(f"{path}: {status} in {scheme}")
-                            return
-                        values[path, scheme] = await page.evaluate(READ_JS, query)
-                    finally:
-                        await page.close()
+                async def read(path: str, context=context, scheme=scheme) -> None:
+                    async with limit:
+                        page = await context.new_page()
+                        try:
+                            response = await page.goto(site.url(path))
+                            if response is None or response.status != 200:
+                                status = response.status if response else "no response"
+                                errors.append(f"{path}: {status} in {scheme}")
+                                return
+                            values[path, scheme] = await page.evaluate(READ_JS, query)
+                        finally:
+                            await page.close()
 
-            try:
                 await asyncio.gather(*(read(path) for path in pages))
                 page = await context.new_page()
-                await page.goto(SITE_ORIGIN + baseurl + pages[0])
+                await page.goto(site.url(pages[0]))
                 normalized[scheme] = await page.evaluate(NORMALIZE_JS, expected[scheme])
-            finally:
-                await context.close()
-        await browser.close()
 
     if errors:
         return [], normalized, sorted(errors)
@@ -287,30 +280,15 @@ def report(readings: list[Reading]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("site", type=Path, help="the built site directory (_site)")
-    parser.add_argument("--baseurl", default="", help="the site's baseurl, if any")
-    parser.add_argument(
-        "--site-url",
-        default="https://alexgude.com",
-        help="the production URL that absolute URLs use",
-    )
-    args = parser.parse_args(argv)
-
-    if not (args.site / "index.html").is_file():
-        print(f"error: {args.site} is not a built site (no index.html)", file=sys.stderr)
-        return EXIT_UNUSABLE
-
+    site = parse_site(__doc__.split("\n")[0], argv)
     config = yaml.safe_load(CONFIG_YML.read_text(encoding="utf-8"))
     expected = {"light": "white", "dark": config["theme_color_dark"]}
 
-    pages = site_pages(args.site)
+    pages = site_pages(site.root)
     if not pages:
-        print(f"error: no page in {args.site} links {STYLESHEET}", file=sys.stderr)
+        print(f"error: no page in {site.root} links {STYLESHEET}", file=sys.stderr)
         return EXIT_UNUSABLE
-    readings, background, unloaded = asyncio.run(
-        read_site(args.site, args.baseurl.rstrip("/"), args.site_url, pages, expected)
-    )
+    readings, background, unloaded = asyncio.run(read_site(site, pages, expected))
     if unloaded:
         for error in unloaded:
             print(f"error: {error}", file=sys.stderr)
