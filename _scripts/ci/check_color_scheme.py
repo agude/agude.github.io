@@ -33,6 +33,7 @@ from __future__ import annotations
 import asyncio
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -49,8 +50,9 @@ from built_site import (
 CONFIG_YML = Path(__file__).resolve().parents[2] / "_config.yml"
 STYLESHEET = "/assets/css/main.css"
 REDIRECT = 'http-equiv="refresh"'
-# Pages loaded at once in each scheme.
-CONCURRENCY = 8
+# Browser tabs open at once. Each one reads many pages, because opening a tab
+# for every page doubles the time.
+TABS = 8
 SKIPPED = re.compile(r"\.(?:avif|gif|jpe?g|png|svg|webp|woff2?|ttf|otf)(?:\?.*)?$")
 SCHEMES = ("light", "dark")
 
@@ -217,6 +219,32 @@ value => {
 """
 
 
+async def read_in_tab(
+    context, site: BuiltSite, paths: Iterator[str]
+) -> tuple[dict[str, list[str | None]], dict[str, str]]:
+    """Load pages one after another in a new tab, until `paths` has no more.
+
+    Returns the value of each probe on each page that loads with status 200,
+    and what went wrong with each other page.
+    """
+    from playwright.async_api import Error as BrowserError
+
+    query = [[p.selector, p.prop] for p in PROBES]
+    values, errors = {}, {}
+    tab = await context.new_page()
+    for path in paths:
+        try:
+            response = await tab.goto(site.url(path))
+        except BrowserError as error:
+            errors[path] = error.message
+            continue
+        if response is None or response.status != 200:
+            errors[path] = str(response.status) if response else "no response"
+            continue
+        values[path] = await tab.evaluate(READ_JS, query)
+    return values, errors
+
+
 async def read_site(
     site: BuiltSite, pages: list[str], expected: dict[str, str]
 ) -> tuple[list[Reading], dict[str, str], list[str]]:
@@ -226,35 +254,23 @@ async def read_site(
     CSS color) normalized by the browser, and every page that did not load
     with status 200. Readings are empty when any page failed to load.
     """
-    query = [[p.selector, p.prop] for p in PROBES]
     values: dict[tuple[str, str], list[str | None]] = {}
     errors: list[str] = []
     normalized: dict[str, str] = {}
-    limit = asyncio.Semaphore(CONCURRENCY)
 
     async with open_browser(site) as new_context:
         for scheme in SCHEMES:
             async with new_context(color_scheme=scheme) as context:
                 # Images and fonts carry no colors this check reads.
                 await context.route(SKIPPED, lambda route: route.abort())
-
-                async def read(path: str, context=context, scheme=scheme) -> None:
-                    async with limit:
-                        page = await context.new_page()
-                        try:
-                            response = await page.goto(site.url(path))
-                            if response is None or response.status != 200:
-                                status = response.status if response else "no response"
-                                errors.append(f"{path}: {status} in {scheme}")
-                                return
-                            values[path, scheme] = await page.evaluate(READ_JS, query)
-                        finally:
-                            await page.close()
-
-                await asyncio.gather(*(read(path) for path in pages))
-                page = await context.new_page()
-                await page.goto(site.url(pages[0]))
-                normalized[scheme] = await page.evaluate(NORMALIZE_JS, expected[scheme])
+                # The tabs share one iterator, so each page is read once.
+                paths = iter(pages)
+                tabs = [read_in_tab(context, site, paths) for _ in range(TABS)]
+                for tab_values, tab_errors in await asyncio.gather(*tabs):
+                    values |= {(path, scheme): found for path, found in tab_values.items()}
+                    errors += [f"{path}: {error} in {scheme}" for path, error in tab_errors.items()]
+                blank = await context.new_page()
+                normalized[scheme] = await blank.evaluate(NORMALIZE_JS, expected[scheme])
 
     if errors:
         return [], normalized, sorted(errors)

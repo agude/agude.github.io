@@ -108,6 +108,11 @@ run_browser_check() {
     (cd _scripts && uv run --locked --group browser python "ci/$1" "$site_path" --baseurl "$baseurl")
 }
 
+run_browser_tests() {
+  install_browser &&
+    (cd _scripts && uv run --locked --group browser pytest -q "tests/$1")
+}
+
 run_check() {
   case "$1" in
     publication) run_publication ;;
@@ -116,11 +121,8 @@ run_check() {
     feeds) run_ruby _bin/check_feeds.rb "$site_dir" ;;
     links) run_ruby _bin/check_links.rb "$site_dir" ;;
     images) run_browser_check check_image_sizes.py ;;
-    colors) run_browser_check check_color_scheme.py ;;
-    calculator)
-      install_browser &&
-        (cd _scripts && uv run --locked --group browser pytest -q tests/browser_calculator.py)
-      ;;
+    colors) run_browser_tests browser_color_scheme.py && run_browser_check check_color_scheme.py ;;
+    calculator) run_browser_tests browser_calculator.py ;;
     *)
       echo "ERROR: no command is defined for check '$1'." >&2
       return 2
