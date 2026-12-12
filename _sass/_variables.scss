@@ -42,6 +42,10 @@ $root-line-height: 1.5;
 // drift.
 $sidebar-color-value: hsl(214, 52%, 42%) !default;
 
+// Secondary text in light mode. The lightest gray, in whole percents, that
+// clears the 4.5:1 of WCAG AA on white.
+$light-mode-gray: hsl(0, 0%, 46%);
+
 :root {
   // Opt into the browser's native light/dark UI (scrollbars, form
   // controls) and select the light-dark() branch below.
@@ -49,10 +53,9 @@ $sidebar-color-value: hsl(214, 52%, 42%) !default;
 
   --body-bg: light-dark(white, hsl(214, 15%, 12%));
   --body-color: light-dark(hsl(0, 0%, 32%), hsl(0, 0%, 78%));
-  // The lightest light-mode gray, in whole percents, that clears AA on white.
-  --muted-color: light-dark(hsl(0, 0%, 46%), hsl(0, 0%, 60%));
+  --muted-color: light-dark(#{$light-mode-gray}, hsl(0, 0%, 60%));
   --border-color: light-dark(hsl(0, 0%, 90%), hsl(214, 10%, 26%));
-  --code-color: light-dark(hsl(354, 42%, 56%), hsl(354, 55%, 70%));
+  --code-color: light-dark(hsl(354, 42%, 52%), hsl(354, 55%, 70%));
   // Already dark, so the same in both schemes.
   --sidebar-color: #{$sidebar-color-value};
   // Accent for text: content links and resume section headings. Light mode
@@ -76,7 +79,7 @@ $sidebar-color-value: hsl(214, 52%, 42%) !default;
   --heading-color: light-dark(#313131, hsl(0, 0%, 88%));
   // Shared by strong, thead/tfoot, and .page-title/.post-title.
   --emphasis-color: light-dark(#303030, hsl(0, 0%, 86%));
-  --blockquote-color: light-dark(#7a7a7a, hsl(0, 0%, 62%));
+  --blockquote-color: light-dark(#{$light-mode-gray}, hsl(0, 0%, 62%));
   // Inactive alpha-nav letters: intentionally low-contrast (disabled
   // affordance), so excluded from the contrast test.
   --disabled-color: light-dark(#cccccc, hsl(214, 8%, 38%));
