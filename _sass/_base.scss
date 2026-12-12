@@ -128,14 +128,17 @@ table {
   border-style: solid;
 }
 
+thead,
+tfoot {
+  color: var(--emphasis-color);
+}
+
 thead {
   border-bottom: 0.06em solid #515151;
-  color: var(--emphasis-color);
 }
 
 tfoot {
   border-top: 0.06em solid #515151;
-  color: var(--emphasis-color);
 }
 
 td,
@@ -169,8 +172,7 @@ h1, h2, h3 {
   margin-bottom: 0.25em;
 }
 
-h2 {
-  font-size: $h2-font-size;
+h2, h3 {
   font-weight: 700;
   margin-top: 1.2em;
   margin-bottom: 0.6em;
@@ -178,13 +180,12 @@ h2 {
   border-bottom: none;
 }
 
+h2 {
+  font-size: $h2-font-size;
+}
+
 h3 {
   font-size: $h3-font-size;
-  font-weight: 700;
-  margin-top: 1.2em;
-  margin-bottom: 0.6em;
-  padding-bottom: 0;
-  border-bottom: none;
 }
 
 // H3 as label treatment (all-caps, body font)
@@ -199,21 +200,20 @@ h3 {
   margin-bottom: 0.5em;
 }
 
-h4 {
+h4, h5, h6 {
   margin-top: 1rem;
   margin-bottom: 0.5rem;
+}
+
+h4 {
   font-size: $h4-font-size;
 }
 
 h5 {
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
   font-size: $h5-font-size;
 }
 
 h6 {
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
   font-size: $h6-font-size;
 }
 

@@ -35,10 +35,6 @@ module Jekyll
           }.freeze
         end
 
-        def render_html_from_data(data)
-          super(data, strict: true)
-        end
-
         def log_empty_input(input_raw)
           @log_output = log_failure(
             tag_type: self.class::TAG_TYPE,

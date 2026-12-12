@@ -39,9 +39,7 @@ module Jekyll
       # Helpers available to subclasses: subject_value, option_value, flag?,
       # option_enabled? (true unless the option resolves to 'false'/false).
       #
-      # A new link tag is its option table plus resolver_arguments (~25
-      # lines); add it to the LinkTagBase allowlist comment in
-      # _tests/src/content/markdown_output/test_render_mode_coverage.rb.
+      # Test a new link tag by rendering it through Liquid in HTML and Markdown.
       #
       # Testing: stub the resolver to capture the arguments a tag passes it,
       # rather than exercising the real resolver/cache:

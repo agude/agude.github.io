@@ -42,17 +42,14 @@ module Jekyll
         end
 
         COMMON_STATUSES = %i[no_site found not_found].freeze
-        SPECIAL_STATUSES = %i[empty_name empty_title ambiguous].freeze
-        private_constant :COMMON_STATUSES, :SPECIAL_STATUSES
+        private_constant :COMMON_STATUSES
 
         private
 
-        def render_html_from_data(data, strict: false)
+        def render_html_from_data(data)
           status = data[:status]
           allowed = COMMON_STATUSES.include?(status) || self.class::LINK_STATUSES.include?(status)
           unless allowed
-            return nil unless strict || SPECIAL_STATUSES.include?(status)
-
             raise Jekyll::Errors::FatalException,
                   "#{self.class.name}#render_html_from_data: unrecognized status #{status.inspect}"
           end

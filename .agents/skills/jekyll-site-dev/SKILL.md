@@ -265,7 +265,7 @@ single command runs all of them:
 | `make check-refs`                           | Finds undefined, duplicate, and orphaned Markdown reference links.                                                              |
 | `make check-liquid`                         | Renders documents with strict Liquid checking.                                                                                  |
 | `make check-images`                         | Builds the site and measures image slots in headless Chromium; fails on `srcset` images that do not fit their slot.             |
-| `make check-colors`                         | Builds the site and loads every page in light and dark schemes in headless Chromium; fails when a probed color does not switch. |
+| `make check-colors`                         | Builds the site and loads every page in light and dark schemes in headless Chromium; checks scheme switching and text contrast. |
 | `make check`                                | Alias for `make check-links`; it does not run the other content checks.                                                         |
 | `make lint`                                 | Runs the repository lint checks.                                                                                                |
 | `make format-md`                            | Formats every Markdown file in the repository. Do not use it to format a change; it rewrites unrelated files.                   |

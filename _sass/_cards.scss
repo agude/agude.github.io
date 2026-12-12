@@ -70,22 +70,12 @@
   padding: 0.2em;
 }
 
-.card-image {
-  @extend .card-element;
-  img {
-    margin: 0;
-  }
-}
-
-.card-book-cover {
-  @extend .card-element;
-  img {
-    margin: 0;
-  }
+.card-image img,
+.card-book-cover img {
+  margin: 0;
 }
 
 .card-text {
-  @extend .card-element;
   font-size: $card-font-size;
 }
 

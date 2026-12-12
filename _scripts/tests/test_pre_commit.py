@@ -26,7 +26,9 @@ FORMATTER_STUB = textwrap.dedent(
     for arg in "$@"; do
       case "$arg" in
         *.rb|*.md|*.py)
-          [ -f "$arg" ] && sed -i 's/[[:space:]]*$//' "$arg"
+          if [ -f "$arg" ]; then
+            sed 's/[[:space:]]*$//' "$arg" > "$arg.tmp" && mv "$arg.tmp" "$arg"
+          fi
           ;;
       esac
     done
@@ -253,6 +255,23 @@ def test_no_unstaged_changes_creates_no_stash(repo):
     assert result.returncode == 0, result.stdout + result.stderr
     assert repo.git("show", ":a.rb") == replace_line(ORIGINAL, 3, "staged")
     assert repo.stash_commits() == []
+
+
+def test_formats_staged_sources_and_leaves_excluded_markdown_alone(repo):
+    formatted = ["a.rb", "a script.py", "book review.md"]
+    excluded = ["AGENTS.md", ".agents/guide.md"]
+    (repo.root / ".agents").mkdir()
+    for name in formatted + excluded:
+        repo.write(name, "text   \n")
+        repo.git("add", name)
+
+    result = repo.run_hook()
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    for name in formatted:
+        assert repo.git("show", f":{name}") == "text\n"
+    for name in excluded:
+        assert repo.git("show", f":{name}") == "text   \n"
 
 
 def test_merge_commit_keeps_its_second_parent(repo):

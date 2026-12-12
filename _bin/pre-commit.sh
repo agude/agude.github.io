@@ -143,7 +143,18 @@ restage() {
 # Stage 1: RuboCop on staged Ruby files
 # ===========================================================================
 
-mapfile -t STAGED_RUBY_FILES < <(git diff --cached --name-only --diff-filter=ACM | grep '\.rb$' || true)
+# Read NUL-delimited names once. macOS ships Bash 3, which lacks mapfile.
+STAGED_RUBY_FILES=()
+STAGED_MD_FILES=()
+STAGED_PY_FILES=()
+while IFS= read -r -d '' path; do
+  case "$path" in
+    *.rb) STAGED_RUBY_FILES+=("$path") ;;
+    *.py) STAGED_PY_FILES+=("$path") ;;
+    AGENTS.md|CLAUDE.md|GEMINI.md|README.md|LICENSE.md|.*) ;;
+    *.md) STAGED_MD_FILES+=("$path") ;;
+  esac
+done < <(git diff --cached --name-only -z --diff-filter=ACM)
 
 if [ ${#STAGED_RUBY_FILES[@]} -gt 0 ]; then
   echo "---"
@@ -177,13 +188,6 @@ fi
 # Stage 2: Prettier on staged Markdown files
 # ===========================================================================
 
-# Get staged .md files, excluding meta files via grep -v.
-mapfile -t STAGED_MD_FILES < <(git diff --cached --name-only --diff-filter=ACM \
-  | grep '\.md$' \
-  | grep -v -E '^(AGENTS|CLAUDE|GEMINI|README|LICENSE)\.md$' \
-  | grep -v -E '^\.' \
-  || true)
-
 if [ ${#STAGED_MD_FILES[@]} -gt 0 ]; then
   echo "---"
   echo "Running Prettier on staged Markdown files..."
@@ -215,8 +219,6 @@ fi
 # ===========================================================================
 # Stage 3: Ruff on staged Python files
 # ===========================================================================
-
-mapfile -t STAGED_PY_FILES < <(git diff --cached --name-only --diff-filter=ACM | grep '\.py$' || true)
 
 if [ ${#STAGED_PY_FILES[@]} -gt 0 ]; then
   echo "---"

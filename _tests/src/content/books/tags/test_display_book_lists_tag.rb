@@ -5,6 +5,94 @@ require_relative '../../../../test_helper'
 
 # Exercises book list markup through Liquid with real finders and renderers.
 class TestDisplayBookListsTag < Minitest::Test
+  MARKDOWN_CASES = {
+    'display_all_books_grouped' => {
+      expected: <<~MARKDOWN.chomp,
+        ## Standalone
+        - [_1984_](/books/1984.html) by Jane & Doe
+        - [_Apricot_](/books/apricot.html) by Solo Author
+        ## The Amazing Series
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        ## Series Beta
+        - [_A Berry_](/books/berry.html)
+      MARKDOWN
+    },
+    'display_awards_page' => {
+      awards: true,
+      expected: <<~MARKDOWN.chomp,
+        ## Major Awards
+        ### Hugo Award
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        ### Nebula & Friends Award
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        ## My Favorite Books Lists
+        ### [Favorites 2024](/favorites.html)
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        ### [Older Favorites](/older.html)
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+      MARKDOWN
+    },
+    'display_books_by_author' => {
+      arguments: "'Jane & Doe'",
+      expected: <<~MARKDOWN.chomp,
+        ## Standalone
+        - [_1984_](/books/1984.html) by Jane & Doe
+        ## The Amazing Series
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+      MARKDOWN
+    },
+    'display_books_by_author_then_series' => {
+      expected: <<~MARKDOWN.chomp,
+        ## Jane & Doe
+        ### Standalone
+        - [_1984_](/books/1984.html) by Jane & Doe
+        ### The Amazing Series
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        ## John Roe
+        ### The Amazing Series
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        ## Solo Author
+        ### Standalone
+        - [_Apricot_](/books/apricot.html) by Solo Author
+      MARKDOWN
+    },
+    'display_books_by_title_alpha_group' => {
+      expected: <<~MARKDOWN.chomp,
+        ## #
+        - [_1984_](/books/1984.html) by Jane & Doe
+        ## A
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        - [_Apricot_](/books/apricot.html) by Solo Author
+        ## B
+        - [_A Berry_](/books/berry.html)
+        ## Z
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+      MARKDOWN
+    },
+    'display_books_by_year' => {
+      expected: <<~MARKDOWN.chomp,
+        ## 2024
+        - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
+        - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
+        ## 2022
+        - [_A Berry_](/books/berry.html)
+        - [_Apricot_](/books/apricot.html) by Solo Author
+        - [_1984_](/books/1984.html) by Jane & Doe
+      MARKDOWN
+    },
+    'display_books_for_series' => {
+      arguments: 'series',
+      variables: { 'series' => 'The Amazing Series' },
+      expected: <<~MARKDOWN.chomp,
+        1. [The Apple](/books/apple.html) by Jane & Doe, John Roe
+        2. [The Zebra](/books/zebra.html) by Jane & Doe --- ★★★★☆
+      MARKDOWN
+    },
+  }.freeze
+
   def setup
     @books = [
       create_doc(
@@ -43,6 +131,21 @@ class TestDisplayBookListsTag < Minitest::Test
       ),
     ]
     @site = create_site({}, { 'books' => @books })
+  end
+
+  MARKDOWN_CASES.each do |tag_name, test_case|
+    define_method("test_#{tag_name}_markdown") do
+      markup = [tag_name, test_case[:arguments]].compact.join(' ')
+      site = test_case[:awards] ? awards_site : @site
+      variables = test_case.fetch(:variables, {})
+
+      assert_equal test_case.fetch(:expected), render(markup, site: site, mode: :markdown, variables: variables)
+    end
+  end
+
+  def test_every_registered_book_list_has_a_markdown_case
+    registered = Jekyll::Books::Tags::DisplayBookListsTag::LISTS.keys
+    assert_equal registered.sort, MARKDOWN_CASES.keys.sort
   end
 
   def test_all_books_rejects_arguments
@@ -95,21 +198,6 @@ class TestDisplayBookListsTag < Minitest::Test
     assert_equal [%w[1984 Apricot], ['The Apple', 'The Zebra'], ['A Berry']], card_grids(html)
   end
 
-  def test_all_books_markdown
-    output = render('display_all_books_grouped', mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## Standalone
-      - [_1984_](/books/1984.html) by Jane & Doe
-      - [_Apricot_](/books/apricot.html) by Solo Author
-      ## The Amazing Series
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      ## Series Beta
-      - [_A Berry_](/books/berry.html)
-    MARKDOWN
-  end
-
   def test_all_books_markdown_with_only_standalone_books
     site = create_site({}, { 'books' => [@books[3]] })
 
@@ -123,18 +211,6 @@ class TestDisplayBookListsTag < Minitest::Test
     assert_equal ['Standalone Books', 'The Amazing Series'], html.css('h2').map(&:text)
     assert_equal [%w[1984], ['The Apple', 'The Zebra']], card_grids(html)
     assert_empty html.css('nav')
-  end
-
-  def test_author_markdown
-    output = render("display_books_by_author 'Jane & Doe'", mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## Standalone
-      - [_1984_](/books/1984.html) by Jane & Doe
-      ## The Amazing Series
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-    MARKDOWN
   end
 
   def test_author_markdown_with_only_series_books
@@ -161,25 +237,6 @@ class TestDisplayBookListsTag < Minitest::Test
       html.css('h3').map { |heading| heading['id'] },
     )
     assert_equal [%w[1984], ['The Apple', 'The Zebra'], ['The Apple'], ['Apricot']], card_grids(html)
-  end
-
-  def test_all_authors_markdown
-    output = render('display_books_by_author_then_series', mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## Jane & Doe
-      ### Standalone
-      - [_1984_](/books/1984.html) by Jane & Doe
-      ### The Amazing Series
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      ## John Roe
-      ### The Amazing Series
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      ## Solo Author
-      ### Standalone
-      - [_Apricot_](/books/apricot.html) by Solo Author
-    MARKDOWN
   end
 
   def test_all_authors_html_prepends_finder_diagnostic
@@ -213,22 +270,6 @@ class TestDisplayBookListsTag < Minitest::Test
     assert_nav_targets(html, ['B'])
   end
 
-  def test_title_markdown
-    output = render('display_books_by_title_alpha_group', mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## #
-      - [_1984_](/books/1984.html) by Jane & Doe
-      ## A
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      - [_Apricot_](/books/apricot.html) by Solo Author
-      ## B
-      - [_A Berry_](/books/berry.html)
-      ## Z
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-    MARKDOWN
-  end
-
   def test_year_html
     html = Nokogiri::HTML.fragment(render('display_books_by_year'))
 
@@ -239,34 +280,11 @@ class TestDisplayBookListsTag < Minitest::Test
     assert_equal [['The Zebra', 'The Apple'], ['A Berry', 'Apricot', '1984']], card_grids(html)
   end
 
-  def test_year_markdown
-    output = render('display_books_by_year', mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## 2024
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      - [_The Apple_](/books/apple.html) by Jane & Doe, John Roe
-      ## 2022
-      - [_A Berry_](/books/berry.html)
-      - [_Apricot_](/books/apricot.html) by Solo Author
-      - [_1984_](/books/1984.html) by Jane & Doe
-    MARKDOWN
-  end
-
   def test_series_html
     html = Nokogiri::HTML.fragment(render("display_books_for_series 'The Amazing Series'"))
 
     assert_equal ['ul'], html.element_children.map(&:name)
     assert_equal [['The Apple', 'The Zebra']], card_grids(html)
-  end
-
-  def test_series_markdown
-    output = render('display_books_for_series series', mode: :markdown, variables: { 'series' => 'The Amazing Series' })
-
-    assert_equal <<~MARKDOWN.chomp, output
-      1. [The Apple](/books/apple.html) by Jane & Doe, John Roe
-      2. [The Zebra](/books/zebra.html) by Jane & Doe --- ★★★★☆
-    MARKDOWN
   end
 
   def test_awards_html
@@ -287,23 +305,6 @@ class TestDisplayBookListsTag < Minitest::Test
     assert_equal(['/blog/favorites.html', '/blog/older.html'], html.css('h3 > a').map { |link| link['href'] })
     assert_equal [['The Zebra'], ['The Zebra'], ['The Zebra'], ['The Zebra']], card_grids(html)
     refute_includes output, 'Empty Favorites'
-  end
-
-  def test_awards_markdown
-    output = render('display_awards_page', site: awards_site, mode: :markdown)
-
-    assert_equal <<~MARKDOWN.chomp, output
-      ## Major Awards
-      ### Hugo Award
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      ### Nebula & Friends Award
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      ## My Favorite Books Lists
-      ### [Favorites 2024](/favorites.html)
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-      ### [Older Favorites](/older.html)
-      - [_The Zebra_](/books/zebra.html) by Jane & Doe --- ★★★★☆
-    MARKDOWN
   end
 
   def test_empty_collection_renders_no_list

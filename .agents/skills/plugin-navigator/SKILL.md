@@ -90,14 +90,11 @@ under domain headings.
 cross-cutting test filenames intentionally allowlisted by the script:
 
 - `test_helper.rb`
-- `test_render_mode_coverage.rb`
-- `test_link_cache_structure.rb`
-- `test_architecture.rb`
 - `test_markdown_output_includes.rb` (shared `_includes/` rendered in Markdown
   mode)
+- `test_registered_tags_markdown.rb` (every registered tag rendered in Markdown
+  mode)
 - `test_json_ld_rendered_site.rb` (SEO output built with a fixture site)
-- `test_dark_mode_contrast.rb` (color contrast defined in
-  `_sass/_variables.scss`)
 - `test_skill_docs_paths.rb`, `test_skill_docs_yard_objects.rb`, and
   `test_skill_docs_references.rb` (paths, YARD objects, and reference files
   of skill documentation)
@@ -115,6 +112,7 @@ When adding a cross-cutting test, add its filename to `ALLOWED_ORPHANS` in
 
 The top-level directories under `_plugins/src/` are:
 
+<!-- prettier-ignore -->
 | Domain | Purpose |
 | --- | --- |
 | `infrastructure/` | Low-level utilities such as logging, URL and text processing, and the link cache. |

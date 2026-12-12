@@ -74,15 +74,6 @@ a.sidebar-nav-item:focus-visible {
   margin-bottom: 1rem;
 }
 
-.sidebar-portrait {
-  width: 80px;
-  height: 80px;
-  border-radius: 8px;
-  flex-shrink: 0;
-  object-fit: cover;
-  margin: 0;
-}
-
 .sidebar-identity .site-title {
   margin-bottom: 0;
 }
@@ -129,15 +120,9 @@ a.sidebar-nav-item:focus-visible {
   justify-content: center;
   align-items: center;
   align-content: center;
-}
-@media (min-width: $sidebar-appear-breakpoint) {
-  .sidebar-social-links-buttons {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
+
+  @media (min-width: $sidebar-appear-breakpoint) {
     justify-content: flex-start;
-    align-items: center;
-    align-content: center;
   }
 }
 
@@ -173,7 +158,6 @@ a.sidebar-nav-item:focus-visible {
   }
 
   .sidebar-identity {
-    flex-direction: column;
     align-items: flex-start;
     text-align: left;
     margin-bottom: 0;
@@ -190,7 +174,6 @@ a.sidebar-nav-item:focus-visible {
     margin-left: 0;
   }
 
-  .sidebar-portrait,
   .sidebar-nav,
   .sidebar-social-links,
   .sidebar .legal {
