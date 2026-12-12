@@ -74,7 +74,7 @@ def expand(patterns: list[str]) -> list[Path]:
     for pattern in patterns:
         matches = [] if Path(pattern).exists() else sorted(glob.glob(pattern, recursive=True))
         paths += matches or [pattern]
-    return [Path(path) for path in dict.fromkeys(paths)]
+    return list(dict.fromkeys(Path(path) for path in paths))
 
 
 def process_files(paths: list[Path], process: Callable[[Path, str], None]) -> None:

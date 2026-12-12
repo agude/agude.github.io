@@ -15,8 +15,6 @@ from blog.filenames import review_stem
 from blog.files import read_text, write_text
 from blog.front_matter import (
     FRONT_MATTER_ERRORS,
-    find_scalar,
-    replace_scalar,
     split_front_matter,
 )
 from blog.site import find_root, review_paths
@@ -132,18 +130,18 @@ def _new_book(args: argparse.Namespace) -> None:
 
 
 def _format_isbns(args: argparse.Namespace) -> None:
+    if args.files and args.root:
+        raise BlogError("--root finds every review, so it cannot be used with named files")
+
     def format_one(path: Path, text: str) -> None:
         parts = split_front_matter(text)
-        node = find_scalar(parts.text, "isbn") if parts else None
-        if node is None:
+        isbn = parts.scalar("isbn") if parts else None
+        if isbn is None or isbn == format_isbn(isbn):
             return
-        isbn = format_isbn(node.value)
-        if isbn == node.value:
-            return
-        edited = parts.with_text(replace_scalar(parts.text, "isbn", isbn))
+        edited = parts.with_scalar("isbn", format_isbn(isbn))
         if not args.dry_run:
             write_text(path, edited)
-        print(f"{path}: {node.value} -> {isbn}")
+        print(f"{path}: {isbn} -> {format_isbn(isbn)}")
 
     paths = expand(args.files) if args.files else review_paths(find_root(args.root))
     process_files(paths, format_one)
@@ -199,7 +197,7 @@ def _update_book(args: argparse.Namespace) -> None:
     try:
         parts = split_front_matter(read_text(path))
         if parts is None:
-            raise ValueError("it has no front matter, or its line endings are not \\n")
+            raise ValueError("it has no front matter")
         existing = parts.parse()
     except FRONT_MATTER_ERRORS as error:
         raise BlogError(f"cannot read {path}: {error}") from error

@@ -20,6 +20,15 @@ def test_only_the_first_paragraph_is_wrapped(blank, rest):
     assert paragraph.split() == [*LONG.split(), "continued"]
 
 
+def test_crlf_line_endings_are_kept():
+    wrapped = wrap_first_paragraph(f"\r\n{LONG}\r\nmore\r\n\r\nNext.\r\n")
+    lines = wrapped.split("\r\n")
+    assert "\n" not in "".join(lines)
+    assert max(map(len, lines)) <= 78
+    assert lines[0] == ""
+    assert lines[-4:][1:] == ["", "Next.", ""]
+
+
 def test_a_long_word_is_not_broken():
     assert wrap_first_paragraph(f"a-{'b' * 100}\n") == f"a-{'b' * 100}\n"
 

@@ -95,8 +95,13 @@ def remove_blocks(content: str, matches: Iterable[re.Match]) -> str:
     for match in sorted(matches, key=lambda m: m.start()):
         output += content[position : match.start()]
         position = match.end()
-        if content.startswith("\n", position):
-            position += 1
-        if output.endswith("\n\n") and content.startswith("\n", position):
-            position += 1
+        position = _after_newline(content, position)
+        if output.endswith(("\n\n", "\n\r\n")):
+            position = _after_newline(content, position)
     return output + content[position:]
+
+
+def _after_newline(content: str, position: int) -> int:
+    """Return the position after the line ending at `position`, if there is one."""
+    newline = re.compile(r"\r?\n").match(content, position)
+    return newline.end() if newline else position

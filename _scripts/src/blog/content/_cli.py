@@ -12,7 +12,7 @@ from blog.content.captures import find_unused_captures, remove_blocks
 from blog.content.pages import plan_pages
 from blog.content.paragraphs import wrap_first_paragraph
 from blog.files import write_text
-from blog.front_matter import find_scalar, replace_scalar, split_front_matter
+from blog.front_matter import split_front_matter
 from blog.site import find_root
 
 
@@ -113,10 +113,10 @@ def _clean_captures(args: argparse.Namespace) -> None:
 def _backdate(args: argparse.Namespace) -> None:
     def backdate(path: Path, text: str) -> None:
         parts = split_front_matter(text)
-        date = find_scalar(parts.text, "date") if parts else None
+        date = parts.scalar("date") if parts else None
         if date is None:
             raise ValueError("it has no date")
-        if not args.force and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date.value):
+        if not args.force and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             print(f"{path}: skipped, because its date has a time; use --force to replace it")
             return
         commit = find_rating_commit(path, latest=args.latest)
@@ -124,13 +124,13 @@ def _backdate(args: argparse.Namespace) -> None:
             print(f"{path}: skipped, because no commit gave it a rating")
             return
         new_date = commit.authored.strftime("%Y-%m-%d %H:%M:%S %z")
-        if date.value == new_date:
+        if date == new_date:
             print(f"{path}: already correct")
             return
-        edited = parts.with_text(replace_scalar(parts.text, "date", new_date))
+        edited = parts.with_scalar("date", new_date)
         if not args.dry_run:
             write_text(path, edited)
-        print(f"{path}: {date.value} -> {new_date} (commit {commit.hash[:8]})")
+        print(f"{path}: {date} -> {new_date} (commit {commit.hash[:8]})")
 
     process_files(expand(args.files), backdate)
     if args.dry_run:

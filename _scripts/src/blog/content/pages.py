@@ -49,17 +49,25 @@ def plan_pages(root: Path) -> dict[Path, str]:
         names = _names(path, page.get("title")) | _names(path, page.get("pen_names"))
         known |= {page_stem(name) for name in names}
 
-    pages = {}
-    for name in sorted(authors):
-        if page_stem(name) not in known:
-            pages[author_pages / f"{page_stem(name)}.md"] = _fill(_AUTHOR_PAGE, name)
-    for name in sorted(series):
-        pages[root / f"books/series/{page_stem(name)}.md"] = _fill(_SERIES_PAGE, name)
-    return {path: text for path, text in pages.items() if not path.exists()}
+    new_authors = {name for name in authors if page_stem(name) not in known}
+    return _new_pages(author_pages, new_authors, _AUTHOR_PAGE) | _new_pages(
+        root / "books/series", series, _SERIES_PAGE
+    )
 
 
-def _fill(page: str, name: str) -> str:
-    return page.format(title=yaml_scalar(name), name=name)
+def _new_pages(directory: Path, names: set[str], template: str) -> dict[Path, str]:
+    """Return the missing pages for some names. Raises BlogError if two would share a page."""
+    name_of: dict[Path, str] = {}
+    for name in sorted(names):
+        path = directory / f"{page_stem(name)}.md"
+        if path.exists():
+            continue
+        if path in name_of:
+            raise BlogError(f"{name_of[path]!r} and {name!r} would both get the page {path}")
+        name_of[path] = name
+    return {
+        path: template.format(title=yaml_scalar(name), name=name) for path, name in name_of.items()
+    }
 
 
 def _read(path: Path) -> dict:

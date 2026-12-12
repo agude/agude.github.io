@@ -49,6 +49,8 @@ def test_only_the_number_changes(tmp_path, before, after):
     "field",
     [
         pytest.param("isbn: 9780306406157\nbad: [1", id="invalid YAML"),
+        pytest.param("isbn: 9780306406157\nbad: !missing x", id="unknown tag"),
+        pytest.param("isbn: 9780306406157\nbad: 2025-02-30", id="impossible date"),
         pytest.param("isbn: |\n  9780306406157", id="block scalar"),
         pytest.param('isbn: "978030\\\n  6406157"', id="quoted over two lines"),
         pytest.param("isbn:\n  - 9780306406157", id="list"),
@@ -68,6 +70,30 @@ def test_a_file_it_cannot_edit_fails_the_run_after_the_others(tmp_path, capsys, 
     assert bad.read_bytes() == before
     assert "bad.md" in capsys.readouterr().err
     assert good.read_text() == "---\nisbn: 978-0-306-40615-7\n---\n"
+
+
+def test_front_matter_that_is_not_a_mapping_fails_only_its_own_file(tmp_path, capsys):
+    bad, good = tmp_path / "bad.md", tmp_path / "good.md"
+    bad.write_text("---\n- isbn: 9780306406157\n---\n")
+    good.write_text("---\nisbn: 9780306406157\n---\n")
+    assert main(["book", "format-isbn", str(bad), str(good)]) == 1
+    assert "bad.md" in capsys.readouterr().err
+    assert bad.read_text() == "---\n- isbn: 9780306406157\n---\n"
+    assert "978-0-306-40615-7" in good.read_text()
+
+
+def test_root_is_refused_with_named_files(site, capsys):
+    path = site / "_books/a.md"
+    path.write_text("---\nisbn: 9780306406157\n---\n")
+    assert main(["book", "format-isbn", "--root", str(site), str(path)]) == 1
+    assert "--root" in capsys.readouterr().err
+    assert "978-0" not in path.read_text()
+
+
+def test_a_file_that_is_named_twice_is_processed_once(site, capsys):
+    (site / "a.md").write_text("---\nisbn: 9780306406157\n---\n")
+    assert main(["book", "format-isbn", "--dry-run", "a.md", "./*.md"]) == 0
+    assert capsys.readouterr().out.count("978-0-306-40615-7") == 1
 
 
 def test_a_dry_run_shows_the_change_and_writes_nothing(tmp_path, capsys):

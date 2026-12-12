@@ -172,6 +172,12 @@ class TestWriting:
         body = "Body {{ used }}.\n\n\n\nEnd.\n"
         assert self.cleaned(tmp_path, keep + group + body) == keep + body
 
+    def test_crlf_line_endings_are_kept(self, tmp_path):
+        path = tmp_path / "post.md"
+        path.write_bytes(b"A\r\n\r\n{% capture x %}x{% endcapture %}\r\n\r\nB\r\n")
+        assert main(["content", "captures", "--write", str(path)]) == 0
+        assert path.read_bytes() == b"A\r\n\r\nB\r\n"
+
     def test_the_default_only_reports(self, tmp_path, capsys):
         path = tmp_path / "post.md"
         original = "Text.\n{% capture orphan %}x{% endcapture %}\n"

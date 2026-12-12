@@ -118,6 +118,19 @@ def test_a_review_that_was_never_rated_is_left_alone(repository):
     assert backdate() == book("null")
 
 
+@pytest.mark.parametrize("value", ["false", "true", "0", "6", "3.5", "good", "[4]"])
+def test_a_value_that_is_not_a_rating_does_not_count(repository, value):
+    repository.commit(PATH, book(value), "2024-01-10T09:00:00+00:00")
+    repository.commit(PATH, book("4"), "2024-02-15T12:30:00-08:00")
+    assert "2024-02-15 12:30:00 -0800" in backdate()
+
+
+def test_a_quoted_rating_counts(repository):
+    repository.commit(PATH, book("'4'"), "2024-01-10T09:00:00+00:00")
+    repository.commit(PATH, book("4"), "2024-02-15T12:30:00-08:00")
+    assert "2024-01-10" in backdate("--latest")
+
+
 def test_only_the_front_matter_is_read(repository):
     text = "rating: 2\ndate: 2020-01-01\n"
     repository.commit(PATH, book("null", text), "2024-01-10T09:00:00+00:00")

@@ -87,9 +87,9 @@ def _text_at(root: Path, commit: str, name: str) -> str | None:
 
 
 def _rating(text: str) -> int | None:
-    """Return a review's rating, or None if it has no valid one."""
+    """Return a review's rating, or None if it is not 1 to 5. The site accepts a quoted one."""
     try:
         rating = parse_front_matter(text).get("rating")
     except FRONT_MATTER_ERRORS:
         return None
-    return rating if isinstance(rating, int) else None
+    return int(rating) if str(rating) in ("1", "2", "3", "4", "5") else None

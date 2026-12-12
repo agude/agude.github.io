@@ -70,6 +70,18 @@ def test_an_invalid_review_is_named_and_nothing_is_written(site, capsys, bad):
     assert pages(site) == set()
 
 
+@pytest.mark.parametrize(
+    "fields", ['book_authors: ["A. B", "A B"]', "series: A. B\n---\n"], ids=["authors", "series"]
+)
+def test_two_names_for_one_new_page_are_refused(site, capsys, fields):
+    add(site, "_books/a.md", f"---\n{fields}\n---\n")
+    add(site, "_books/b.md", "---\nseries: A B\n---\n")
+    assert main(["content", "pages"]) == 1
+    errors = capsys.readouterr().err
+    assert all(text in errors for text in ("'A. B'", "'A B'", "a_b.md"))
+    assert pages(site) == set()
+
+
 def test_root_names_another_checkout(site, tmp_path, monkeypatch):
     add(site, "_books/a.md", "---\nbook_authors: Jane Doe\n---\n")
     monkeypatch.chdir(tmp_path)
