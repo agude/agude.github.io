@@ -13,11 +13,9 @@ class TestBinScriptsAreWiredUp < Minitest::Test
   TESTS_DIR = __dir__
   WORKFLOW = File.join(REPO_ROOT, '.github/workflows/jekyll.yml')
 
-  # pre-commit.sh is a local git hook, not a CI gate: it drives Docker and
-  # the git index, neither of which exists inside the test container. It is
-  # tested on the host instead, by _scripts/tests/test_pre_commit.py (run by
-  # `make test-scripts`), with stub docker and uv executables.
-  UNTESTED = ['pre-commit.sh'].freeze
+  # check_built.sh runs the other checkers, and developers run it on macOS's
+  # Bash 3.2. Its tests run on the host, not in the test container.
+  HOST_TESTS = { 'check_built.sh' => '_scripts/tests/test_check_built.py' }.freeze
 
   def checker_scripts
     Dir.glob(File.join(BIN_DIR, 'check_*')).map { |path| File.basename(path) }.sort
@@ -25,7 +23,8 @@ class TestBinScriptsAreWiredUp < Minitest::Test
 
   def test_every_checker_has_a_test_file
     missing = checker_scripts.reject do |script|
-      File.exist?(File.join(TESTS_DIR, "test_#{File.basename(script, '.*')}.rb"))
+      host_test = HOST_TESTS[script]
+      File.exist?(host_test ? File.join(REPO_ROOT, host_test) : File.join(TESTS_DIR, "test_#{File.basename(script, '.*')}.rb"))
     end
 
     assert_empty missing,
@@ -49,8 +48,12 @@ class TestBinScriptsAreWiredUp < Minitest::Test
     command.lines.map { |line| line.sub(/(?:^|\s)#.*/, '') }.join
   end
 
-  def unwired_checkers(scripts, workflow_yaml)
+  # A checker also counts as wired when a shell script that a step runs names
+  # it in a command. `read_script` returns the text of a _bin/ script.
+  def unwired_checkers(scripts, workflow_yaml, &read_script)
     commands = run_commands(workflow_yaml)
+    called = commands.join("\n").scan(%r{_bin/([\w-]+\.sh)}).flatten.uniq
+    commands += called.map { |script| strip_shell_comments(read_script.call(script)) }
     scripts.reject { |script| commands.any? { |command| command.include?("_bin/#{script}") } }
   end
 
@@ -93,8 +96,22 @@ class TestBinScriptsAreWiredUp < Minitest::Test
                  unwired_checkers(scripts, workflow_yaml)
   end
 
+  def test_checkers_run_by_a_called_script_are_wired
+    workflow_yaml = <<~YAML
+      on: push
+      jobs:
+        test:
+          runs-on: ubuntu-latest
+          steps:
+            - run: ./_bin/group.sh
+    YAML
+    group = "ruby _bin/check_wired.rb\n# ruby _bin/check_commented.rb\n"
+
+    assert_equal %w[check_commented.rb], unwired_checkers(%w[check_wired.rb check_commented.rb], workflow_yaml) { group }
+  end
+
   def test_every_checker_runs_in_ci
-    unwired = unwired_checkers(checker_scripts, File.read(WORKFLOW))
+    unwired = unwired_checkers(checker_scripts, File.read(WORKFLOW)) { |script| File.read(File.join(BIN_DIR, script)) }
 
     assert_empty unwired,
                  "_bin checkers never invoked by .github/workflows/jekyll.yml:\n  #{unwired.join("\n  ")}"
@@ -108,12 +125,5 @@ class TestBinScriptsAreWiredUp < Minitest::Test
     assert_empty missing,
                  "CI invokes _bin scripts that do not exist:\n  #{missing.join("\n  ")}"
     refute_empty referenced, 'Expected the workflow to invoke at least one _bin script'
-  end
-
-  def test_untested_list_only_names_scripts_that_exist
-    # Keeps the exemption list from silently outliving the file it exempts.
-    stale = UNTESTED.reject { |script| File.exist?(File.join(BIN_DIR, script)) }
-
-    assert_empty stale, "UNTESTED names scripts that no longer exist: #{stale.join(', ')}"
   end
 end

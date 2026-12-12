@@ -48,7 +48,6 @@ Example: ../_site
 
 from __future__ import annotations
 
-import argparse
 import asyncio
 import math
 import re
@@ -57,11 +56,15 @@ from collections import defaultdict
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote
 
-EXIT_CLEAN = 0
-EXIT_FAILED = 1
-EXIT_UNUSABLE = 2
+from built_site import (
+    EXIT_CLEAN,
+    EXIT_FAILED,
+    EXIT_UNUSABLE,
+    BuiltSite,
+    open_browser,
+    parse_site,
+)
 
 # Breakpoints are read from this file; each is tested one pixel below and at
 # its width, so every layout the stylesheet defines is measured.
@@ -81,7 +84,6 @@ TOLERANCE = 0.05
 SIZES_SLACK = 1.1
 WASTE_FACTOR = 2.0
 
-SITE_ORIGIN = "https://site.test"
 # Shows the hover previews, as a hover would, so their images get a layout
 # width and load. Wide screens anchor previews with `position: fixed`, which
 # no scroll reaches without a hovered anchor; `absolute` keeps them in the
@@ -444,14 +446,16 @@ async def to_measurement(browser_page, data: dict, cache: dict[str, int], **wher
     )
 
 
-async def measure_page(context, page_path: str, slots: set[str], viewport: int, dpr: int, cache):
+async def measure_page(
+    context, site: BuiltSite, page_path: str, slots: set[str], viewport: int, dpr: int, cache
+):
     """Measure the first IMAGES_PER_SLOT images of each wanted slot on a page."""
     # Imported here so the browser-free functions load without Playwright.
     from playwright.async_api import TimeoutError as PlaywrightTimeout
 
     page = await context.new_page()
     try:
-        await page.goto(SITE_ORIGIN + page_path, wait_until="load")
+        await page.goto(site.url(page_path), wait_until="load")
         await page.add_style_tag(content=REVEAL_CSS)
         taken: dict[str, int] = defaultdict(int)
         results = []
@@ -483,34 +487,7 @@ async def measure_page(context, page_path: str, slots: set[str], viewport: int, 
         await page.close()
 
 
-def route_handler(site: Path, baseurl: str, origins: tuple[str, ...]):
-    """Serve `_site/` for requests to `origins`; every other request gets 404.
-
-    The production origin is served too, because absolute `src` values name
-    it; no request leaves the machine. Paths are percent-decoded, so pages
-    with non-ASCII names (`/books/authors/hergé/`) resolve to their files.
-    """
-    root = site.resolve()
-
-    async def handle(route):
-        url = route.request.url
-        origin = next((o for o in origins if url.startswith(o + "/")), None)
-        if origin is None:
-            await route.fulfill(status=404, body="")
-            return
-        path = unquote(url[len(origin) :].split("?")[0].split("#")[0]).removeprefix(baseurl)
-        file = (root / path.lstrip("/")).resolve()
-        if file.is_dir():
-            file = file / "index.html"
-        if file.is_file() and file.is_relative_to(root):
-            await route.fulfill(path=str(file))
-        else:
-            await route.fulfill(status=404, body="")
-
-    return handle
-
-
-async def largest_paint(context, page_path: str, viewport: int) -> LargestPaint:
+async def largest_paint(context, site: BuiltSite, page_path: str, viewport: int) -> LargestPaint:
     """Load a page and return its Largest Contentful Paint element.
 
     Waits for the network to go idle, not for `load`: a lazy image does not
@@ -518,7 +495,7 @@ async def largest_paint(context, page_path: str, viewport: int) -> LargestPaint:
     """
     page = await context.new_page()
     try:
-        await page.goto(SITE_ORIGIN + page_path, wait_until="networkidle")
+        await page.goto(site.url(page_path), wait_until="networkidle")
         found = await page.evaluate(LARGEST_PAINT_JS) or {"element": None, "lazy": False}
         return LargestPaint(page=page_path, viewport=viewport, **found)
     finally:
@@ -526,62 +503,42 @@ async def largest_paint(context, page_path: str, viewport: int) -> LargestPaint:
 
 
 async def measure_site(
-    site: Path, baseurl: str, site_url: str, sampled: dict[str, list[str]], paint_pages: list[str]
+    site: BuiltSite, sampled: dict[str, list[str]], paint_pages: list[str]
 ) -> tuple[list[Measurement], list[LargestPaint]]:
     """Measure the sampled pages at every viewport width and pixel density.
 
     At 1x, also read the Largest Contentful Paint element of `paint_pages`.
     """
-    from playwright.async_api import async_playwright
-
     by_page: dict[str, set[str]] = defaultdict(set)
     for slot, paths in sampled.items():
         for path in paths:
             by_page[path].add(slot)
 
-    handler = route_handler(site, baseurl, (SITE_ORIGIN, site_url.rstrip("/")))
     widths = viewport_widths(VARIABLES_SCSS.read_text())
     results: list[Measurement] = []
     paints: list[LargestPaint] = []
     file_widths: dict[str, int] = {}
     limit = asyncio.Semaphore(4)
 
-    async with async_playwright() as p:
-        browser = await p.chromium.launch()
+    async with open_browser(site) as new_context:
 
         async def run(viewport: int, dpr: int) -> None:
-            async with limit:
-                context = await browser.new_context(
-                    viewport={"width": viewport, "height": VIEWPORT_HEIGHT},
-                    device_scale_factor=dpr,
-                )
-                await context.route("**/*", handler)
-                try:
-                    for path, slots in sorted(by_page.items()):
-                        results.extend(
-                            await measure_page(
-                                context, baseurl + path, slots, viewport, dpr, file_widths
-                            )
-                        )
-                finally:
-                    await context.close()
+            size = {"width": viewport, "height": VIEWPORT_HEIGHT}
+            async with limit, new_context(viewport=size, device_scale_factor=dpr) as context:
+                for path, slots in sorted(by_page.items()):
+                    results.extend(
+                        await measure_page(context, site, path, slots, viewport, dpr, file_widths)
+                    )
 
         async def paint(viewport: int) -> None:
-            async with limit:
-                context = await browser.new_context(
-                    viewport={"width": viewport, "height": VIEWPORT_HEIGHT}
-                )
-                await context.route("**/*", handler)
-                try:
-                    for path in paint_pages:
-                        paints.append(await largest_paint(context, baseurl + path, viewport))
-                finally:
-                    await context.close()
+            size = {"width": viewport, "height": VIEWPORT_HEIGHT}
+            async with limit, new_context(viewport=size) as context:
+                for path in paint_pages:
+                    paints.append(await largest_paint(context, site, path, viewport))
 
         await asyncio.gather(
             *(run(w, d) for w in widths for d in DPRS), *(paint(w) for w in widths)
         )
-        await browser.close()
     return results, paints
 
 
@@ -640,25 +597,10 @@ def report(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("site", type=Path, help="the built site directory (_site)")
-    parser.add_argument("--baseurl", default="", help="the site's baseurl, if any")
-    parser.add_argument(
-        "--site-url",
-        default="https://alexgude.com",
-        help="the production URL that absolute src values use",
-    )
-    args = parser.parse_args(argv)
-
-    if not (args.site / "index.html").is_file():
-        print(f"error: {args.site} is not a built site (no index.html)", file=sys.stderr)
-        return EXIT_UNUSABLE
-
-    sampled = sample_pages(args.site)
-    paint_pages = sample_paint_pages(args.site)
-    measurements, paints = asyncio.run(
-        measure_site(args.site, args.baseurl.rstrip("/"), args.site_url, sampled, paint_pages)
-    )
+    site = parse_site(__doc__.split("\n")[0], argv)
+    sampled = sample_pages(site.root)
+    paint_pages = sample_paint_pages(site.root)
+    measurements, paints = asyncio.run(measure_site(site, sampled, paint_pages))
     if not measurements:
         print("error: measured no images", file=sys.stderr)
         return EXIT_UNUSABLE

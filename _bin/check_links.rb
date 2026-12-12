@@ -1,6 +1,8 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Check the links and HTML of the built site in ARGV[0] (default _site).
+
 require 'html-proofer'
 require_relative 'heading_outline_check'
 require_relative 'raw_tex_check'
@@ -37,4 +39,4 @@ options = {
 
 # HTMLProofer reports its own failures and calls exit(1) itself, so there is
 # nothing to rescue: a `rescue RuntimeError` here would be dead code.
-HTMLProofer.check_directory('./_site', options).run
+HTMLProofer.check_directory(ARGV.fetch(0, '_site'), options).run

@@ -3390,17 +3390,18 @@ class TestWorkflowDryRun:
                         ","
                     )
                     phases.append("build")
-                elif "atproto/publish.py" in line:
-                    args = shlex.split(line.rstrip(")"))
+                elif "atproto/publish.py" in line or "_bin/check_built.sh" in line:
+                    args = shlex.split(line)
                     assert (
                         args[args.index("--site-time") + 1]
                         == "${{ steps.build-time.outputs.value }}"
                     )
-                    phases.append(args[args.index("atproto/publish.py") + 1])
+                    publisher = "atproto/publish.py" in args
+                    phases.append("publish" if publisher else "check")
                 else:
                     continue
                 assert steps.index(clock) < steps.index(step)
-        assert phases == ["build", "validate", "publish", "build", "validate"]
+        assert phases == ["build", "check", "publish", "build", "check"]
 
 
 class TestWorkflowCommitOrder:

@@ -254,11 +254,14 @@ affected code. Do not add implementation documentation to `references/`.
 
 ## Verification
 
-Run commands from the repository root. The content checks are separate; no
-single command runs all of them:
+Run commands from the repository root. `make verify` runs everything that
+gates a merge; the other commands run parts of it:
 
 | Command                                     | Checks                                                                                                                          |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `make verify`                               | Everything below that gates a merge: source checks, one build, and every check on that build.                                   |
+| `make check-source`                         | Both linters, both test suites, and the reference-link, strict-Liquid, and AT Protocol checks.                                  |
+| `make check-built`                          | Every built-site check on the existing `_site`, without rebuilding it.                                                          |
 | `make test`                                 | All Ruby tests in `_tests/`.                                                                                                    |
 | `make test TEST=_tests/src/path/to/test.rb` | One Ruby test file.                                                                                                             |
 | `make check-links`                          | Builds the site, then runs html-proofer for broken links, missing images, and empty `alt` attributes.                           |
@@ -275,9 +278,8 @@ single command runs all of them:
 
 For a content or plugin change, run the targeted test first and then the
 checks that cover the changed behavior. Do not merge a branch straight into
-`main`. Open a pull request, or run
-`make check-links check-html check-feeds check-refs check-liquid` locally
-before merging. These checks must run before the change can publish.
+`main`. Open a pull request, or run `make verify` locally before merging.
+These checks must run before the change can publish.
 
 The AT Protocol publish step runs on `main` only. Its PDS is the state store;
 the repository does not contain AT-URIs for individual documents. Every other

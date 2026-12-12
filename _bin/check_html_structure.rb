@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Validate built HTML structure in _site/:
-#   1. _site/ actually contains HTML (an empty build must not pass silently).
+# Validate the HTML structure of the built site at ARGV[0] (default _site):
+#   1. The site actually contains HTML (an empty build must not pass silently).
 #   2. Every .html file starts with <!DOCTYPE (a missing doctype usually
 #      means a broken layout chain, an empty file, or corrupted front
 #      matter).
@@ -9,8 +9,9 @@
 #      start means Jekyll shipped unprocessed front matter). --- inside
 #      code blocks is legitimate content and is not checked.
 
-html_files = Dir.glob('_site/**/*.html', File::FNM_DOTMATCH)
-abort 'ERROR: no HTML files found under _site/ — did the build run?' if html_files.empty?
+site_dir = ARGV.fetch(0, '_site')
+html_files = Dir.glob(File.join(site_dir, '**/*.html'), File::FNM_DOTMATCH)
+abort "ERROR: no HTML files found under #{site_dir}/ — did the build run?" if html_files.empty?
 
 puts "Checking #{html_files.length} HTML files for structure problems..."
 

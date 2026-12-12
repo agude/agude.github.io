@@ -6,19 +6,15 @@ from the stylesheet, how pages are sampled per slot and per layout, and
 the lazy Largest Contentful Paint failure.
 """
 
-import asyncio
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from check_image_sizes import (
-    SITE_ORIGIN,
     VARIABLES_SCSS,
     LargestPaint,
     Measurement,
     problems,
     report,
-    route_handler,
     sample_pages,
     sample_paint_pages,
     sizes_to_resolve,
@@ -233,20 +229,3 @@ def test_sample_pages_adds_a_page_with_an_eager_image(tmp_path):
     write_page(tmp_path, "e", eager)
 
     assert sample_pages(tmp_path, per_slot=2) == {".card img": ["/a/", "/b/", "/d/"]}
-
-
-def test_route_handler_serves_percent_encoded_paths(tmp_path):
-    page = tmp_path / "books" / "hergé" / "index.html"
-    page.parent.mkdir(parents=True)
-    page.write_text("<p>Tintin</p>", encoding="utf-8")
-    served = {}
-
-    async def fulfill(**kwargs):
-        served.update(kwargs)
-
-    route = SimpleNamespace(
-        request=SimpleNamespace(url=f"{SITE_ORIGIN}/books/herg%C3%A9/"), fulfill=fulfill
-    )
-    asyncio.run(route_handler(tmp_path, "", (SITE_ORIGIN,))(route))
-
-    assert served == {"path": str(page.resolve())}
