@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Check that publishing changed only the document links in a rebuilt site.
+
+CI builds the site, runs every check on it, and publishes AT Protocol records.
+It then rebuilds, because the publisher supplies the URI that each published
+page links to. The rebuild deploys without repeating the browser checks, so
+this check must show that those results still apply:
+
+- both builds have the same files;
+- each page that the publication map names gained exactly its document link,
+  inside <head>, and nothing else;
+- every other file is byte-identical.
+
+The map must exist and name only pages that were built. An empty map requires
+identical builds. Only a run that skipped the publisher has no map: say so
+with --publication-skipped, which also requires identical builds.
+
+Pages are compared as bytes, not as parsed HTML. The whitespace that touches
+the link may change, because the template and the HTML compressor decide it.
+
+Exit codes: 0 when only the links changed, 1 when anything else did, 2 on bad
+input.
+
+Example: before/ _site/ --map _data/standard_site.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from golden_diff import differences
+
+EXIT_CLEAN = 0
+EXIT_FAILED = 1
+EXIT_UNUSABLE = 2
+
+LINK_START = b'<link rel="site.standard.document"'
+DOCUMENT_URI = re.compile(
+    r"at://did:[a-z]+:[A-Za-z0-9._:-]+/site\.standard\.document/[A-Za-z0-9._~:-]+"
+)
+
+
+class UnusableInput(Exception):
+    """The map or a build cannot be compared."""
+
+
+def read_map(path: Path) -> dict[Path, str]:
+    """Return the publication map as page file -> document URI."""
+    try:
+        published = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise UnusableInput(f"cannot read the publication map {path}: {error}") from error
+    if not isinstance(published, dict):
+        raise UnusableInput(f"the publication map {path} is not a JSON object")
+
+    pages = {}
+    for url, uri in published.items():
+        if not re.fullmatch(r"/(?:[^/]+/)+", url) or ".." in url.split("/"):
+            raise UnusableInput(f"the publication map names {url!r}, which is not a page path")
+        if not isinstance(uri, str) or not DOCUMENT_URI.fullmatch(uri):
+            raise UnusableInput(f"the publication map gives {url} a malformed URI: {uri!r}")
+        pages[Path(url.strip("/")) / "index.html"] = uri
+    return pages
+
+
+def link_problem(before: bytes, after: bytes, uri: str) -> str | None:
+    """Return why `after` is not `before` plus the link to `uri`, or None."""
+    link = LINK_START + f' href="{uri}">'.encode()
+    head = after.partition(b"</head>")[0]
+    if LINK_START in before.partition(b"</head>")[0]:
+        return "had a document link before publication"
+    if head.count(LINK_START) != 1:
+        return f"has {head.count(LINK_START)} document links in <head>, expected 1"
+    if link not in head:
+        return f"does not link to {uri}"
+
+    start = after.index(link)
+    left = after[:start].rstrip()
+    right = after[start + len(link) :].lstrip()
+    gap = before[len(left) : len(before) - len(right)]
+    if before != left + gap + right or gap.strip():
+        return "changed outside its document link"
+    return None
+
+
+def problems(before: Path, after: Path, published: dict[Path, str]) -> list[str]:
+    """Return every difference that the published links do not explain."""
+    found = differences(before, after)
+    result = [f"{path}: missing from the rebuilt site" for path in sorted(found.missing)]
+    result += [f"{path}: added by the rebuild" for path in sorted(found.extra)]
+    for path in sorted(found.changed - published.keys()):
+        result.append(f"{path}: changed, but the publication map does not name it")
+    for path, uri in sorted(published.items()):
+        if not (before / path).is_file() or not (after / path).is_file():
+            result.append(f"{path}: named by the publication map, but not built")
+            continue
+        problem = link_problem((before / path).read_bytes(), (after / path).read_bytes(), uri)
+        if problem:
+            result.append(f"{path}: {problem}")
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("before", type=Path, help="the build that passed every check")
+    parser.add_argument("after", type=Path, help="the rebuilt site, which will deploy")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--map", type=Path, help="the publisher's page -> document URI map")
+    source.add_argument(
+        "--publication-skipped",
+        action="store_true",
+        help="the publisher did not run, so the builds must be identical",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        for site in (args.before, args.after):
+            if not (site / "index.html").is_file():
+                raise UnusableInput(f"{site} is not a built site (no index.html)")
+        published = {} if args.publication_skipped else read_map(args.map)
+    except UnusableInput as error:
+        print(f"error: {error}", file=sys.stderr)
+        return EXIT_UNUSABLE
+
+    failures = problems(args.before, args.after, published)
+    for failure in failures:
+        print(f"FAIL {failure}")
+    print(f"{len(published)} published pages, {len(failures)} failures")
+    return EXIT_FAILED if failures else EXIT_CLEAN
+
+
+if __name__ == "__main__":
+    sys.exit(main())

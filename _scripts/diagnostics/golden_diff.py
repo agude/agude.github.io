@@ -3,7 +3,17 @@
 import filecmp
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Differences:
+    """Paths, relative to the trees, that only one tree has or that differ."""
+
+    missing: set[Path]
+    extra: set[Path]
+    changed: set[Path]
 
 
 def entries(directory: Path, root: Path) -> dict[Path, str]:
@@ -31,21 +41,23 @@ def matches(before: Path, after: Path, kind: str) -> bool:
     return filecmp.cmp(before, after, shallow=False)
 
 
-def compare(before: Path, after: Path) -> bool:
+def differences(before: Path, after: Path) -> Differences:
     base = entries(before, before)
     candidate = entries(after, after)
-    missing = base.keys() - candidate.keys()
-    extra = candidate.keys() - base.keys()
     changed = {
         path
         for path in base.keys() & candidate.keys()
         if base[path] != candidate[path] or not matches(before / path, after / path, base[path])
     }
+    return Differences(base.keys() - candidate.keys(), candidate.keys() - base.keys(), changed)
 
-    for kind, paths in (("missing", missing), ("extra", extra), ("changed", changed)):
-        for path in sorted(paths):
+
+def compare(before: Path, after: Path) -> bool:
+    found = differences(before, after)
+    for kind in ("missing", "extra", "changed"):
+        for path in sorted(getattr(found, kind)):
             print(f"{kind} {path}")
-    return not (missing or extra or changed)
+    return found == Differences(set(), set(), set())
 
 
 if __name__ == "__main__":

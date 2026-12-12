@@ -3438,9 +3438,11 @@ class TestWorkflowCommitOrder:
         jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
         for job, names in {
             "build": [
+                "Save the checked build",
                 "Publish standard.site records",
                 "Rebuild with document link tags",
                 "Re-check final artifact",
+                "Compare with the checked build",
                 "Upload artifact",
             ],
             "deploy": ["Deploy to GitHub Pages", "Smoke-test deployed .well-known"],
