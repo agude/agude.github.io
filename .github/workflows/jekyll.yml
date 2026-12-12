@@ -26,7 +26,9 @@
 #      value is a hard failure — repo rule 5).
 #   9. A second Jekyll build embeds the per-document link tags, then the
 #      checks that need no browser re-run against the artifact that
-#      actually deploys.
+#      actually deploys, and compare_publication_builds.py fails if
+#      anything but those tags changed. `make rehearse-publish` runs this
+#      part locally without publishing.
 #
 # The build job fixes one `time:` before the first build and shares it with
 # both builds (a config overlay), both cross-checks, and publish
@@ -225,6 +227,13 @@ jobs:
             echo "::notice::main is at $head; skipping superseded $GITHUB_SHA"
           fi
 
+      # The comparison after the rebuild needs the build that passed every
+      # check. Save it before any record is written, so a failure here
+      # publishes nothing.
+      - name: Save the checked build
+        if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
+        run: cp -R _site "$RUNNER_TEMP/checked_site"
+
       - name: Publish standard.site records
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true' && inputs.skip_publish != true
         working-directory: _scripts
@@ -236,8 +245,10 @@ jobs:
       # The first build ran without _data/standard_site.json (publish had
       # not run yet), so main rebuilds to embed the per-document link tags,
       # then re-checks the artifact that deploys. The browser checks are not
-      # repeated: the rebuild should change only link tags, and a flaky browser
-      # failure here would leave published records with no deploy.
+      # repeated: the comparison below proves that only link tags changed, and
+      # a flaky browser failure here would leave published records with no
+      # deploy. If a step fails after the publish step, fix it and rerun: the
+      # publisher leaves records that are already correct alone.
       - name: Rebuild with document link tags
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
         run: bundle exec jekyll build --config "_config.yml,$RUNNER_TEMP/build_time.yml" --baseurl "${{ steps.pages.outputs.base_path }}"
@@ -250,6 +261,20 @@ jobs:
           ./_bin/check_built.sh
           --site-time "${{ steps.build-time.outputs.value }}"
           publication html feeds links
+
+      # A missing map is an error unless this run skipped the publisher.
+      - name: Compare with the checked build
+        if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true'
+        env:
+          SKIP_PUBLISH: ${{ inputs.skip_publish }}
+        run: |
+          if [ "$SKIP_PUBLISH" = true ]; then
+            published=(--publication-skipped)
+          else
+            published=(--map _data/standard_site.json)
+          fi
+          python3 _scripts/diagnostics/compare_publication_builds.py \
+            "$RUNNER_TEMP/checked_site" _site "${published[@]}"
 
       - name: Upload artifact
         # Only upload if we are on main (where deployment happens).

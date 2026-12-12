@@ -140,6 +140,13 @@ use `make check-links`, `check-html`, `check-feeds`, `check-images`, or
 `image_derivatives`, and `check-colors` after changing colors or
 `color-scheme`. `make check` is only an alias for `check-links`.
 
+Run **`make rehearse-publish`** after changing a layout, the publisher, or
+the deploy workflow. On `main`, CI publishes AT Protocol records and then
+rebuilds, and `_scripts/diagnostics/compare_publication_builds.py` stops the
+deploy if the rebuild changed anything but the document links. By then the
+records are public. The rehearsal runs that part locally with a fixture map
+and no credentials.
+
 No check replaces another: the header of `_bin/check_reference_links.rb`
 explains what the rendered-site checks cannot see.
 
