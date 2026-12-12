@@ -24,7 +24,7 @@ page.book_authors link=false %}. It tells the story of the Blight---a
 galactic-scale, transcendent evil---and the humans racing to stop it.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 
 {% capture deepness %}{% book_link "A Deepness in the Sky" %}{% endcapture %}
 {% capture blindsight %}{% book_link "Blindsight" %}{% endcapture %}
@@ -103,9 +103,9 @@ One of the posts even berates the other posters for their obsession with a
 local event that just isn't that important to the rest of the galaxy.
 
 [^ender]:
-    Like the newsgroups in {{ ender }}, it feels a little dated that the
-    exact same communication paradigm that happened to be popular when the
-    book was written persists billions of years into the future.
+    Like the newsgroups in {{ ender }}, it feels a little dated that the exact
+    same communication paradigm that happened to be popular when the book was
+    written persists billions of years into the future.
 
 This approach makes the few times that the protagonists are directly attacked
 feel sudden and tense, because they otherwise are safely removed from the war
@@ -135,7 +135,7 @@ enough bandwidth.
 In fact, both the {{ firefall }} series and {{ this_book }} operate under a
 similar rule: that intelligence is the ultimate advantage. A smarter adversary
 will almost certainly come out on top, as seen with the various transhumans in
-{{ wattss }} book and the Powers in {{ the_authors }} work.
+{{ wattss }} book and the Powers in {{ the_authors_link }} work.
 
 But despite their alienness, the Tines suffer from being too human in
 motivation. This is a common problem, seen with the Mesklinite in {{ gravity
@@ -186,14 +186,14 @@ column][5th_column].
 
 One of the themes of {{ this_book }} is autonomy and the loss of it. Pham is
 puppeted by a Power, and even after the Power is destroyed the "god shatter"
-controls his actions some of the time. The Skroderiders likewise are taken over
-by the Blight, with Greenstalk being used to try to assassinate Pham. Similarly,
-each Tine is an amalgamation of multiple "individuals", each controlled by the
-whole, but also influenced by the personalities that make up the whole. Even
-Steel and Flenser's machinations can be seen as a primitive form of thought
-control.
+controls his actions some of the time. The Skroderiders likewise are taken
+over by the Blight, with Greenstalk being used to try to assassinate Pham.
+Similarly, each Tine is an amalgamation of multiple "individuals", each
+controlled by the whole, but also influenced by the personalities that make up
+the whole. Even Steel and Flenser's machinations can be seen as a primitive
+form of thought control.
 
-{{ this_book }} does an excellent job of introducing fascinating
-ideas---the zones, the Tines, the Powers---with really well-written
-characters where everyone feels unique, with different personalities and
-motivations. It is one of my favorite books!
+{{ this_book }} does an excellent job of introducing fascinating ideas---the
+zones, the Tines, the Powers---with really well-written characters where
+everyone feels unique, with different personalities and motivations. It is one
+of my favorite books!

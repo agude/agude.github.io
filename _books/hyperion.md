@@ -31,6 +31,7 @@ of man.
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture the_priests_tale %}{% short_story_link "The Priest's Tale" %}{% endcapture %}
 {% capture the_soldiers_tale %}{% short_story_link "The Soldier's Tale" %}{% endcapture %}
@@ -153,7 +154,7 @@ of man.
 I didn't love {{ this_book }} when [I first read it][first_read] about two
 years ago. It's a book full of deep intertextuality, influenced heavily by {{
 keatss }} {{ hyperion_keats }}, but also by {{ chaucers }} {{ canterbury }}.
-{{ author_last_name_text }} uses that classic pilgrimage structure as a frame
+{{ the_authors_lastname }} uses that classic pilgrimage structure as a frame
 to present six different stories, each one a pastiche of a different genre.
 But I missed almost all of that the first time. Instead, I was distracted by
 lasers, barbarians, and the god-like Shrike covered in blades.
@@ -174,7 +175,7 @@ pilgrim's story.
 
 {{ keats_lastname }} explores several other themes in his work: the
 relationship between beauty, truth, and power; the connection between
-knowledge and suffering; and the role of the poet. {{ author_last_name_text }}
+knowledge and suffering; and the role of the poet. {{ the_authors_lastname }}
 adopts these themes as well.
 
 ### Tales

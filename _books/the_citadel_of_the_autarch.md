@@ -26,16 +26,18 @@ war against the Ascians and assumes the role of Autarch.
 {% capture urth_new_sun %}{% book_link "The Urth of the New Sun" %}{% endcapture %}
 {% capture shadow_torturer %}{% book_link "The Shadow of the Torturer" %}{% endcapture %}
 
-{% capture wolfe %}{% author_link page.book_authors link=false link_text="Wolfe" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture ursula %}{% author_link "Ursula K. Le Guin" %}{% endcapture %}
 {% capture neil %}{% author_link "Neil Gaiman" %}{% endcapture %}
 {% capture melville %}{% author_link "Herman Melville" %}{% endcapture %}
 
 {{ this_book }} is the final book in the original series, and halfway through
-I was worried {{ wolfe }} wouldn't be able to wrap it up successfully. By the
-end, I thought he had done a marvelous job tying up almost all the loose ends
-while leaving just enough of the mysteries to give the world depth.
+I was worried {{ the_authors_lastname }} wouldn't be able to wrap it up
+successfully. By the end, I thought he had done a marvelous job tying up
+almost all the loose ends while leaving just enough of the mysteries to give
+the world depth.
 
 One mystery left unsolved is the nature of the megatherians---the gigantic
 beings that are trying to enslave humanity and who have enslaved the Ascians.
@@ -52,8 +54,8 @@ after finishing. I hear the sequel, {{ urth_new_sun }}, answers more questions
 in a different style. I look forward to reading it.
 
 [^melville]:
-    "{{ wolfe }} is our {{ melville }}." --- {{ ursula }}, on the Tor 1987
-    Hardback of {{ urth_new_sun }}
+    "{{ the_authors_lastname }} is our {{ melville }}." --- {{ ursula }}, on
+    the Tor 1987 Hardback of {{ urth_new_sun }}
 
 [^best]:
     "Years later, [Michael Dirda][dirda] of the Washington Post would call it

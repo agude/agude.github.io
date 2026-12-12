@@ -23,9 +23,10 @@ Lededje Y'breq as she seeks revenge for her own murder, set against the
 backdrop of a galactic conflict over virtual hells.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors possessive %}{% endcapture %}
+{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
 {% capture culture %}{% series_link page.series %}{% endcapture %}
-{% capture banks %}{% author_link page.book_authors link=false link_text="Banks" %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
 {% capture c3 %}{% book_link "Use of Weapons" %}{% endcapture %}
 {% capture c7 %}{% book_link "Look to Windward" %}{% endcapture %}
@@ -82,7 +83,7 @@ hell servers.
 The fourth plotline follows Prin and Chay, two Pavuleans who infiltrate their
 species' hell to expose its horrors. Prin escapes, but Chay's mind is too far
 gone, and she remains trapped in the hell. Through Chay's eyes, the reader is
-shown exactly how terrible these simulated hells are. {{ the_authors }}
+shown exactly how terrible these simulated hells are. {{ the_authors_link }}
 [infamous ability to write gruesome violence][wasp] brings the horror to life.
 
 [wasp]: https://en.wikipedia.org/wiki/The_Wasp_Factory
@@ -133,9 +134,10 @@ things in the background.
 - The mind backups are similar to the technology in {{ commonwealth }}, but
   this book explores the idea that "the backup isn't you".
 
-- {{ banks }} notes that the galaxy's dead outnumber the living, paralleling
-  {{ so2001 }}'s line: "Behind every man now alive stand thirty ghosts, for
-  that is the ratio by which the dead outnumber the living."
+- {{ the_authors_lastname }} notes that the galaxy's dead outnumber the
+  living, paralleling {{ so2001 }}'s line: "Behind every man now alive stand
+  thirty ghosts, for that is the ratio by which the dead outnumber the
+  living."
 
 - The virtual hells are reminiscent of the _Star Trek: Deep Space Nine_
   episode {% tv_show_title "Hard Time" %}, where Chief O'Brien suffers PTSD
