@@ -4,62 +4,71 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
-from blog.books import _wikidata, authors, editions, metadata
+from blog._command_line import add_command, add_family, add_files, expand, process_files
+from blog.books import _wikidata, authors, editions, metadata, stubs
+from blog.books.isbn import format_isbn
 from blog.errors import BlogError
-from blog.front_matter import FRONT_MATTER_ERRORS, split_front_matter
+from blog.filenames import review_stem
+from blog.files import read_text, write_text
+from blog.front_matter import (
+    FRONT_MATTER_ERRORS,
+    find_scalar,
+    replace_scalar,
+    split_front_matter,
+)
+from blog.site import find_root, review_paths
 
 
-def add_commands(families, parents: list[argparse.ArgumentParser]) -> None:
-    """Add the commands to the `blog` parser. Each one takes the options in `parents`."""
+def add_commands(families) -> None:
+    """Add the commands to the `blog` parser."""
+    book = add_family(families, "book", "Create book reviews, and edit their metadata")
 
-    def add(commands, name: str, run, summary: str, example: str) -> argparse.ArgumentParser:
-        command = commands.add_parser(
-            name,
-            parents=parents,
-            help=summary,
-            description=f"{summary}.",
-            epilog=f"Example: blog {example}",
-        )
-        command.set_defaults(run=run)
-        return command
+    new = add_command(
+        book,
+        "new",
+        _new_book,
+        summary="Create a review from the site's template",
+        example='book new --title Ubik --author "Philip K. Dick" --qid Q617357',
+        uses_root=True,
+    )
+    new.add_argument("--title", required=True)
+    new.add_argument("--author", required=True)
+    new.add_argument("--qid", required=True, help="the work's Wikidata Q-ID")
+    new.add_argument("--series", help="leave it out for a standalone book")
+    new.add_argument(
+        "--book-number", type=int, default=1, help="its number in the series (default: 1)"
+    )
+    new.add_argument(
+        "-o", "--output", type=Path, help="the file to create (default: _books/<title>.md)"
+    )
 
-    def add_query(command: argparse.ArgumentParser, name: str) -> None:
-        command.add_argument(
-            "query",
-            nargs="+",
-            metavar="QUERY",
-            help=f"a Wikidata Q-ID, or {name} to list the candidates for",
-        )
-
-    book = families.add_parser("book", help="book metadata from Wikidata")
-    book_commands = book.add_subparsers(title="commands", metavar="COMMAND", required=True)
-
-    show = add(
-        book_commands,
+    show = add_command(
+        book,
         "metadata",
         _show_book,
-        "Print a work's metadata as front matter",
-        "book metadata Q302026",
+        summary="Print a work's metadata from Wikidata as front matter",
+        example="book metadata Q302026",
     )
-    add_query(show, "a title")
+    _add_query(show, "a title")
 
-    show_editions = add(
-        book_commands,
+    show_editions = add_command(
+        book,
         "editions",
         _show_editions,
-        "List a work's editions, and say which ISBN `update` would use",
-        "book editions Q302026",
+        summary="List a work's editions, and say which ISBN `update` would use",
+        example="book editions Q302026",
     )
-    add_query(show_editions, "a title")
+    _add_query(show_editions, "a title")
 
-    update = add(
-        book_commands,
+    update = add_command(
+        book,
         "update",
         _update_book,
-        "Write a work's metadata to a review, by default only the missing fields",
-        "book update _books/matter.md --only isbn",
+        summary="Write a work's metadata to a review, by default only the missing fields",
+        example="book update _books/matter.md --only isbn",
     )
     update.add_argument("file", type=Path, help="the review to edit")
     update.add_argument("--qid", help="the work's Q-ID (default: the review's wikidata_qid)")
@@ -70,16 +79,77 @@ def add_commands(families, parents: list[argparse.ArgumentParser]) -> None:
         help=f"replace only these fields, separated by commas: {','.join(metadata.MANAGED_FIELDS)}",
     )
 
-    author = families.add_parser("author", help="author metadata from Wikidata")
-    author_commands = author.add_subparsers(title="commands", metavar="COMMAND", required=True)
-    show_author = add(
-        author_commands,
+    format_isbns = add_command(
+        book,
+        "format-isbn",
+        _format_isbns,
+        summary="Write the ISBNs in reviews as hyphenated ISBN-13s",
+        example="book format-isbn --dry-run",
+        uses_root=True,
+    )
+    add_files(format_isbns, optional_default="every review")
+    format_isbns.add_argument(
+        "--dry-run", action="store_true", help="show the changes without writing them"
+    )
+
+    author = add_family(families, "author", "Read author metadata")
+    show_author = add_command(
+        author,
         "metadata",
         _show_author,
-        "Print an author's metadata as front matter",
-        "author metadata Q312579",
+        summary="Print an author's metadata from Wikidata as front matter",
+        example="author metadata Q312579",
     )
-    add_query(show_author, "a name")
+    _add_query(show_author, "a name")
+
+
+def _add_query(command: argparse.ArgumentParser, name: str) -> None:
+    command.add_argument(
+        "query",
+        nargs="+",
+        metavar="QUERY",
+        help=f"a Wikidata Q-ID, or {name} to list the candidates for",
+    )
+
+
+def _new_book(args: argparse.Namespace) -> None:
+    root = find_root(args.root)
+    try:
+        content = stubs.new_review(
+            read_text(root / stubs.TEMPLATE),
+            title=args.title,
+            author=args.author,
+            qid=args.qid,
+            series=args.series,
+            book_number=args.book_number,
+            today=date.today(),
+        )
+        output = args.output or root / "_books" / f"{review_stem(args.title)}.md"
+    except ValueError as error:
+        raise BlogError(str(error)) from error
+    write_text(output, content, new=True)
+    print(f"Created {output}", file=sys.stderr)
+
+
+def _format_isbns(args: argparse.Namespace) -> None:
+    def format_one(path: Path, text: str) -> None:
+        parts = split_front_matter(text)
+        node = find_scalar(parts.text, "isbn") if parts else None
+        if node is None:
+            return
+        isbn = format_isbn(node.value)
+        if isbn == node.value:
+            return
+        edited = parts.with_text(replace_scalar(parts.text, "isbn", isbn))
+        if not args.dry_run:
+            write_text(path, edited)
+        print(f"{path}: {node.value} -> {isbn}")
+
+    paths = expand(args.files) if args.files else review_paths(find_root(args.root))
+    process_files(paths, format_one)
+    print(f"Checked {len(paths)} files.")
+    if args.dry_run:
+        print("Nothing was changed, because of --dry-run.")
 
 
 def _selected_qid(args: argparse.Namespace) -> str | None:
@@ -127,13 +197,11 @@ def _update_book(args: argparse.Namespace) -> None:
     except ValueError as error:
         raise BlogError(str(error)) from error
     try:
-        with path.open(encoding="utf-8", newline="") as review:
-            content = review.read()
-        parts = split_front_matter(content)
+        parts = split_front_matter(read_text(path))
         if parts is None:
             raise ValueError("it has no front matter, or its line endings are not \\n")
         existing = parts.parse()
-    except (OSError, *FRONT_MATTER_ERRORS) as error:
+    except FRONT_MATTER_ERRORS as error:
         raise BlogError(f"cannot read {path}: {error}") from error
 
     qid = args.qid or existing.get("wikidata_qid")
@@ -149,10 +217,7 @@ def _update_book(args: argparse.Namespace) -> None:
     if not edit.changed_fields:
         print(f"Nothing to change in {path}", file=sys.stderr)
         return
-    try:
-        path.write_text(edit.content, encoding="utf-8", newline="")
-    except OSError as error:
-        raise BlogError(f"cannot write {path}: {error}") from error
+    write_text(path, edit.content)
     written = split_front_matter(edit.content).parse()
     for field in edit.changed_fields:
         action = "updated" if field in existing else "added"

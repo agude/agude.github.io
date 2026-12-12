@@ -82,3 +82,44 @@ def parse_front_matter(content: str) -> dict:
     """
     parts = split_front_matter(content)
     return {} if parts is None else parts.parse()
+
+
+_NULL_TAG = "tag:yaml.org,2002:null"
+
+
+def find_scalar(text: str, field: str) -> yaml.ScalarNode | None:
+    """Return the YAML node of a top-level value, or None if it is absent or null.
+
+    The node holds the value as it is written. Parsing would turn an unquoted
+    0306406152 into an octal int and lose the digits. Raises ValueError if the
+    field appears twice or is not a value on one line.
+    """
+    root = yaml.compose(text, Loader=yaml.SafeLoader)
+    nodes = [value for key, value in root.value if key.value == field] if root else []
+    if len(nodes) > 1:
+        raise ValueError(f"there is more than one {field} field")
+    if not nodes or nodes[0].tag == _NULL_TAG:
+        return None
+    node = nodes[0]
+    if not isinstance(node, yaml.ScalarNode) or node.start_mark.line != node.end_mark.line:
+        raise ValueError(f"the {field} field is not a value on one line")
+    return node
+
+
+def replace_scalar(text: str, field: str, value: str) -> str:
+    """Return front matter text with a new value for a field that has one.
+
+    Only the value changes, so its quotes, spacing, and comments stay. `value`
+    must need no quotes. Raises one of FRONT_MATTER_ERRORS if the field has no
+    value, or if it cannot be replaced safely.
+    """
+    node = find_scalar(text, field)
+    if node is None:
+        raise ValueError(f"there is no {field}")
+    quote = node.style or ""
+    start, end = node.start_mark.index, node.end_mark.index
+    edited = f"{text[:start]}{quote}{value}{quote}{text[end:]}"
+    # Composing the result also fails if another field used an anchor on the old value.
+    if find_scalar(edited, field).value != value:
+        raise ValueError(f"the {field} cannot be replaced safely")
+    return edited

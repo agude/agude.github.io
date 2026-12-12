@@ -2,7 +2,7 @@
 name = "agude-blog-scripts"
 version = "0.0.0"
 requires-python = ">=3.12"
-dependencies = ["pyyaml", "requests"]
+dependencies = ["isbnlib", "pyyaml", "requests"]
 
 [project.scripts]
 blog = "blog.cli:main"
@@ -17,7 +17,6 @@ module-name = "blog"
 [dependency-groups]
 dev = [
     "pytest",
-    "isbnlib",
     "ruff>=0.16",
     "fonttools[woff]>=4.50",
     "hypothesis>=6.170.15",
@@ -64,7 +63,7 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "content", "diagnostics", "metadata", "ranking", "skills", "atproto", "ci", "fonts"]
+pythonpath = [".", "diagnostics", "ranking", "atproto", "ci", "fonts"]
 
 # Mutation testing for the AT Protocol publisher (`just test-mutations-python`).
 # Only the two publish test files select tests; the quick Hypothesis profile is
