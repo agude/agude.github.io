@@ -34,11 +34,6 @@ def create_argument_parser() -> argparse.ArgumentParser:
         metavar="TITLE[=VARIABLE]",
         help="generate one unlinked series_link capture",
     )
-    parser.add_argument(
-        "--porcelain",
-        action="store_true",
-        help="emit plain paste-ready Liquid; warnings remain on stderr",
-    )
     return parser
 
 

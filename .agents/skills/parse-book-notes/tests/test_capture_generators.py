@@ -98,6 +98,26 @@ class TestCaptureGeneration:
                 raw_series=[],
             )
 
+    @pytest.mark.parametrize(
+        ("option", "raw_value", "expected"),
+        [
+            ("--author", " Octavia E. Butler ", ("Octavia E. Butler", "butler")),
+            ("--author", "Stanisław Łem", ("Stanisław Łem", "lem")),
+            ("--author", "Linda Evans = author_evans", ("Linda Evans", "author_evans")),
+            ("--book", "Gun, with Occasional Music", (None, "gun_with_occasional_music")),
+            ("--book", "1984=nineteen", ("1984", "nineteen")),
+        ],
+    )
+    def test_names_a_variable_for_the_surname_or_the_whole_title(self, option, raw_value, expected):
+        spec = capture_generation.parse_entity_spec(raw_value, option)
+        assert (spec.value, spec.variable_name) == (expected[0] or raw_value, expected[1])
+
+    @pytest.mark.parametrize("option", ["--author", "--book"])
+    @pytest.mark.parametrize("raw_value", ["", " ", "=name", "1984", "Title=Bad Name"])
+    def test_rejects_a_value_without_a_usable_name(self, option, raw_value):
+        with pytest.raises(ValueError, match=r"needs a non-empty|valid variable name"):
+            capture_generation.parse_entity_spec(raw_value, option)
+
 
 class TestReferenceGroupCommand:
     def test_prints_one_complete_group_without_warnings(self, capsys):
@@ -176,14 +196,6 @@ class TestReferenceGroupCommand:
         )
 
         assert capsys.readouterr().err == ""
-
-    def test_rejects_removed_group_flag(self, capsys):
-        with pytest.raises(SystemExit, match="2"):
-            reference_group_generator.main(
-                ["--group", "--author", "Iain M. Banks", "--book", "Matter"]
-            )
-
-        assert "unrecognized arguments: --group" in capsys.readouterr().err
 
 
 class TestStandaloneReferenceCommand:
