@@ -409,15 +409,10 @@ doc-show: image-build
 		'$(OBJ)'
 
 # Install the custom pre-commit hook that runs formatters inside Docker.
-# This target must be run on the HOST machine. Git names the directory: in a
-# linked worktree .git is a file, and the hooks belong to the main checkout.
+# This target must be run on the HOST machine.
 hooks-install: image-build prettier-image-build _bin/pre-commit.sh
 	@echo "Installing custom Docker-based pre-commit hook..."
-	@hooks=$$(git rev-parse --git-path hooks) && \
-		mkdir -p "$$hooks" && \
-		cp _bin/pre-commit.sh "$$hooks/pre-commit" && \
-		chmod +x "$$hooks/pre-commit" && \
-		echo "Pre-commit hook installed at $$hooks/pre-commit."
+	@bash _bin/install_hook.sh
 	@echo "It will run RuboCop on staged .rb files, Prettier on staged .md files,"
 	@echo "and Ruff on staged .py files."
 
