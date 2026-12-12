@@ -34,11 +34,11 @@ def find_problems(
     for review in reviews:
         if (
             review.title.lower() not in ranked_titles
-            and review.fields.get("rating") is not None
+            and review.raw_rating is not None
             and is_published(review)
         ):
+            rating = review.rating if review.rating is not None else review.raw_rating
             problems.append(
-                f"{review.title!r} is published with the rating {review.rating}, "
-                f"but it is not in {PAGE}"
+                f"{review.title!r} is published with the rating {rating!r}, but it is not in {PAGE}"
             )
     return problems

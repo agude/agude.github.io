@@ -1,17 +1,13 @@
-"""Tests for blog.ranking.ranked_list and the commands that move ratings in and out of it."""
+"""Reading a ranking, placing a book and checking the published list."""
 
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 import pytest
-from hypothesis import given
-from hypothesis import strategies as st
 
 from blog.cli import main
-from blog.front_matter import parse_front_matter, split_front_matter
-from blog.ranking.ranked_list import PAGE, read_ranked_list, with_ranked_list
-from blog.ranking.state import STATE_FILE
-
-REAL_PAGE = Path(__file__).resolve().parents[2] / PAGE
+from blog.front_matter import split_front_matter
+from blog.ranking.ranked_list import PAGE, read_ranked_list
 
 
 def page(ranked_list: str):
@@ -46,62 +42,6 @@ class TestReading:
             read_ranked_list(page(ranked_list))
 
 
-class TestWriting:
-    def test_moving_a_book_and_moving_it_back_restores_the_real_page(self):
-        content = REAL_PAGE.read_bytes().decode()
-        parts = split_front_matter(content)
-        ratings = read_ranked_list(parts)
-        last_best = [title for title, rating in ratings.items() if rating == 5][-1]
-        moved = with_ranked_list(parts, ratings | {last_best: 4})
-        assert moved != content
-        assert with_ranked_list(split_front_matter(moved), ratings) == content
-
-    def test_the_same_ratings_change_no_byte(self):
-        parts = page("# 4 Stars\n\n- One  # signed\n# 5 Stars\n- 'Two'\n")
-        assert with_ranked_list(parts, read_ranked_list(parts)) == "".join(parts)
-
-    def test_a_comment_on_a_title_is_not_lost(self):
-        parts = page("  # 5 Stars\n  - One  # signed\n")
-        with pytest.raises(ValueError, match="comment"):
-            with_ranked_list(parts, {"One": 4})
-
-    def test_a_hash_in_a_title_is_not_a_comment(self):
-        parts = page("  # 5 Stars\n  - 'Book #1 # x'\n  - C#\n")
-        assert "# 4 Stars" in with_ranked_list(parts, {"Book #1 # x": 4, "C#": 4})
-
-    @given(st.lists(st.tuples(st.integers(1, 5), st.integers(1, 5)), min_size=1, max_size=12))
-    def test_the_list_agrees_with_the_reviews_after_an_update(self, tiers):
-        old = {f"Book {number}": tier for number, (tier, _) in enumerate(tiers)}
-        new = {f"Book {number}": rating for number, (_, rating) in enumerate(tiers)}
-        start = "".join(f"  # {tier} Stars\n  - {title}\n" for title, tier in old.items())
-
-        updated = split_front_matter(with_ranked_list(page(start), new))
-
-        result = read_ranked_list(updated)
-        assert result == new
-        for tier in set(new.values()):
-            assert [t for t in result if new[t] == tier] == [t for t in new if new[t] == tier]
-        assert with_ranked_list(updated, result) == "".join(updated)
-
-    @pytest.mark.parametrize("title", ["No", "null", "123", "Book #1", "A: B", "'Q'", 'Say "hi"'])
-    def test_titles_stay_strings(self, title):
-        parts = page("  # 5 Stars\n  - Old\n")
-        assert parse_front_matter(with_ranked_list(parts, {title: 3}))["ranked_list"] == [title]
-
-    def test_only_the_list_changes(self):
-        parts = split_front_matter(
-            "---\r\na: 'x' # y\r\nranked_list: # best first\r\n- Old\r\n"
-            "# 1 Star\r\n\r\n# next\r\nb: |+\r\n  z\r\n\r\n---\r\n- Old\r\n".replace(
-                "- Old", "# 4 Stars\r\n- Old", 1
-            )
-        )
-        assert with_ranked_list(parts, {"B": 4, "A": 5, "C": 4}) == (
-            "---\r\na: 'x' # y\r\nranked_list: # best first\r\n"
-            "  # 5 Stars\r\n  - A\r\n  # 4 Stars\r\n  - B\r\n  - C\r\n"
-            "\r\n# next\r\nb: |+\r\n  z\r\n\r\n---\r\n- Old\r\n"
-        )
-
-
 @pytest.fixture
 def library(site):
     """A checkout whose ratings and ranked list disagree about Dune and Emma."""
@@ -127,34 +67,7 @@ def files(site) -> dict[str, str]:
     return {str(path.relative_to(site)): path.read_text(encoding="utf-8") for path in paths}
 
 
-def test_update_list_moves_books_to_the_tier_of_their_review(library):
-    before = files(library)
-    assert main(["ranking", "update-list"]) == 0
-    moved = "  # 5 Stars\n  - Dune\n  # 4 Stars\n  - Emma\n  - Hyperion\n"
-    assert files(library) == before | {str(PAGE): f"---\nranked_list:\n{moved}---\nBody.\n"}
-
-
-def test_update_reviews_gives_reviews_the_rating_of_their_tier(library):
-    before = files(library)
-    assert main(["ranking", "update-reviews"]) == 0
-    assert files(library) == before | {
-        "_books/dune.md": "---\ntitle: Dune\nrating: 4 # up\n---\nrating: 4\n",
-        "_books/emma.md": "---\ntitle: 'EMMA'\nrating: 5\n---\nText.\n",
-    }
-
-
-@pytest.mark.parametrize("command", ["update-list", "update-reviews"])
-def test_a_dry_run_shows_the_changes_and_writes_nothing(library, capsys, command):
-    before = files(library)
-    assert main(["ranking", command, "--dry-run"]) == 0
-    output = capsys.readouterr().out
-    assert "Dune" in output
-    assert "Emma" in output
-    assert "Hyperion" not in output
-    assert files(library) == before
-
-
-@pytest.mark.parametrize("command", ["update-list", "update-reviews"])
+@pytest.mark.parametrize("command", ["calculate", "validate"])
 @pytest.mark.parametrize(
     ("name", "text", "named"),
     [
@@ -173,6 +86,7 @@ def test_a_dry_run_shows_the_changes_and_writes_nothing(library, capsys, command
 def test_a_book_without_one_rated_review_stops_everything(
     library, capsys, command, name, text, named
 ):
+    add(library, "_site/books/emma/index.html", "Emma")
     add(library, name, text)
     before = files(library)
     assert main(["ranking", command]) == 1
@@ -184,7 +98,8 @@ class TestValidate:
     @pytest.fixture
     def built(self, library):
         """The library with its ranking in order, and a page for each current review."""
-        assert main(["ranking", "update-list"]) == 0
+        ranked = "  # 5 Stars\n  - Dune\n  # 4 Stars\n  - Emma\n  - Hyperion\n"
+        add(library, str(PAGE), f"---\nranked_list:\n{ranked}---\n")
         for name in ("dune", "emma", "hyperion"):
             self.publish(library, name)
         return library
@@ -192,6 +107,18 @@ class TestValidate:
     @staticmethod
     def publish(site, name: str) -> None:
         add(site, f"_site/books/{name}/index.html", "<!DOCTYPE html>")
+
+    def test_placing_a_book_before_and_after_publication(self, built, calculator, capsys):
+        add(built, "_books/new.md", "---\ntitle: New Book\nrating: 4\n---\n")
+        assert main(["ranking", "validate"]) == 0
+        assert "New Book" not in calculator()
+        self.publish(built, "new")
+        assert main(["ranking", "validate"]) == 1
+        assert "New Book" in capsys.readouterr().err
+        assert "New Book" not in calculator()
+        page_path = built / PAGE
+        page_path.write_text(page_path.read_text().replace("  - Emma", "  - New Book\n  - Emma"))
+        assert main(["ranking", "validate"]) == 0
 
     def test_a_complete_ranking_passes(self, built):
         # The archived review is published too, and needs no place of its own.
@@ -203,7 +130,10 @@ class TestValidate:
         add(built, "_books/new.md", f"---\ntitle: New One\nrating: {rating}\n---\n")
         self.publish(built, "new")
         assert main(["ranking", "validate"]) == 1
-        assert "'New One'" in capsys.readouterr().err
+        error = capsys.readouterr().err
+        assert "'New One'" in error
+        expected = "rating 9" if rating == "9" else "rating 2"
+        assert expected in error
 
     def test_a_draft_or_a_review_without_a_page_need_not_be(self, built):
         add(built, "_books/draft.md", "---\ntitle: Draft\nrating: null\n---\n")
@@ -234,36 +164,64 @@ class TestValidate:
         assert main(["ranking", "validate", "--site-dir", "other site"]) == 0
 
 
-def test_the_two_updates_settle(library):
-    # After one brings the sides together, neither has anything to do.
-    assert main(["ranking", "update-reviews"]) == 0
-    settled = files(library)
-    assert main(["ranking", "update-list"]) == 0
-    assert main(["ranking", "update-reviews"]) == 0
-    assert files(library) == settled
-
-
-def test_an_unrated_book_that_is_not_ranked_blocks_nothing(library):
-    add(library, "_books/draft.md", "---\ntitle: Draft\nrating: null\n---\n")
-    assert main(["ranking", "update-reviews"]) == 0
-    assert "rating: 5" in files(library)["_books/emma.md"]
-
-
-def test_update_reviews_writes_nothing_if_one_review_cannot_be_edited(library, capsys):
-    add(library, "_books/hyperion.md", "---\ntitle: Hyperion\nrating: &x 1\n---\n")
-    before = files(library)
-    assert main(["ranking", "update-reviews"]) == 1
-    assert "hyperion.md" in capsys.readouterr().err
-    assert files(library) == before
-
-
-@pytest.mark.parametrize("command", ["extract", "update-list", "update-reviews"])
+@pytest.mark.parametrize("command", ["calculate", "validate"])
 @pytest.mark.parametrize("broken", ["_books/dune.md", str(PAGE)])
 @pytest.mark.parametrize("text", ["---\ntitle: Never closed\n", "---\n[bad\n---\n", "None.\n"])
 def test_invalid_front_matter_is_named_before_any_write(library, capsys, command, broken, text):
-    (library / STATE_FILE).parent.mkdir(parents=True)
     add(library, broken, text)
     before = files(library)
     assert main(["ranking", command]) == 1
     assert Path(broken).name in capsys.readouterr().err
     assert files(library) == before
+
+
+@pytest.fixture
+def calculator(monkeypatch):
+    """Read the page handed to the system browser and remove the temporary file."""
+    opened = []
+    monkeypatch.setattr("webbrowser.open", lambda uri: opened.append(uri) or True)
+
+    def generate():
+        assert main(["ranking", "calculate"]) == 0
+        page = Path(unquote(urlparse(opened.pop()).path))
+        try:
+            return page.read_text(encoding="utf-8")
+        finally:
+            page.unlink()
+
+    return generate
+
+
+def test_calculator_keeps_the_list_order_despite_rating_changes(library, calculator):
+    add(library, "_books/new.md", "---\ntitle: New Book\nrating: 3\n---\n")
+    before = files(library)
+    html = calculator()
+    assert html.index("EMMA") < html.index("Hyperion") < html.index("Dune")
+    assert html.count("Hyperion") == 1
+    assert "New Book" not in html
+    assert files(library) == before
+
+
+def test_calculator_escapes_titles_and_only_loads_local_covers(library, calculator):
+    add(library, "books/covers/é #1.jpg", "cover")
+    add(
+        library,
+        "_books/emma.md",
+        "---\ntitle: EMMA\nrating: 4\nimage: '/books/covers/é #1.jpg'\n---\n",
+    )
+    add(
+        library,
+        "_books/dune.md",
+        "---\ntitle: Dune\nrating: 5\nimage: /books/covers/../../_config.yml\n---\n",
+    )
+    title = "A #1: </strong> & <script>"
+    add(library, "_books/new.md", f"---\ntitle: '{title}'\nrating: 4\n---\n")
+    add(
+        library,
+        str(PAGE),
+        f"---\nranked_list:\n  # 4 Stars\n  - Emma\n  - Dune\n  - '{title}'\n---\n",
+    )
+    html = calculator()
+    assert "A #1: &lt;/strong&gt; &amp; &lt;script&gt;" in html
+    assert (library / "books/covers/é #1.jpg").resolve().as_uri() in html
+    assert "_config.yml" not in html

@@ -1,4 +1,4 @@
-"""Read and write the ranked_list in books/by_rating.md.
+"""Read the ranked_list in books/by_rating.md.
 
 The list holds titles, best first. A `# 5 Stars` comment starts each tier. YAML
 drops comments, so the tiers are read from the lines.
@@ -7,15 +7,14 @@ drops comments, so the tiers are read from the lines.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
 
-from blog.front_matter import FrontMatter, has_comment, parse_yaml_mapping
+from blog.front_matter import FrontMatter
 from blog.ranking.reviews import Review
 from blog.ratings import parse_rating
-from blog.yaml_text import yaml_scalar
 
 PAGE = Path("books/by_rating.md")
 
@@ -54,33 +53,6 @@ def read_ranked_list(parts: FrontMatter) -> dict[str, int]:
     return dict(zip(titles, ratings, strict=True))
 
 
-def with_ranked_list(parts: FrontMatter, ratings: Mapping[str, int]) -> str:
-    """Return the whole page with its list replaced by these titles, grouped by rating.
-
-    Titles keep their order within a tier. If nothing differs, returns the page as
-    it is. Raises ValueError as read_ranked_list does, or if the edit would lose a
-    comment on a title or change another field.
-    """
-    if list(read_ranked_list(parts).items()) == list(ratings.items()):
-        return "".join(parts)
-    _, first, end = _locate(parts)
-    new_lines = []
-    ordered = []
-    for tier in sorted(set(ratings.values()), reverse=True):
-        titles = [title for title, rating in ratings.items() if rating == tier]
-        new_lines += [f"  # {tier} Stars", *(f"  - {yaml_scalar(title)}" for title in titles)]
-        ordered += titles
-    old_lines = parts.text.splitlines(keepends=True)
-    for line in old_lines[first:end]:
-        if line.strip().startswith("- ") and has_comment(line):
-            raise ValueError(f"a new ranked_list would lose the comment in {line.strip()!r}")
-    new_list = "".join(line + parts.newline for line in new_lines)
-    text = "".join(old_lines[:first]) + new_list + "".join(old_lines[end:])
-    if parse_yaml_mapping(text) != parts.parse() | {"ranked_list": ordered}:
-        raise ValueError("the new ranked_list would change another field")
-    return parts.with_text(text)
-
-
 def _locate(parts: FrontMatter) -> tuple[list[str], int, int]:
     """Return the titles, and the range of lines that hold them and their tiers."""
     titles = parts.parse().get("ranked_list")
@@ -92,10 +64,6 @@ def _locate(parts: FrontMatter) -> tuple[list[str], int, int]:
     ((key, items),) = [pair for pair in root.value if pair[0].value == "ranked_list"]
     first = key.end_mark.line + 1
     end = items.value[-1].end_mark.line + 1
-    # A tier can have lost its last title.
-    lines = parts.text.splitlines()
-    while end < len(lines) and _TIER.fullmatch(lines[end].strip()):
-        end += 1
     return titles, first, end
 
 
@@ -110,10 +78,10 @@ def match_reviews(
         review = by_title.get(title.lower())
         if review is None:
             problems.append(f"a ranked title has no review: {title!r}")
-        elif review.fields.get("rating") is None:
+        elif review.raw_rating is None:
             problems.append(f"{review.path} has no rating, but it is ranked")
         elif review.rating is None:
-            problems.append(f"{review.path} has the rating {review.fields['rating']!r}, not 1 to 5")
+            problems.append(f"{review.path} has the rating {review.raw_rating!r}, not 1 to 5")
         else:
             found[title] = review
     return found, problems

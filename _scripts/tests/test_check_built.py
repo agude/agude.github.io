@@ -26,6 +26,7 @@ COMMANDS = {
     "check_links.rb": "links",
     "check_image_sizes.py": "images",
     "check_color_scheme.py": "colors",
+    "browser_calculator.py": "calculator",
 }
 STUB = """#!/bin/sh
 echo "$(basename "$0") $*" >> "$STUB_LOG"
@@ -120,11 +121,11 @@ def test_one_failure_fails_the_group_and_is_named(
     assert checkout.checks_run() == list(COMMANDS.values())
 
 
-def test_a_failed_browser_install_fails_both_browser_checks(checkout: Checkout) -> None:
+def test_a_failed_browser_install_fails_all_browser_checks(checkout: Checkout) -> None:
     result = checkout.run(fail="playwright install")
 
     assert result.returncode == 1
-    assert result.stderr.splitlines()[-1] == "FAILED built-site checks: images colors"
+    assert result.stderr.splitlines()[-1] == "FAILED built-site checks: images colors calculator"
 
 
 def test_every_check_gets_the_requested_site(checkout: Checkout) -> None:
@@ -136,7 +137,9 @@ def test_every_check_gets_the_requested_site(checkout: Checkout) -> None:
 
     assert result.returncode == 0, result.stderr
     commands = [command for command in checkout.commands() if "playwright" not in command]
-    assert len(commands) == len(COMMANDS)
+    # The calculator runs on fixture books and needs no built artifact.
+    commands = [command for command in commands if "browser_calculator.py" not in command]
+    assert len(commands) == len(COMMANDS) - 1
     for command in commands:
         assert "other_site" in command
         assert "_site" not in command.replace("other_site", "")

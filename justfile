@@ -186,13 +186,10 @@ blog *args:
 scripts:
     @uv run _scripts/list_scripts.py
 
-# Rebuild the book ranking state, keeping its votes, and open the tool. Option: --replace.
+# Compare a new book with the ranked list to find its position.
 [group('tools')]
-rank *options:
-    {{ python }} blog ranking extract
-    {{ python }} blog ranking export "${DOWNLOADS:-$HOME/Downloads}" "$@"
-    @echo "In the tool, load book_ranking_state.json from ${DOWNLOADS:-$HOME/Downloads}."
-    {{ if os() == "macos" { "open" } else { "xdg-open" } }} _scripts/ranking/elo_calculator.html
+rank:
+    {{ python }} blog ranking calculate
 
 # Open a shell in the Ruby container.
 [group('tools')]

@@ -103,10 +103,6 @@ class FrontMatter(NamedTuple):
             text += self.newline
         return self.opening + text + self.closing + self.body
 
-    def with_body(self, body: str) -> str:
-        """Return the whole file with `body` after its front matter."""
-        return self.opening + self.text + self.closing + body
-
 
 def split_front_matter(content: str) -> FrontMatter | None:
     """Split a file into its parts, or return None if it has no front matter.

@@ -1,1 +1,1 @@
-"""Keep the book ratings, the ranked list, and the ranking tools in step."""
+"""Help place new books and check the published ranking."""
