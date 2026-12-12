@@ -51,14 +51,23 @@ class TestSplitFrontMatter:
         assert "".join(parts) == content
         assert parts.with_text(parts.text) == content
 
-    @pytest.mark.parametrize("content", cases(NO_BLOCK | UNCLOSED))
+    @pytest.mark.parametrize("content", cases(NO_BLOCK))
     def test_returns_none_without_a_block(self, content):
         assert split_front_matter(content) is None
+
+    @pytest.mark.parametrize("content", cases(UNCLOSED))
+    def test_an_unclosed_block_is_an_error(self, content):
+        with pytest.raises(ValueError, match="no closing"):
+            split_front_matter(content)
 
     def test_new_text_keeps_the_delimiters_and_body(self):
         parts = split_front_matter("--- \nold: 1\n--- \n\n  Body\n")
         assert parts.with_text("new: 2") == "--- \nnew: 2\n--- \n\n  Body\n"
         assert parts.with_text("") == "--- \n--- \n\n  Body\n"
+
+    def test_new_body_keeps_the_front_matter(self):
+        parts = split_front_matter("--- \na:   1\n---\nOld\n")
+        assert parts.with_body("New") == "--- \na:   1\n---\nNew"
 
 
 class TestParseFrontMatter:

@@ -32,7 +32,6 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
 from book_metadata import read_book_fields
 from wikidata_utils import (
     EntityCandidate,
@@ -45,7 +44,7 @@ from wikidata_utils import (
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import parse_front_matter, split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, parse_yaml_mapping, split_front_matter
 from yaml_text import yaml_scalar
 
 log = logging.getLogger(__name__)
@@ -110,6 +109,25 @@ def _strip_field(front_matter: str, field: str) -> str:
         return front_matter
     start, end = span
     return "".join(lines[:start] + lines[end:])
+
+
+def replace_fields(text: str, fields: list[str], new_yaml: str) -> str:
+    """Return front matter text without `fields` and with `new_yaml` at the end.
+
+    Raises one of FRONT_MATTER_ERRORS if the result would not hold exactly the
+    old values with the new ones in place. That catches a field written in a way
+    _strip_field does not find, such as with a quoted key, and an edit that
+    would change another field.
+    """
+    kept = {key: value for key, value in parse_yaml_mapping(text).items() if key not in fields}
+    for field in fields:
+        text = _strip_field(text, field)
+    if parse_yaml_mapping(text) != kept:
+        raise ValueError(f"could not remove only these fields: {', '.join(fields)}")
+    text += new_yaml
+    if parse_yaml_mapping(text) != kept | parse_yaml_mapping(new_yaml):
+        raise ValueError("the new fields would change another field")
+    return text
 
 
 def format_field(key: str, value) -> str:
@@ -196,15 +214,14 @@ def main() -> None:
     # Parse the file.
     log.debug("Parsing %s", args.file)
     path = Path(args.file)
-    content = path.read_text(encoding="utf-8")
-    parts = split_front_matter(content)
+    try:
+        parts = split_front_matter(path.read_text(encoding="utf-8"))
+        existing = parts.parse() if parts else {}
+    except FRONT_MATTER_ERRORS as error:
+        log.error("Front matter of %s is invalid; not writing: %s", args.file, error)
+        sys.exit(1)
     if parts is None:
         log.error("%s has no front matter", args.file)
-        sys.exit(1)
-    try:
-        existing = parse_front_matter(content)
-    except (ValueError, yaml.YAMLError) as error:
-        log.error("Front matter of %s is invalid; not writing: %s", args.file, error)
         sys.exit(1)
     log.debug("Existing keys: %s", list(existing))
 
@@ -239,11 +256,6 @@ def main() -> None:
 
     # Never overwrite an existing value with null.
     fields_to_write = [f for f in candidates if metadata[f] is not None or f not in existing]
-    front_matter = parts.text
-    for field in fields_to_write:
-        if field in existing:
-            front_matter = _strip_field(front_matter, field)
-
     if not fields_to_write:
         log.info("All fields already present. Nothing to do.")
         return
@@ -262,20 +274,12 @@ def main() -> None:
         log.info("Skipping: no data for %s", ", ".join(empty_fields))
         return
 
-    # Ensure front matter ends with exactly one newline before we append.
-    front_matter = front_matter.rstrip("\n") + "\n"
-
-    # Assemble, validate, and write.
-    updated_front_matter = front_matter + "\n".join(new_lines) + "\n"
     try:
-        parsed = yaml.safe_load(updated_front_matter)
-    except yaml.YAMLError as error:
-        log.error("Rewritten front matter for %s does not parse; not writing: %s", args.file, error)
+        updated = replace_fields(parts.text, fields_to_write, "\n".join(new_lines) + "\n")
+    except FRONT_MATTER_ERRORS as error:
+        log.error("Cannot edit the front matter of %s safely; not writing: %s", args.file, error)
         sys.exit(1)
-    if not isinstance(parsed, dict):
-        log.error("Rewritten front matter for %s is not a mapping; not writing", args.file)
-        sys.exit(1)
-    path.write_text(parts.with_text(updated_front_matter), encoding="utf-8")
+    path.write_text(parts.with_text(updated), encoding="utf-8")
 
     # Summary.
     for field in fields_written:

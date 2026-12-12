@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
 from book_index import build_title_index
-from front_matter import parse_front_matter, split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BOOKS_DIR = REPO_ROOT / "_books"
@@ -38,12 +38,15 @@ def parse_ranked_list_with_tiers(path):
     from the nearest `# N Stars` comment above it, which YAML drops, so the
     comments are read from the lines.
     """
-    content = path.read_text()
-    split = split_front_matter(content)
-    if split is None:
-        sys.exit("Could not parse front matter in by_rating.md")
+    try:
+        split = split_front_matter(path.read_text())
+        fields = split.parse() if split else {}
+    except FRONT_MATTER_ERRORS as error:
+        sys.exit(f"Could not parse front matter in by_rating.md: {error}")
+    if not fields:
+        sys.exit("by_rating.md has no front matter")
 
-    titles = parse_front_matter(content).get("ranked_list") or []
+    titles = fields.get("ranked_list") or []
     non_strings = [title for title in titles if not isinstance(title, str)]
     if non_strings:
         sys.exit(f"ranked_list entries that are not strings: {non_strings}")

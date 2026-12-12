@@ -7,7 +7,8 @@
 
 Reads _books/*.md files and rewrites each isbn field with correct
 hyphenation using isbnlib. Handles ISBN-10, ISBN-13, missing hyphens,
-and incorrect hyphens. Skips files with no isbn or isbn: null.
+and incorrect hyphens. Skips files with no isbn or isbn: null. Leaves a file
+unchanged, and exits 1 after the others, if it cannot edit the file safely.
 
 Usage:
     uv run format_isbn.py                           # all books
@@ -20,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import glob
-import re
 import sys
 from pathlib import Path
 
@@ -30,10 +30,13 @@ import yaml
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, parse_yaml_mapping, split_front_matter
 
-# [ \t]*, not \s*: a blank value must not run on into the next line.
-ISBN_LINE_RE = re.compile(r"^(isbn:[ \t]*)(.+)$", re.MULTILINE)
+NULL_TAG = "tag:yaml.org,2002:null"
+
+
+class UnsupportedFieldError(ValueError):
+    """The isbn field is written in a way this script cannot edit safely."""
 
 
 def format_isbn(raw: str) -> str | None:
@@ -58,79 +61,55 @@ def format_isbn(raw: str) -> str | None:
     return formatted
 
 
-def extract_isbn(path: str, fm_text: str) -> str | None:
-    """Extract the ISBN value from front matter text.
+def find_isbn(text: str) -> yaml.ScalarNode | None:
+    """Return the YAML node of the isbn value, or None if it is absent or null.
 
-    Tries yaml.safe_load first; falls back to regex if the YAML is
-    malformed (e.g. tabs instead of spaces). When YAML parses the value as a
-    non-string (an int, or an octal misread), returns the raw text instead.
+    A node holds the value as it is written. YAML 1.1 would turn an unquoted
+    0306406152 into an octal int and lose the digits.
     """
-    try:
-        front_matter = yaml.safe_load(fm_text)
-    except yaml.YAMLError:
-        print(
-            f"  WARNING: malformed YAML in {path}, falling back to regex",
-            file=sys.stderr,
-        )
-        isbn_match = ISBN_LINE_RE.search(fm_text)
-        if not isbn_match:
-            return None
-        raw = isbn_match.group(2).strip().strip("\"'")
-        return None if raw == "null" else raw
-
-    if not front_matter or "isbn" not in front_matter:
+    root = yaml.compose(text, Loader=yaml.SafeLoader)
+    nodes = [value for key, value in root.value if key.value == "isbn"] if root else []
+    if len(nodes) > 1:
+        raise UnsupportedFieldError("there is more than one isbn field")
+    if not nodes or nodes[0].tag == NULL_TAG:
         return None
-
-    value = front_matter["isbn"]
-    if value is None:
-        return None
-    if isinstance(value, str):
-        return value
-
-    # YAML 1.1 turns an unquoted 0306406152 into an octal int, losing the
-    # digits. Read the scalar's original text instead of str(value).
-    isbn_match = ISBN_LINE_RE.search(fm_text)
-    if not isbn_match:
-        return None
-    return isbn_match.group(2).strip().strip("\"'")
+    node = nodes[0]
+    if not isinstance(node, yaml.ScalarNode) or node.start_mark.line != node.end_mark.line:
+        raise UnsupportedFieldError("the isbn field is not a value on one line")
+    return node
 
 
 def process_file(path: str, dry_run: bool) -> bool:
-    """Format the isbn field in a single file. Returns True if changed."""
-    content = Path(path).read_text(encoding="utf-8")
+    """Format the isbn field in a single file. Returns True if changed.
 
-    parts = split_front_matter(content)
+    Replaces only the digits, so quotes, spacing, and comments stay. Raises
+    OSError or one of FRONT_MATTER_ERRORS, leaving the file unchanged, if it
+    cannot read the file or edit the field safely.
+    """
+    parts = split_front_matter(Path(path).read_text(encoding="utf-8"))
     if parts is None:
         return False
-
-    raw_value = extract_isbn(path, parts.text)
-    if raw_value is None:
+    fields = parts.parse()
+    node = find_isbn(parts.text)
+    if node is None:
         return False
 
-    formatted = format_isbn(str(raw_value))
+    formatted = format_isbn(node.value)
     if formatted is None:
-        print(f"  WARNING: invalid ISBN {raw_value!r} in {path}", file=sys.stderr)
+        print(f"  WARNING: invalid ISBN {node.value!r} in {path}", file=sys.stderr)
+        return False
+    if formatted == node.value:
         return False
 
-    # Replace the isbn line within the front matter block only.
-    isbn_match = ISBN_LINE_RE.search(parts.text)
-    if not isbn_match:
-        return False
+    quote = node.style or ""
+    start, end = node.start_mark.index, node.end_mark.index
+    new_text = f"{parts.text[:start]}{quote}{formatted}{quote}{parts.text[end:]}"
+    if parse_yaml_mapping(new_text) != fields | {"isbn": formatted}:
+        raise UnsupportedFieldError("formatting the isbn would change another field")
 
-    old_line = isbn_match.group(0)
-    new_line = f"isbn: {formatted}"
-
-    if old_line == new_line:
-        return False
-
-    if dry_run:
-        print(f"  {path}: {old_line} -> {new_line}")
-        return True
-
-    new_text = parts.text[: isbn_match.start()] + new_line + parts.text[isbn_match.end() :]
-    Path(path).write_text(parts.with_text(new_text), encoding="utf-8")
-
-    print(f"  {path}: {old_line} -> {new_line}")
+    if not dry_run:
+        Path(path).write_text(parts.with_text(new_text), encoding="utf-8")
+    print(f"  {path}: isbn: {node.value} -> isbn: {formatted}")
     return True
 
 
@@ -143,15 +122,23 @@ def main() -> None:
     if args.files:
         paths = sorted(p for pattern in args.files for p in glob.glob(pattern, recursive=True))
     else:
-        paths = sorted(glob.glob("_books/**/*.md", recursive=True))
+        found = glob.glob("_books/**/*.md", recursive=True)
+        # The template for new reviews has a placeholder for its front matter.
+        paths = sorted(path for path in found if "_template" not in Path(path).parts)
 
     changed = 0
+    failed = 0
     for path in paths:
-        if process_file(path, args.dry_run):
-            changed += 1
+        try:
+            changed += process_file(path, args.dry_run)
+        except (OSError, *FRONT_MATTER_ERRORS) as error:
+            print(f"  ERROR: {path} was not changed: {error}", file=sys.stderr)
+            failed += 1
 
     label = "would change" if args.dry_run else "changed"
     print(f"\n{changed}/{len(paths)} files {label}.")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

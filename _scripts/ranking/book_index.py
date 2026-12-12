@@ -12,12 +12,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
 # `uv run` puts only the running script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import parse_front_matter
+from front_matter import FRONT_MATTER_ERRORS, parse_front_matter
 
 RATING_RE = re.compile(r"^rating:\s*(\d+)", re.MULTILINE)
 
@@ -59,7 +57,7 @@ def build_title_index(books_dir: Path) -> dict[str, BookFile]:
         text = path.read_text()
         try:
             front_matter = parse_front_matter(text)
-        except (ValueError, yaml.YAMLError) as error:
+        except FRONT_MATTER_ERRORS as error:
             sys.exit(f"{path}: {error}. Nothing was changed.")
         title = front_matter.get("title")
         if "canonical_url" in front_matter or not isinstance(title, str):

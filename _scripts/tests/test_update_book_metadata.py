@@ -487,3 +487,34 @@ class TestFileHandling:
         ):
             update_book_metadata.main()
         search.assert_called_once_with("The Difference Engine", "William Gibson")
+
+    def test_meaningful_trailing_newlines_are_kept(self, tmp_path, monkeypatch):
+        text = "title: T\nnotes: |+\n  first\n\n\n"
+        book_file = tmp_path / "book.md"
+        book_file.write_text(f"---\n{text}---\nBody\n", encoding="utf-8")
+
+        run_main(monkeypatch, book_file, "--qid", "Q1", "--only", "wikidata_qid")
+
+        expected = f"---\n{text}wikidata_qid: Q1\n---\nBody\n"
+        assert book_file.read_text(encoding="utf-8") == expected
+        assert front_matter_of(book_file)["notes"] == "first\n\n\n"
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param('"wikidata_qid": Q9', id="quoted key"),
+            pytest.param("? wikidata_qid\n: Q9", id="explicit key"),
+            pytest.param("wikidata_qid : Q9", id="space before the colon"),
+            pytest.param("wikidata_qid: &q Q9\nother: *q", id="anchor used elsewhere"),
+        ],
+    )
+    def test_a_field_it_cannot_replace_is_refused(self, tmp_path, monkeypatch, field):
+        book_file = tmp_path / "book.md"
+        content = f"---\ntitle: T\n{field}\n---\nBody\n"
+        book_file.write_text(content, encoding="utf-8")
+
+        with pytest.raises(SystemExit) as exit_info:
+            run_main(monkeypatch, book_file, "--qid", "Q1", "--force")
+
+        assert exit_info.value.code == 1
+        assert book_file.read_text(encoding="utf-8") == content

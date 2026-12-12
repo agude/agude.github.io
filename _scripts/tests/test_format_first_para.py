@@ -1,7 +1,9 @@
 """Tests for content/format_first_para.py pure functions."""
 
+import sys
+
 import pytest
-from format_first_para import format_first_paragraph, wrap_paragraph
+from format_first_para import format_first_paragraph, main, wrap_paragraph
 
 
 class TestWrapParagraph:
@@ -59,3 +61,23 @@ class TestFormatFirstParagraph:
         path.write_text(content)
         format_first_paragraph(path)
         assert path.read_text() == content
+
+    def test_a_file_it_cannot_read_fails_the_run_after_the_others(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        unclosed = tmp_path / "a.md"
+        unclosed.write_text(f"---\ntitle: X\n\n{self.LONG}\n")
+        good = tmp_path / "b.md"
+        good.write_text(f"---\ntitle: X\n---\n{self.LONG}\n")
+        before = unclosed.read_text()
+        argv = ["format_first_para.py", str(unclosed), str(tmp_path / "absent.md"), str(good)]
+        monkeypatch.setattr(sys, "argv", argv)
+
+        with pytest.raises(SystemExit) as exit_info:
+            main()
+
+        assert exit_info.value.code == 1
+        errors = capsys.readouterr().err
+        assert "a.md" in errors and "absent.md" in errors
+        assert unclosed.read_text() == before
+        assert max(len(line) for line in good.read_text().splitlines()) <= 78

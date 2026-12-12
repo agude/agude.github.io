@@ -18,7 +18,7 @@ from pathlib import Path
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import parse_front_matter, split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 BOOKS_DIR = PROJECT_ROOT / "_books"
@@ -37,6 +37,16 @@ RATING_TO_ELO = {
     4: 1700,
     5: 1900,
 }
+
+
+def read_page(path: Path) -> tuple[dict, str]:
+    """Return a page's front matter and body. Exits, naming the file, if it is invalid."""
+    content = path.read_text()
+    try:
+        parts = split_front_matter(content)
+        return (parts.parse(), parts.body) if parts else ({}, content)
+    except FRONT_MATTER_ERRORS as error:
+        sys.exit(f"{path}: {error}")
 
 
 def extract_paragraphs(body: str) -> tuple[str, str]:
@@ -123,8 +133,7 @@ def extract_ranked_list(books: dict) -> list[str]:
         slugs.sort(key=lambda s: -(books[s].get("elo") or 1500))
         return slugs
 
-    content = BY_RATING_FILE.read_text()
-    fm = parse_front_matter(content)
+    fm, _ = read_page(BY_RATING_FILE)
     titles = fm.get("ranked_list")
     if not titles:
         print("Warning: no ranked_list in by_rating.md, falling back to ELO order")
@@ -201,8 +210,7 @@ def main():
         if filepath.name.startswith("_"):
             continue
 
-        content = filepath.read_text()
-        fm = parse_front_matter(content)
+        fm, body = read_page(filepath)
 
         if not fm.get("title"):
             continue
@@ -213,7 +221,7 @@ def main():
         if isinstance(authors, str):
             authors = [authors]
 
-        summary_raw, summary_extra = extract_paragraphs(split_front_matter(content).body)
+        summary_raw, summary_extra = extract_paragraphs(body)
 
         books[slug] = carry_over_book(
             {

@@ -22,6 +22,23 @@ import yaml
 _FRONT_MATTER_RE = re.compile(r"\A(---[ \t]*\n)(.*?\n)??((?:---|\.\.\.)[ \t]*(?:\n|\Z))", re.DOTALL)
 _OPENING_RE = re.compile(r"\A---[ \t]*(?:\n|\Z)")
 
+# What reading a file's front matter can raise. yaml.YAMLError is not a ValueError.
+FRONT_MATTER_ERRORS = (ValueError, yaml.YAMLError)
+
+
+def parse_yaml_mapping(text: str) -> dict:
+    """Return YAML text as a mapping; `{}` if it has no fields.
+
+    Raises yaml.YAMLError if it is not valid YAML, and ValueError if it is
+    not a mapping.
+    """
+    parsed = yaml.safe_load(text)
+    if parsed is None:
+        return {}
+    if not isinstance(parsed, dict):
+        raise ValueError(f"front matter is not a YAML mapping (got {type(parsed).__name__})")
+    return parsed
+
 
 class FrontMatter(NamedTuple):
     """A file's parts. Joined in order, they are the file, byte for byte."""
@@ -31,36 +48,40 @@ class FrontMatter(NamedTuple):
     closing: str
     body: str
 
+    def parse(self) -> dict:
+        """Return the YAML as a mapping. Raises as parse_yaml_mapping does."""
+        return parse_yaml_mapping(self.text)
+
     def with_text(self, text: str) -> str:
         """Return the whole file with `text` as its YAML."""
         if text and not text.endswith("\n"):
             text += "\n"
         return self.opening + text + self.closing + self.body
 
+    def with_body(self, body: str) -> str:
+        """Return the whole file with `body` after its front matter."""
+        return self.opening + self.text + self.closing + body
+
 
 def split_front_matter(content: str) -> FrontMatter | None:
-    """Split a file into its parts, or return None if it has no front matter block."""
+    """Split a file into its parts, or return None if it has no front matter.
+
+    Raises ValueError if the file opens a block and never closes it.
+    """
     match = _FRONT_MATTER_RE.match(content)
     if match is None:
+        if _OPENING_RE.match(content):
+            raise ValueError("front matter has no closing --- line")
         return None
     opening, text, closing = match.groups(default="")
     return FrontMatter(opening, text, closing, content[match.end() :])
 
 
 def parse_front_matter(content: str) -> dict:
-    """Return the front matter as a mapping; `{}` if it is absent or empty.
+    """Return a file's front matter as a mapping; `{}` if it is absent or empty.
 
-    Raises ValueError if the block is never closed or is not a mapping, and
-    yaml.YAMLError if it is not valid YAML.
+    For callers that only read. Raises one of FRONT_MATTER_ERRORS if the block
+    is unclosed, invalid, or not a mapping.
     """
     parts = split_front_matter(content)
-    if parts is None:
-        if _OPENING_RE.match(content):
-            raise ValueError("front matter has no closing --- line")
-        return {}
-    parsed = yaml.safe_load(parts.text)
-    if parsed is None:
-        return {}
-    if not isinstance(parsed, dict):
-        raise ValueError(f"front matter is not a YAML mapping (got {type(parsed).__name__})")
-    return parsed
+    return {} if parts is None else parts.parse()

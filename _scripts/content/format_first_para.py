@@ -36,17 +36,17 @@ def wrap_first_paragraph(body):
 
 
 def format_first_paragraph(filepath):
-    """Wrap the first paragraph after the front matter. Leave a file without one alone."""
+    """Wrap the first paragraph after the front matter. Leave a file without one alone.
+
+    Raises OSError if the file cannot be read, and ValueError if its front
+    matter is never closed.
+    """
     filepath = Path(filepath)
-    content = filepath.read_text(encoding="utf-8")
-    parts = split_front_matter(content)
+    parts = split_front_matter(filepath.read_text(encoding="utf-8"))
     if parts is None:
         print(f"Skipping {filepath} (no front matter)")
         return
-    filepath.write_text(
-        parts._replace(body=wrap_first_paragraph(parts.body)).with_text(parts.text),
-        encoding="utf-8",
-    )
+    filepath.write_text(parts.with_body(wrap_first_paragraph(parts.body)), encoding="utf-8")
 
 
 def main():
@@ -65,10 +65,17 @@ def main():
         print("No files found matching the provided arguments.")
         sys.exit(1)
 
+    failed = False
     for filepath in files_to_process:
         print(f"Processing: {filepath}")
-        format_first_paragraph(filepath)
+        try:
+            format_first_paragraph(filepath)
+        except (OSError, ValueError) as error:
+            print(f"Error: {filepath}: {error}", file=sys.stderr)
+            failed = True
 
+    if failed:
+        sys.exit(1)
     print("Done!")
 
 

@@ -25,12 +25,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import parse_front_matter
+from front_matter import FRONT_MATTER_ERRORS, parse_front_matter
 from yaml_text import yaml_scalar
 
 TEMPLATES = {
@@ -89,7 +87,7 @@ def read_front_matter(filepath: Path) -> dict:
     """Return a page's front matter. Raises ValueError, naming the file, if it is invalid."""
     try:
         return parse_front_matter(filepath.read_text(encoding="utf-8"))
-    except (ValueError, yaml.YAMLError) as error:
+    except FRONT_MATTER_ERRORS as error:
         raise ValueError(f"{filepath}: {error}") from error
 
 

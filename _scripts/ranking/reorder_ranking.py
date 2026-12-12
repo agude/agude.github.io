@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
 from book_index import build_title_index
-from front_matter import parse_front_matter, split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, parse_front_matter, split_front_matter
 from yaml_text import yaml_scalar
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -36,9 +36,12 @@ BY_RATING = REPO_ROOT / "books" / "by_rating.md"
 
 def parse_ranked_list(path):
     """Return ordered list of book titles from the ranked_list front matter."""
-    front_matter = parse_front_matter(path.read_text())
+    try:
+        front_matter = parse_front_matter(path.read_text())
+    except FRONT_MATTER_ERRORS as error:
+        sys.exit(f"Could not parse front matter in by_rating.md: {error}")
     if not front_matter:
-        sys.exit("Could not parse front matter in by_rating.md")
+        sys.exit("by_rating.md has no front matter")
 
     titles = front_matter.get("ranked_list") or []
     non_strings = [title for title in titles if not isinstance(title, str)]
