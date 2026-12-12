@@ -18,14 +18,15 @@ same_as_urls:
 ---
 
 I've been meaning to read {% author_link page.book_authors link=false
-link_text="Banks" possessive %} {% series_text page.series link=false %} for
-more than two decades, so I was excited to finally get started. Unfortunately,
-{% book_link page.title %} was not a great introduction.
+possessive %} {% series_text page.series link=false %} for more than two
+decades, so I was excited to finally get started. Unfortunately, {% book_link
+page.title %} was not a great introduction.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
+{% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
+{% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
+{% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
 
-{% capture banks %}{% author_link page.book_authors link=false link_text="Banks" %}{% endcapture %}
-{% capture bankss %}{{ banks }}'s{% endcapture %}
 {% capture c2 %}{% book_link "The Player of Games" %}{% endcapture %}
 
 The book is considered a "space opera", and there are some hints at
@@ -36,12 +37,13 @@ itself feels small compared to those ideas. It is the story of one man, Horza.
 
 Horza bumbles his way from situation to situation, each one worse than the
 last. He is unlikable, unskilled, and has little impact on the world.[^banks]
-His vignettes are nasty, brutish, and short. {{ bankss }} use of violence and
-gruesome imagery---something [he is infamous for][wasp]---is off putting.
+His vignettes are nasty, brutish, and short. {{
+the_authors_lastname_possessive }} use of violence and gruesome
+imagery---something [he is infamous for][wasp]---is off putting.
 
 [wasp]: https://en.wikipedia.org/wiki/The_Wasp_Factory
 
-[^banks]: {{ banks }} says this is the point:
+[^banks]: {{ the_authors_lastname }} says this is the point:
 
     {% citedquote
       work_title="Interview with Iain M. Banks"
