@@ -5,16 +5,15 @@ import requests
 from wikidata_fake import BOOK_GRAPH, serve
 
 from blog.books._wikidata import (
-    WikidataError,
     claim_date,
     claim_qids,
     claim_strings,
-    get_entity,
     is_qid,
     lookup,
     same_as_urls,
     search,
 )
+from blog.books.lookup import WikidataError, get_entity
 
 
 @pytest.mark.parametrize("value", ["Q1", "Q302026"])

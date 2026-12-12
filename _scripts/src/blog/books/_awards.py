@@ -5,7 +5,8 @@ from __future__ import annotations
 import logging
 from collections import deque
 
-from blog.books._wikidata import Lookup, claim_qids, get_entity, label
+from blog.books._wikidata import claim_qids, label
+from blog.books.lookup import Lookup, get_entity
 
 log = logging.getLogger(__name__)
 

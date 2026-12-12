@@ -125,6 +125,19 @@ def test_a_failed_update_leaves_the_review_unchanged(requests_for, review, capsy
     assert review.read_bytes() == before
 
 
+def test_an_unknown_field_is_refused_before_a_search(requests_for, review, capsys):
+    assert main(["book", "update", str(review), "--only", "bogus"]) == 1
+    output = capsys.readouterr().err
+    assert "bogus" in output
+    assert "Q2" not in output
+
+
+def test_a_review_that_cannot_be_written_is_named(requests_for, review, capsys):
+    review.chmod(0o444)
+    assert main(["book", "update", str(review), "--qid", "Q1"]) == 1
+    assert str(review) in capsys.readouterr().err
+
+
 def test_a_missing_review_is_an_error(requests_for, tmp_path, capsys):
     assert main(["book", "update", str(tmp_path / "absent.md"), "--qid", "Q1"]) == 1
     assert "absent.md" in capsys.readouterr().err

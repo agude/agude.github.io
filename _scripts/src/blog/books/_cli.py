@@ -49,7 +49,7 @@ def add_commands(families, parents: list[argparse.ArgumentParser]) -> None:
         book_commands,
         "editions",
         _show_editions,
-        "List a work's editions, and mark the one whose ISBN `update` would use",
+        "List a work's editions, and say which ISBN `update` would use",
         "book editions Q302026",
     )
     add_query(show_editions, "a title")
@@ -121,6 +121,11 @@ def _show_author(args: argparse.Namespace) -> None:
 
 def _update_book(args: argparse.Namespace) -> None:
     path: Path = args.file
+    only = None if args.only is None else args.only.split(",")
+    try:
+        metadata.check_fields(only or ())
+    except ValueError as error:
+        raise BlogError(str(error)) from error
     try:
         with path.open(encoding="utf-8", newline="") as review:
             content = review.read()
@@ -131,7 +136,6 @@ def _update_book(args: argparse.Namespace) -> None:
     except (OSError, *FRONT_MATTER_ERRORS) as error:
         raise BlogError(f"cannot read {path}: {error}") from error
 
-    only = None if args.only is None else args.only.split(",")
     qid = args.qid or existing.get("wikidata_qid")
     if not qid:
         _suggest_works(path, existing)
@@ -145,7 +149,10 @@ def _update_book(args: argparse.Namespace) -> None:
     if not edit.changed_fields:
         print(f"Nothing to change in {path}", file=sys.stderr)
         return
-    path.write_text(edit.content, encoding="utf-8", newline="")
+    try:
+        path.write_text(edit.content, encoding="utf-8", newline="")
+    except OSError as error:
+        raise BlogError(f"cannot write {path}: {error}") from error
     written = split_front_matter(edit.content).parse()
     for field in edit.changed_fields:
         action = "updated" if field in existing else "added"

@@ -5,7 +5,7 @@ from collections import Counter
 
 import requests
 
-from blog.books._wikidata import LOOKUP_LIMIT
+from blog.books.lookup import LOOKUP_LIMIT
 
 
 def item_claims(prop: str, *qids: str) -> dict:
@@ -58,7 +58,8 @@ class FakeWikidata:
     def __call__(self, qids) -> dict[str, dict]:
         assert len(qids) <= LOOKUP_LIMIT
         self.fetched.update(qids)
-        return {qid: self.graph[qid] for qid in qids if qid in self.graph}
+        # Reversed, because Wikidata does not promise to keep the order.
+        return {qid: self.graph[qid] for qid in reversed(qids) if qid in self.graph}
 
 
 def serve(monkeypatch, graph: dict[str, dict], search: list[dict] = ()) -> Counter:

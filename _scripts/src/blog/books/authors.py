@@ -5,14 +5,8 @@ Takes a Wikidata lookup. Raises WikidataError when a request fails.
 
 from __future__ import annotations
 
-from blog.books._wikidata import (
-    Lookup,
-    UrlProperty,
-    claim_strings,
-    get_entity,
-    label,
-    same_as_urls,
-)
+from blog.books._wikidata import UrlProperty, claim_strings, label, same_as_urls
+from blog.books.lookup import Lookup, get_entity
 from blog.yaml_text import yaml_scalar
 
 # Labels are the properties' Wikidata labels. Tests pin each ID to its Wikidata

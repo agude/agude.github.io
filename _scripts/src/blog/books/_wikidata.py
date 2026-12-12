@@ -1,15 +1,11 @@
-"""Search Wikidata, look entities up, and decode their claims.
-
-Functions that need entities take a Lookup instead of calling `lookup`, so
-they work the same with entities from anywhere else.
-"""
+"""Search Wikidata, look entities up, and decode their claims."""
 
 from __future__ import annotations
 
 import logging
 import re
 import urllib.parse
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from functools import cache
 from typing import NamedTuple
 
@@ -17,27 +13,16 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from blog.errors import BlogError
+from blog.books.lookup import WikidataError
 
 log = logging.getLogger(__name__)
 
 _API = "https://www.wikidata.org/w/api.php"
 _USER_AGENT = "alexgude-blog-scripts/0.1 (wikidata metadata fetcher)"
 
-# The most Q-IDs that one request accepts.
-LOOKUP_LIMIT = 50
-
-# Given at most LOOKUP_LIMIT Q-IDs, returns the entities that exist, by Q-ID.
-# Raises WikidataError if the request fails.
-Lookup = Callable[[Sequence[str]], dict[str, dict]]
-
 # (property, its Wikidata label, URL template), where the template is None if
 # the claim's value is already a URL.
 UrlProperty = tuple[str, str, str | None]
-
-
-class WikidataError(BlogError):
-    """Wikidata could not be reached, or did not return what was asked for."""
 
 
 class Candidate(NamedTuple):
@@ -94,14 +79,6 @@ def lookup(qids: Sequence[str]) -> dict[str, dict]:
         }
     )
     return {qid: entity for qid, entity in data["entities"].items() if "missing" not in entity}
-
-
-def get_entity(qid: str, lookup: Lookup) -> dict:
-    """Return one entity. Raises WikidataError if it does not exist."""
-    entities = lookup([qid])
-    if qid not in entities:
-        raise WikidataError(f"Wikidata has no item {qid}; it may have been merged or deleted")
-    return entities[qid]
 
 
 def search(name: str, *, limit: int = 5) -> list[Candidate]:

@@ -6,7 +6,7 @@ import pytest
 import yaml
 from wikidata_fake import BOOK_GRAPH, FakeWikidata, serve, string_claim
 
-from blog.books._wikidata import WikidataError
+from blog.books.lookup import WikidataError
 from blog.books.metadata import (
     BOOK_URL_PROPERTIES,
     Edit,
@@ -95,6 +95,38 @@ class TestFieldSelection:
             plan("---\ntitle: T\n---\n", graph={})
 
 
+class TestChangingTheWork:
+    """One review must not mix the metadata of two works."""
+
+    @pytest.mark.parametrize(
+        ("fields", "options"),
+        [
+            pytest.param("", {"only": {"isbn"}}, id="adding one field"),
+            pytest.param("", {}, id="adding the missing fields"),
+            pytest.param("isbn: old\n", {"only": {"wikidata_qid"}}, id="replacing only the Q-ID"),
+        ],
+    )
+    def test_a_partial_change_is_refused_before_any_request(self, fields, options):
+        lookup = FakeWikidata(BOOK_GRAPH)
+        with pytest.raises(ValueError, match="Q9"):
+            plan(f"---\nwikidata_qid: Q9\n{fields}---\n", lookup=lookup, **options)
+        assert not lookup.fetched
+
+    def test_force_replaces_the_work_and_its_metadata(self):
+        edit = plan("---\nwikidata_qid: Q9\nisbn: old\nrating: 4\n---\n", force=True)
+        assert parse_front_matter(edit.content) == {"rating": 4, **NOVEL}
+
+    def test_a_value_that_the_new_work_lacks_is_refused(self):
+        content = "---\nwikidata_qid: Q9\nawards: [locus]\n---\n"
+        with pytest.raises(ValueError, match="awards"):
+            plan(content, graph=work(), force=True)
+
+    def test_empty_values_belong_to_no_work(self):
+        content = "---\nwikidata_qid: Q9\nisbn: null\nawards: []\n---\n"
+        edit = plan(content, only={"wikidata_qid"})
+        assert parse_front_matter(edit.content)["wikidata_qid"] == "Q1"
+
+
 class TestRequests:
     @pytest.mark.parametrize(
         ("only", "existing", "fetched"),
@@ -148,6 +180,29 @@ class TestEditing:
         edit = plan(f"---\n{text}---\nBody\n", only={"wikidata_qid"})
         assert edit.content == f"---\n{text}wikidata_qid: Q1\n---\nBody\n"
 
+    def test_a_comment_after_the_value_is_kept(self):
+        edit = plan("---\nawards:\n  - a\n  # next\n\n# all\nrating: 4\n---\n", only={"awards"})
+        assert edit.content == "---\n  # next\n\n# all\nrating: 4\nawards:\n  - hugo\n---\n"
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param("awards: [a] # curated", id="after the value"),
+            pytest.param("awards: # curated\n  - a", id="after the key"),
+            pytest.param("awards:\n  - a\n  # why\n  - b", id="between items"),
+            pytest.param("awards:\n- a\n# why\n- b", id="between unindented items"),
+        ],
+    )
+    def test_a_value_with_a_comment_is_refused(self, field):
+        with pytest.raises(ValueError, match="comment"):
+            plan(f"---\ntitle: T\n{field}\n---\n", only={"awards"})
+
+    def test_a_hash_in_a_value_is_not_a_comment(self):
+        edit = plan(
+            '---\nsame_as_urls:\n  - "x #y"\n  - https://a/#b\n---\n', only={"same_as_urls"}
+        )
+        assert parse_front_matter(edit.content) == {"same_as_urls": NOVEL["same_as_urls"]}
+
     @pytest.mark.parametrize(
         "field",
         [
@@ -160,7 +215,7 @@ class TestEditing:
     )
     def test_a_field_that_cannot_be_replaced_is_refused(self, field):
         with pytest.raises((ValueError, yaml.YAMLError)):
-            plan(f"---\ntitle: T\n{field}\n---\n", only={"wikidata_qid"})
+            plan(f"---\ntitle: T\n{field}\n---\n", force=True)
 
     @pytest.mark.parametrize("text", ["[bad\n", "- a\n"])
     def test_invalid_front_matter_is_refused(self, text):

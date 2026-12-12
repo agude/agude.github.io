@@ -2,7 +2,8 @@
 
 `describe` returns a work's metadata as front matter, to read or copy.
 `plan_update` returns the edit that puts it in a review; the caller writes it.
-Both take a Wikidata lookup, and raise WikidataError when a request fails.
+Both take a lookup (see blog.books.lookup), and raise WikidataError when a
+request fails.
 """
 
 from __future__ import annotations
@@ -12,19 +13,20 @@ import re
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
+import yaml
+
 from blog.books._awards import read_awards
 from blog.books._wikidata import (
     Candidate,
-    Lookup,
     UrlProperty,
     claim_date,
-    get_entity,
     is_qid,
     label,
     same_as_urls,
     search,
 )
 from blog.books.editions import read_editions, read_isbn, select_isbn
+from blog.books.lookup import Lookup, get_entity
 from blog.front_matter import FrontMatter, parse_yaml_mapping
 from blog.yaml_text import yaml_scalar
 
@@ -89,6 +91,15 @@ class Edit:
     changed_fields: tuple[str, ...]
 
 
+def check_fields(fields: Iterable[str]) -> None:
+    """Raise ValueError if a field is not one that plan_update writes."""
+    if unknown := set(fields) - set(MANAGED_FIELDS):
+        raise ValueError(
+            f"unknown fields: {', '.join(sorted(map(repr, unknown)))}; "
+            f"choose from {', '.join(MANAGED_FIELDS)}"
+        )
+
+
 def plan_update(
     parts: FrontMatter,
     *,
@@ -103,21 +114,31 @@ def plan_update(
     replaces or adds just the fields it names. An existing value is never
     replaced with nothing. Looks up only what the chosen fields need.
 
-    Raises ValueError for a bad Q-ID or field name. Raises that or
-    yaml.YAMLError for front matter that is invalid or that it cannot edit
-    without changing another field.
+    If the review names another work, every value from that work must be
+    replaced, so that the review never mixes two works.
+
+    Raises ValueError for a bad Q-ID or field name, or for an edit that would
+    mix two works. Raises that or yaml.YAMLError for front matter that is
+    invalid, or that it cannot edit without losing a comment or changing
+    another field.
     """
     if not is_qid(qid):
         raise ValueError(f"{qid!r} is not a Wikidata Q-ID")
-    if unknown := set(only or ()) - set(MANAGED_FIELDS):
-        raise ValueError(
-            f"unknown fields: {', '.join(sorted(map(repr, unknown)))}; "
-            f"choose from {', '.join(MANAGED_FIELDS)}"
-        )
+    check_fields(only or ())
     existing = parts.parse()
     scope = [field for field in MANAGED_FIELDS if only is None or field in only]
     replace = force or only is not None
     wanted = [field for field in scope if replace or field not in existing]
+
+    old_qid = existing.get("wikidata_qid")
+    changes_work = bool(old_qid) and old_qid != qid
+    if changes_work and (
+        kept := [f for f in MANAGED_FIELDS if existing.get(f) and f not in wanted]
+    ):
+        raise ValueError(
+            f"it describes {old_qid}, and {', '.join(kept)} would not change to match {qid}; "
+            "use --force, without --only, to replace them all"
+        )
 
     values: dict = {}
     if "wikidata_qid" in wanted:
@@ -127,6 +148,11 @@ def plan_update(
 
     changes = {}
     for field, value in values.items():
+        if changes_work and value is None and existing.get(field):
+            raise ValueError(
+                f"Wikidata has no {field} for {qid} to replace the one from {old_qid}; "
+                "remove it from the review first"
+            )
         # A missing award list stays out of the front matter. Another missing
         # value is written as null, which shows that Wikidata was checked.
         if value is None and (field in existing or field == "awards"):
@@ -183,29 +209,48 @@ def _replace_fields(text: str, values: dict) -> str:
 
 
 def _strip_field(text: str, field: str) -> str:
-    """Remove a top-level field and its value; leave every other byte alone."""
+    """Remove a top-level field and its value; leave every other byte alone.
+
+    Raises ValueError if that would remove a comment.
+    """
     lines = text.splitlines(keepends=True)
     key = re.compile(rf"{re.escape(field)}:(?:[ \t]|$)")
     start = next((number for number, line in enumerate(lines) if key.match(line)), None)
     if start is None:
         return text
-    # The value is every following continuation line. A blank line belongs to it
-    # only when more of the value follows.
+    # The value is every following continuation line. A blank line or a comment
+    # belongs to it only when more of the value follows.
     end = start + 1
     for number in range(end, len(lines)):
         if _is_continuation(lines[number]):
             end = number + 1
-        elif lines[number].strip():
+        elif lines[number].strip() and not _is_comment(lines[number]):
             break
+    if _has_comment("".join(lines[start:end])):
+        raise ValueError(f"{field} has a comment, which replacing it would lose")
     return "".join(lines[:start] + lines[end:])
 
 
 def _is_continuation(line: str) -> bool:
     """Return whether a line continues the previous top-level key's value.
 
-    That is any indented line with text, or a `-` list item at any indent (YAML
+    That is any indented line with a value, or a `-` list item at any indent (YAML
     allows a block sequence at column 0 under its key).
     """
-    if not line.strip():
+    if not line.strip() or _is_comment(line):
         return False
     return line[0] in " \t" or line.rstrip() == "-" or line.startswith("- ")
+
+
+def _is_comment(line: str) -> bool:
+    return line.lstrip().startswith("#")
+
+
+def _has_comment(text: str) -> bool:
+    """Return whether YAML text has a comment: a `#` that is outside every token."""
+    position = 0
+    for token in yaml.scan(text):
+        if "#" in text[position : token.start_mark.index]:
+            return True
+        position = max(position, token.end_mark.index)
+    return False
