@@ -172,11 +172,46 @@ draft Fassin Taak, a slow seer, to try to find the key before Luseferous.
 hunted down and slaughtered. There is no convenient faster-than-light travel:
 ships power around crushing their occupants under high thrust; wormholes are
 the only way between systems and the first thing destroyed in an attack. And
-there is no safety net: evil people have great power, entire habitats are
-wiped out.
+there is no safety net: evil people have great power, entire cities are wiped
+out.
 
 But the story is _unmistakably_ {{ banksian }}. There is a sadistic ruler
-whose atrocities {{ the_author }} delights in detailing. There are alien
-stand-ins for the British Empire. There is an obsession with hedonism in life
-and cruelty in death. There is a high-stakes quest for a mysterious item that
-only shows that history is too large for any one person.
+whose atrocities {{ the_authors_lastname }} delights in detailing. There are
+alien stand-ins for the British Empire. There is an obsession with hedonism in
+life and cruelty in death. There is a high-stakes quest for a mysterious item
+that only shows that history is too large for any one person.
+
+{{ the_authors_lastname }} writes wildly different books, but what pulls them
+together are shared themes and style. {{ this_book }} makes that more obvious:
+once you strip away the shared plot, characters, and now the Culture itself,
+the only thing left is what the author brings.
+
+One of {{ the_authors_lastname_possessive }} recurring themes is the
+insignificance of the individual.[^phlebas] The protagonist is sent on a long,
+grueling quest with twists and turns only for it to mean nothing, as in {{
+consider_phlebas }}, {{ look_to_windward }}, and {{ the_hydrogen_sonata }}.
+Even in books where individuals appear to matter, like {{ the_player_of_games
+}} and {{ use_of_weapons }}, it's really the Minds who have put them in the
+right place at the right time. We see that in {{ this_book }} with Seer Taak,
+who is chasing a mathematical formula that might turn the tide of the war, but
+who instead misses out on all the action, returning only after everything is
+settled. And the theme is darker here: there are no Minds steering things
+behind the scenes; it all really is futile.
+
+[^phlebas]:
+    {{ the_authors_lastname }} spells this out in an interview:
+
+    {% citedquote
+      work_title="Interview with Iain M. Banks"
+      url="https://web.archive.org/web/20071223184232/http://homepages.compuserve.de/Mostral/interviews/starlog94.htm"
+    %}
+    I've read so many SF books where the action is terribly, terribly
+    important to the fate of everyone and everything. That fate of a whole
+    planet can hang on the outcome of a protagonist's actions. Sometimes, the
+    fate of the entire universe! Well, if you look at history, this is very
+    unusual indeed. What usually happens is that people suffer and die and get
+    involved in all sorts of mayhem and catastrophe and it doesn't make that
+    much difference in the end.
+
+    That was one of the ideas behind {{ consider_phlebas }}.
+    {% endcitedquote %}
