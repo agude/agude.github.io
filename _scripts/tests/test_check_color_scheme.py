@@ -4,6 +4,7 @@ The browser readings themselves run in `just check-colors`; these tests
 cover which pages are read and how readings become failures.
 """
 
+import pytest
 from check_color_scheme import (
     PAGE_BACKGROUND,
     PROBES,
@@ -110,9 +111,19 @@ def test_a_background_without_one_color_is_a_failure():
     assert all("expected opaque rgb()" in error for error in errors)
 
 
-def test_an_exception_applies_only_in_light_mode():
-    quote = Probe("blockquote text", "blockquote", "color", ("main",))
-    gray = Reading("/", quote, "rgb(122, 122, 122)", "rgb(120, 120, 120)", WHITE, DARK)
-    (error,) = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, gray])
-    assert "`blockquote text`" in error
-    assert "dark:" in error
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_minimum_is_the_same_in_both_schemes(scheme):
+    # Contrast with white: 4.48 fails, and 4.54 passes.
+    for gray, failed in (("rgb(119, 119, 119)", 1), ("rgb(118, 118, 118)", 0)):
+        readable = {"light": (DARK, WHITE), "dark": (DARK, WHITE)} | {scheme: (gray, WHITE)}
+        quote = Reading(
+            "/",
+            Probe("blockquote text", "blockquote", "color", ("main",)),
+            light=readable["light"][0],
+            dark=readable["dark"][0],
+            light_behind=readable["light"][1],
+            dark_behind=readable["dark"][1],
+        )
+        errors = contrast_failures([LINKS_ON_PAGE, GOOD_CARD, quote])
+        assert len(errors) == failed
+        assert all(f"{scheme}: {gray}" in error for error in errors)

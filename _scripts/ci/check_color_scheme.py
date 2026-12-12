@@ -139,9 +139,8 @@ class Reading:
         return f"{self.page} `{self.probe.name}` ({self.probe.selector}, {self.count} elements)"
 
 
-# Minimum contrast for normal text. Preserve two existing light-mode
-# exceptions until the palette is updated. Dark mode has no exceptions.
-LIGHT_MINIMUM = {"inline code text": 3.9, "blockquote text": 4.2}
+# WCAG AA for normal text.
+MINIMUM_CONTRAST = 4.5
 LINK = "content link"
 CARD = "hover card"
 
@@ -158,17 +157,16 @@ def luminance(color: str) -> float:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def contrast_failure(name: str, scheme: str, text: str, background: str) -> str | None:
+def contrast_failure(scheme: str, text: str, background: str) -> str | None:
     """Describe text that is too close to its background, or return None."""
-    minimum = LIGHT_MINIMUM.get(name, 4.5) if scheme == "light" else 4.5
     try:
         dimmer, brighter = sorted((luminance(text), luminance(background)))
     except ValueError as error:
         return f"{scheme}: {error}"
     ratio = (brighter + 0.05) / (dimmer + 0.05)
-    if ratio >= minimum:
+    if ratio >= MINIMUM_CONTRAST:
         return None
-    return f"{scheme}: {text} on {background} is {ratio:.3f}:1, below {minimum}:1"
+    return f"{scheme}: {text} on {background} is {ratio:.3f}:1, below {MINIMUM_CONTRAST}:1"
 
 
 def contrast_failures(readings: list[Reading]) -> list[str]:
@@ -183,7 +181,7 @@ def contrast_failures(readings: list[Reading]) -> list[str]:
                 ("light", reading.light, reading.light_behind),
                 ("dark", reading.dark, reading.dark_behind),
             ):
-                if error := contrast_failure(reading.probe.name, scheme, text, behind):
+                if error := contrast_failure(scheme, text, behind):
                     errors.append(f"{reading.where} {error}")
 
     links_with_cards = [r for r in readings if r.probe.name == LINK and r.page in cards]
@@ -193,7 +191,7 @@ def contrast_failures(readings: list[Reading]) -> list[str]:
         for card in cards[link.page]:
             for scheme in SCHEMES:
                 colors = getattr(link, scheme), getattr(card, scheme)
-                if error := contrast_failure(LINK, scheme, *colors):
+                if error := contrast_failure(scheme, *colors):
                     errors.append(f"{link.where} on a hover card, {error}")
     return errors
 
