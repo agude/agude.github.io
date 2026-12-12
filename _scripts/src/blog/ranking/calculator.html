@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place a book</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 72rem; background: #f7f6f1; color: #182e36; font: 1rem/1.45 system-ui }
+  main { display: grid; grid-template-columns: 20rem 1fr; gap: 2rem; padding: 2rem }
+  aside { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto }
+  h1 { font: bold 2.3rem Georgia, serif; margin: 0 }
+  p { margin: .6rem 0 1rem }
+  output { display: block; padding: 1rem; background: #183b42; color: white; border-radius: .6rem; white-space: pre-line }
+  output::first-line { font-weight: bold; color: #aff1ce }
+  summary { cursor: pointer; margin: 1rem 0 .5rem }
+  input { width: 5rem; margin-right: .6rem; font: inherit }
+  button { cursor: pointer; background: white; color: inherit; font: inherit; border: 1px solid #b4c2c3; border-radius: .4rem; padding: .45rem .7rem }
+  button:hover { border-color: #183b42 }
+  button[aria-pressed=true] { background: #136656; color: white }
+  button:last-child[aria-pressed=true] { background: #904529 }
+  #choices { max-height: 36vh; overflow: auto }
+  #choices button { display: block; text-align: left; width: 100%; margin: .4rem 0 }
+  ol { counter-reset: rank; margin: 0; padding: 0 }
+  li { display: grid; grid-template-columns: 2rem 3rem 1fr auto auto; align-items: center; gap: .2rem .6rem; padding: .65rem; border-bottom: 1px solid #dadbd5 }
+  li::before { counter-increment: rank; content: counter(rank); grid-area: 1/1/3; text-align: right }
+  li::before, small { color: #53676d; font-variant-numeric: tabular-nums }
+  li:has([aria-pressed=true]) { background: #e6ebe7 }
+  img { grid-area: 1/2/3; width: 3rem; height: 4.5rem; object-fit: contain }
+  strong { grid-area: 1/3; align-self: end }
+  small { grid-area: 2/3; align-self: start }
+  li button { grid-area: 1/4/3 }
+  li button:last-child { grid-area: 1/5/3 }
+  @media (max-width: 54rem) {
+    main { display: block; padding: .6rem }
+    aside { background: #f7f6f1; top: 0; padding: .5rem; max-height: 40vh }
+    h1 { font-size: 1.4rem; padding-right: 10rem }
+    p { margin: .25rem 0 .55rem }
+    output { padding: .6rem }
+    #choices { max-height: 4rem }
+    #choices button { display: inline-block; width: auto; padding: .2rem .5rem; margin-right: .3rem }
+    summary { margin: .4rem 0 }
+    #reset { font-size: .85rem; padding: .3rem .55rem; position: absolute; top: .55rem; right: .5rem }
+    li { grid-template-columns: 1.5rem 3rem 1fr auto; gap: .3rem }
+    li button { grid-area: 1/4; padding: .35rem }
+    li button:last-child { grid-area: 2/4 }
+  }
+</style>
+<main>
+  <aside>
+    <h1>Place a book</h1>
+    <p>Pick books your new book beats or loses to. Select again to undo.</p>
+    <output></output>
+    <div id="choices"></div>
+    <details>
+      <summary>Elo settings</summary>
+      <label>Base <input id="base" type="number" value="1200" required></label>
+      <label>Step <input id="step" type="number" value="8" min="1" required></label>
+    </details>
+    <button id="reset">Reset comparisons</button>
+  </aside>
+  <ol aria-label="Ranked books"><!-- books --></ol>
+</main>
+<script>
+  const rows = [...document.querySelectorAll("li")];
+  const titles = rows.map(row => row.querySelector("strong").textContent);
+  const base = document.querySelector("#base");
+  const step = document.querySelector("#step");
+  const result = document.querySelector("output");
+  const choices = document.querySelector("#choices");
+
+  function calculate() {
+    const valid = base.validity.valid && step.validity.valid;
+    const gap = step.valueAsNumber;
+    const scores = rows.map((row, i) => {
+      const score = base.valueAsNumber + (Math.floor(rows.length / 2) - i) * gap;
+      row.querySelector("small span").textContent = valid ? "Elo " + score : "";
+      return score;
+    });
+
+    // Only the strongest win and the weakest loss constrain the new position.
+    let floor = -Infinity;
+    let ceiling = Infinity;
+    choices.replaceChildren();
+    rows.forEach((row, i) => {
+      const selected = row.querySelector('[aria-pressed="true"]');
+      if (!selected) return;
+      if (selected === row.querySelector("button")) floor = Math.max(floor, scores[i]);
+      else ceiling = Math.min(ceiling, scores[i]);
+      const undo = document.createElement("button");
+      undo.textContent = selected.textContent + " · " + titles[i] + " ×";
+      undo.onclick = () => selected.click();
+      choices.append(undo);
+    });
+
+    if (!valid) {
+      result.textContent = "Enter a whole base and a positive whole step.";
+      return;
+    }
+    if (!choices.childElementCount) {
+      result.textContent = "Select a comparison to see a position.";
+      return;
+    }
+    if (floor > ceiling) {
+      result.textContent = "Conflicting comparisons. Remove a selection to continue.";
+      return;
+    }
+    let score;
+    if (floor === -Infinity) score = ceiling - gap;
+    else if (ceiling === Infinity) score = floor + gap;
+    else score = Math.round((floor + ceiling) / 2);
+
+    // A lone loss belongs immediately below the weakest book we lost to.
+    // Its score ties the next row. Only this case goes before a tied row.
+    const index = floor === -Infinity
+      ? scores.indexOf(ceiling) + 1
+      : scores.filter(value => value >= score).length;
+    const above = rows[index - 1]?.dataset.tier;
+    const below = rows[index]?.dataset.tier;
+    const tier = above && below && above !== below
+      ? `Between ${above}★ and ${below}★`
+      : `${above ?? below}★ tier`;
+    const lines = [`Position #${index + 1} · Elo ${score}`, tier];
+    if (index > 0) lines.push("After " + titles[index - 1]);
+    if (index < titles.length) lines.push("Before " + titles[index]);
+    result.textContent = lines.join("\n");
+  }
+
+  for (const row of rows) {
+    const buttons = row.querySelectorAll("button");
+    for (const button of buttons) {
+      button.onclick = () => {
+        const enable = button.ariaPressed !== "true";
+        for (const other of buttons) other.ariaPressed = "false";
+        button.ariaPressed = String(enable);
+        calculate();
+      };
+    }
+  }
+  document.querySelector("#reset").onclick = () => {
+    for (const button of document.querySelectorAll("[aria-pressed]")) button.ariaPressed = "false";
+    calculate();
+  };
+  base.oninput = step.oninput = calculate;
+  calculate();
+</script>
+</html>

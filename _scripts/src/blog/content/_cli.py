@@ -10,7 +10,6 @@ from blog._command_line import add_command, add_family, add_files, expand, proce
 from blog.content.backdate import find_rating_commit
 from blog.content.captures import find_unused_captures, remove_blocks
 from blog.content.pages import plan_pages
-from blog.content.paragraphs import wrap_first_paragraph
 from blog.files import write_text
 from blog.front_matter import split_front_matter
 from blog.site import find_root
@@ -28,15 +27,6 @@ def add_commands(families) -> None:
         example="content pages",
         uses_root=True,
     )
-
-    wrap = add_command(
-        content,
-        "wrap",
-        _wrap,
-        summary="Wrap the first paragraph of Markdown files to 78 columns",
-        example="content wrap _books/matter.md",
-    )
-    add_files(wrap)
 
     captures = add_command(
         content,
@@ -75,22 +65,6 @@ def _create_pages(args: argparse.Namespace) -> None:
         print(f"Created {path}")
     if not pages:
         print("Every author and series has a page.")
-
-
-def _wrap(args: argparse.Namespace) -> None:
-    def wrap(path: Path, text: str) -> None:
-        parts = split_front_matter(text)
-        if parts is None:
-            print(f"{path}: skipped, because it has no front matter")
-            return
-        wrapped = parts.with_body(wrap_first_paragraph(parts.body))
-        if wrapped == text:
-            print(f"{path}: already wrapped")
-            return
-        write_text(path, wrapped)
-        print(f"{path}: wrapped")
-
-    process_files(expand(args.files), wrap)
 
 
 def _clean_captures(args: argparse.Namespace) -> None:

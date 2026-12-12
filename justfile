@@ -181,18 +181,15 @@ doc-show object:
 blog *args:
     @uv run --locked --project "{{ justfile_directory() }}/_scripts" blog "$@"
 
-# List the content, metadata, and ranking scripts.
+# List the Python scripts that are not yet `just blog` commands.
 [group('tools')]
 scripts:
     @uv run _scripts/list_scripts.py
 
-# Rebuild the book ranking state, keeping its match history, and open the tool.
+# Compare a new book with the ranked list to find its position.
 [group('tools')]
 rank:
-    {{ python }} python _scripts/ranking/extract_book_data.py
-    cp _scripts/ranking/book_ranking_state.json "${DOWNLOADS:-$HOME/Downloads}/"
-    @echo "In the tool, load book_ranking_state.json from ${DOWNLOADS:-$HOME/Downloads}."
-    {{ if os() == "macos" { "open" } else { "xdg-open" } }} _scripts/ranking/elo_calculator.html
+    {{ python }} blog ranking calculate
 
 # Open a shell in the Ruby container.
 [group('tools')]

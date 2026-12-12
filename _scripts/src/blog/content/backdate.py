@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 from blog.errors import BlogError
 from blog.front_matter import FRONT_MATTER_ERRORS, parse_front_matter
+from blog.ratings import parse_rating
 
 
 class Commit(NamedTuple):
@@ -87,9 +88,8 @@ def _text_at(root: Path, commit: str, name: str) -> str | None:
 
 
 def _rating(text: str) -> int | None:
-    """Return a review's rating, or None if it is not 1 to 5. The site accepts a quoted one."""
+    """Return a review's rating, or None if it has no valid one."""
     try:
-        rating = parse_front_matter(text).get("rating")
+        return parse_rating(parse_front_matter(text).get("rating"))
     except FRONT_MATTER_ERRORS:
         return None
-    return int(rating) if str(rating) in ("1", "2", "3", "4", "5") else None

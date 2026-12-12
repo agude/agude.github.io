@@ -69,10 +69,6 @@ class TestSplitFrontMatter:
         assert parts.with_text("") == "--- \n--- \n\n  Body\n"
         assert split_front_matter("---\r\n---\r\n").with_text("a: 1") == "---\r\na: 1\r\n---\r\n"
 
-    def test_new_body_keeps_the_front_matter(self):
-        parts = split_front_matter("--- \na:   1\n---\nOld\n")
-        assert parts.with_body("New") == "--- \na:   1\n---\nNew"
-
 
 class TestScalars:
     @staticmethod

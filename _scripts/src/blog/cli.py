@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from blog.books import _cli as books
 from blog.content import _cli as content
 from blog.errors import BlogError
+from blog.ranking import _cli as ranking
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -22,6 +23,7 @@ def _parser() -> argparse.ArgumentParser:
     families = parser.add_subparsers(title="commands", metavar="COMMAND", required=True)
     books.add_commands(families)
     content.add_commands(families)
+    ranking.add_commands(families)
     return parser
 
 

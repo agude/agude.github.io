@@ -7,12 +7,6 @@ plan.md
 blog-code-review.md
 fix.md
 
-# Generated files
-book_ranking_tool.html
-book_ranking_tool_mergesort.html
-elo_calculator_tool.html
-visual_book_ranker.html
-
 # Code Coverage
 _coverage
 .mutant/

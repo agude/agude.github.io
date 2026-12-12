@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check a site that is already built. Make and CI both call this script, so the
+# Check a site that is already built. just and CI both call this script, so the
 # built-site checks are defined once.
 #
 #   _bin/check_built.sh                      # every check, on _site
@@ -9,9 +9,11 @@
 # Checks:
 #   publication  AT Protocol record paths match the built pages, both ways
 #   html         every page has a doctype and no leaked front matter
+#   ranking      the ranked list has every published review, under its rating
 #   feeds        each feed is valid Atom XML with entries
 #   links        html-proofer, heading outline, raw TeX, and SRI
 #   images       responsive image sizes and lazy largest paints, in Chromium
+#   calculator   exercise the local placement tool in the same Chromium install
 #   colors       light and dark switching and text contrast, in Chromium
 #
 # --baseurl is the site's base path, which the browser checks need. --site-time
@@ -26,7 +28,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
-ALL_CHECKS=(publication html feeds links images colors)
+ALL_CHECKS=(publication ranking html feeds links images colors calculator)
 site_dir=_site
 baseurl=""
 site_time=""
@@ -109,11 +111,16 @@ run_browser_check() {
 run_check() {
   case "$1" in
     publication) run_publication ;;
+    ranking) uv run --locked --project _scripts blog ranking validate --site-dir "$site_path" ;;
     html) run_ruby _bin/check_html_structure.rb "$site_dir" ;;
     feeds) run_ruby _bin/check_feeds.rb "$site_dir" ;;
     links) run_ruby _bin/check_links.rb "$site_dir" ;;
     images) run_browser_check check_image_sizes.py ;;
     colors) run_browser_check check_color_scheme.py ;;
+    calculator)
+      install_browser &&
+        (cd _scripts && uv run --locked --group browser pytest -q tests/browser_calculator.py)
+      ;;
     *)
       echo "ERROR: no command is defined for check '$1'." >&2
       return 2

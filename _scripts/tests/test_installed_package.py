@@ -64,3 +64,15 @@ def test_the_installed_package_is_not_the_source_tree(installed, tmp_path):
         str(installed / "python"), "-c", "import blog; print(blog.__file__)", cwd=tmp_path
     )
     assert PROJECT not in Path(location.strip()).parents
+
+
+def test_installed_calculator_opens_the_ranked_books(installed, site, tmp_path, monkeypatch):
+    (site / "_books/one.md").write_text("---\ntitle: One Book\nrating: 4\n---\n")
+    (site / "books").mkdir()
+    (site / "books/by_rating.md").write_text("---\nranked_list:\n  # 4 Stars\n  - One Book\n---\n")
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("BROWSER", "echo %s")
+    output = run(str(installed / "blog"), "ranking", "calculate", "--root", str(site), cwd=tmp_path)
+    (page,) = tmp_path.glob("*.html")
+    assert page.as_uri() in output
+    assert "One Book" in page.read_text(encoding="utf-8")

@@ -39,6 +39,16 @@ def parse_yaml_mapping(text: str) -> dict:
     return parsed
 
 
+def has_comment(text: str) -> bool:
+    """Return whether YAML text has a comment: a `#` that is outside every token."""
+    position = 0
+    for token in yaml.scan(text):
+        if "#" in text[position : token.start_mark.index]:
+            return True
+        position = max(position, token.end_mark.index)
+    return False
+
+
 class FrontMatter(NamedTuple):
     """A file's parts. Joined in order, they are the file, byte for byte."""
 
@@ -92,10 +102,6 @@ class FrontMatter(NamedTuple):
         if text and not text.endswith("\n"):
             text += self.newline
         return self.opening + text + self.closing + self.body
-
-    def with_body(self, body: str) -> str:
-        """Return the whole file with `body` after its front matter."""
-        return self.opening + self.text + self.closing + body
 
 
 def split_front_matter(content: str) -> FrontMatter | None:
