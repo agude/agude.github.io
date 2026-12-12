@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
+# dependencies = ["PyYAML"]
 # ///
 """Extract book data from _books/ front matter and first paragraphs.
 
@@ -17,7 +18,7 @@ from pathlib import Path
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
-from front_matter import split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 BOOKS_DIR = PROJECT_ROOT / "_books"
@@ -38,57 +39,14 @@ RATING_TO_ELO = {
 }
 
 
-def parse_front_matter(content: str) -> dict:
-    """Parse YAML front matter between --- delimiters.
-
-    Hand-rolled to avoid a PyYAML dependency.
-    """
-    split = split_front_matter(content)
-    if split is None:
-        return {}, ""
-    fm_text, body = split
-    fm = {}
-    current_key = None
-    current_list = None
-
-    for line in fm_text.split("\n"):
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-
-        # List item under a key
-        if stripped.startswith("- ") and current_key is not None:
-            value = stripped[2:].strip().strip('"').strip("'")
-            if current_list is None:
-                current_list = []
-            current_list.append(value)
-            fm[current_key] = current_list
-            continue
-
-        # Key: value pair
-        if ":" in stripped:
-            # Close any open list
-            current_list = None
-
-            key, _, value = stripped.partition(":")
-            key = key.strip()
-            value = value.strip().strip('"').strip("'")
-            current_key = key
-
-            if value == "null" or value == "":
-                fm[key] = None
-            elif value == "true":
-                fm[key] = True
-            elif value == "false":
-                fm[key] = False
-            else:
-                # Try int
-                try:
-                    fm[key] = int(value)
-                except ValueError:
-                    fm[key] = value
-
-    return fm, body
+def read_page(path: Path) -> tuple[dict, str]:
+    """Return a page's front matter and body. Exits, naming the file, if it is invalid."""
+    content = path.read_text()
+    try:
+        parts = split_front_matter(content)
+        return (parts.parse(), parts.body) if parts else ({}, content)
+    except FRONT_MATTER_ERRORS as error:
+        sys.exit(f"{path}: {error}")
 
 
 def extract_paragraphs(body: str) -> tuple[str, str]:
@@ -175,9 +133,8 @@ def extract_ranked_list(books: dict) -> list[str]:
         slugs.sort(key=lambda s: -(books[s].get("elo") or 1500))
         return slugs
 
-    content = BY_RATING_FILE.read_text()
-    fm, _ = parse_front_matter(content)
-    titles = fm.get("ranked_list", [])
+    fm, _ = read_page(BY_RATING_FILE)
+    titles = fm.get("ranked_list")
     if not titles:
         print("Warning: no ranked_list in by_rating.md, falling back to ELO order")
         slugs = list(books.keys())
@@ -253,8 +210,7 @@ def main():
         if filepath.name.startswith("_"):
             continue
 
-        content = filepath.read_text()
-        fm, body = parse_front_matter(content)
+        fm, body = read_page(filepath)
 
         if not fm.get("title"):
             continue

@@ -3,7 +3,8 @@
 import sys
 from pathlib import Path
 
-from format_isbn import extract_isbn, format_isbn, main
+import pytest
+from format_isbn import format_isbn, main
 
 
 class TestFormatIsbn:
@@ -29,30 +30,6 @@ class TestFormatIsbn:
         isbn = "978-0-316-76948-8"
         result = format_isbn(isbn)
         assert result == isbn
-
-
-class TestExtractIsbn:
-    def test_extracts_simple_isbn(self):
-        fm = "title: Test\nisbn: 9780316769488\n"
-        assert extract_isbn("test.md", fm) == "9780316769488"
-
-    def test_extracts_quoted_isbn(self):
-        fm = 'isbn: "978-0-316-76948-8"\n'
-        assert extract_isbn("test.md", fm) == "978-0-316-76948-8"
-
-    def test_null_returns_none(self):
-        fm = "isbn: null\n"
-        assert extract_isbn("test.md", fm) is None
-
-    def test_missing_isbn_returns_none(self):
-        fm = "title: Test\nauthor: Someone\n"
-        assert extract_isbn("test.md", fm) is None
-
-    def test_handles_malformed_yaml(self):
-        # YAML parser fails on tabs; function falls back to regex extraction
-        fm = "title: Test\nisbn: 123\nfoo:\tbar\n"
-        result = extract_isbn("test.md", fm)
-        assert result == "123"
 
 
 class TestCommandLine:
@@ -115,3 +92,87 @@ class TestCommandLine:
         self.run(monkeypatch, str(path))
 
         assert path.read_bytes() == b"---\ntitle: T\nisbn: 978-0-306-40615-7\n---\nBody\n"
+
+
+class TestUnsafeFiles:
+    """Files that a careless rewrite would damage."""
+
+    def run(self, monkeypatch, *paths: Path) -> int:
+        monkeypatch.setattr(sys, "argv", ["format_isbn.py", *map(str, paths)])
+        try:
+            main()
+        except SystemExit as error:
+            return error.code
+        return 0
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            pytest.param("isbn: 9780306406157\nbad: [1", id="invalid YAML"),
+            pytest.param("isbn: |\n  9780306406157", id="block scalar"),
+            pytest.param("isbn: >-\n  9780306406157", id="folded scalar"),
+            pytest.param('isbn: "978030\\\n  6406157"', id="quoted over two lines"),
+            pytest.param("isbn:\n  - 9780306406157", id="list"),
+            pytest.param("isbn: &x 9780306406157\nother: *x", id="anchor"),
+            pytest.param("isbn: 9780306406157\nisbn: 0316769487", id="two fields"),
+        ],
+    )
+    def test_a_file_it_cannot_edit_is_unchanged_and_fails_the_run(
+        self, tmp_path: Path, monkeypatch, capsys, field: str
+    ):
+        bad = tmp_path / "bad.md"
+        bad.write_text(f"---\ntitle: T\n{field}\n---\nBody\n")
+        before = bad.read_bytes()
+        good = tmp_path / "good.md"
+        good.write_text("---\nisbn: 9780306406157\n---\n")
+
+        assert self.run(monkeypatch, bad, good) == 1
+
+        assert bad.read_bytes() == before
+        assert "bad.md" in capsys.readouterr().err
+        # The other files are still processed.
+        assert good.read_text() == "---\nisbn: 978-0-306-40615-7\n---\n"
+
+    def test_an_unclosed_block_fails_the_run(self, tmp_path: Path, monkeypatch, capsys):
+        path = tmp_path / "book.md"
+        path.write_text("---\nisbn: 9780306406157\nBody\n")
+        assert self.run(monkeypatch, path) == 1
+        assert path.read_text() == "---\nisbn: 9780306406157\nBody\n"
+
+    @pytest.mark.parametrize(
+        ("before", "after"),
+        [
+            ("isbn:   0306406152  # first edition", "isbn:   978-0-306-40615-7  # first edition"),
+            ('"isbn": 9780306406157', '"isbn": 978-0-306-40615-7'),
+            ('isbn: "9780306406157" # x', 'isbn: "978-0-306-40615-7" # x'),
+            ("isbn: '0-306-40615-2'", "isbn: '978-0-306-40615-7'"),
+            ('isbn: "978-0-306-40615-7"', 'isbn: "978-0-306-40615-7"'),
+            ("isbn:", "isbn:"),
+            ("isbn: null # none", "isbn: null # none"),
+        ],
+    )
+    def test_only_the_number_changes(self, tmp_path: Path, monkeypatch, before: str, after: str):
+        path = tmp_path / "book.md"
+        rest = "notes: |+\n  isbn: 9780306406157\n\n\n"
+        path.write_text(f"---\ntitle: 'T'  # é\n{before}\n{rest}---\nBody\n")
+
+        assert self.run(monkeypatch, path) == 0
+
+        assert path.read_text() == f"---\ntitle: 'T'  # é\n{after}\n{rest}---\nBody\n"
+
+
+def test_without_arguments_it_formats_every_review_but_the_template(tmp_path, monkeypatch):
+    for name in ("a.md", "family/review.md", "_template/book_template.md"):
+        path = tmp_path / "_books" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("---\nisbn: 9780306406157\n---\n")
+    template = tmp_path / "_books/_template/book_template.md"
+    template.write_text("---\n<!-- FRONT_MATTER -->\n---\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["format_isbn.py"])
+
+    main()
+
+    for name in ("a.md", "family/review.md"):
+        assert "978-0-306-40615-7" in (tmp_path / "_books" / name).read_text()
+    assert template.read_text() == "---\n<!-- FRONT_MATTER -->\n---\n"

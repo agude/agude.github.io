@@ -32,16 +32,10 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-from fetch_book_metadata import BOOK_PROPERTY_MAP
+from book_metadata import read_book_fields
 from wikidata_utils import (
     EntityCandidate,
-    extract_same_as_urls,
-    fetch_awards,
     fetch_entity,
-    get_claim_strings,
-    get_claim_time,
-    get_earliest_edition_isbn,
     print_entity_candidates,
     resolve_qid,
     search_entity,
@@ -50,6 +44,7 @@ from wikidata_utils import (
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
+from front_matter import FRONT_MATTER_ERRORS, parse_yaml_mapping, split_front_matter
 from yaml_text import yaml_scalar
 
 log = logging.getLogger(__name__)
@@ -71,45 +66,6 @@ def search_book_entity(title: str, author: str) -> list[EntityCandidate]:
 
 # Fields this script manages, in output order.
 MANAGED_FIELDS = ("wikidata_qid", "isbn", "date_published", "awards", "same_as_urls")
-
-
-def extract_front_matter_keys(front_matter: str) -> dict[str, str]:
-    """Extract top-level key: value pairs from front matter text.
-
-    Returns a dict mapping key names to their scalar string values.
-    List values and complex structures are not parsed; only presence
-    of the key matters for most uses. For scalar values we strip
-    surrounding quotes.
-    """
-    result: dict[str, str] = {}
-    # [ \t]*, not \s*: a blank value must not run on into the next line.
-    for match in re.finditer(r"^(\w+):[ \t]*(.*)$", front_matter, re.MULTILINE):
-        key = match.group(1)
-        val = match.group(2).strip()
-        # Strip quotes.
-        if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
-            val = val[1:-1]
-        result[key] = val
-    return result
-
-
-def parse_file(path: str) -> tuple[str, str, str]:
-    """Split a Jekyll file into (front_matter_text, closing_marker, body).
-
-    Returns the front matter content (between the --- markers, not including
-    the markers themselves), the closing --- line, and everything after it.
-    """
-    with Path(path).open(encoding="utf-8") as f:
-        content = f.read()
-
-    if not content.startswith("---\n"):
-        log.error("%s does not start with ---", path)
-        sys.exit(1)
-
-    end = content.index("\n---", 4)
-    front_matter = content[4 : end + 1]  # includes trailing newline
-    body = content[end + 5 :]  # skip past \n---\n
-    return front_matter, "---\n", body
 
 
 def _is_continuation(line: str) -> bool:
@@ -155,6 +111,25 @@ def _strip_field(front_matter: str, field: str) -> str:
     return "".join(lines[:start] + lines[end:])
 
 
+def replace_fields(text: str, fields: list[str], new_yaml: str) -> str:
+    """Return front matter text without `fields` and with `new_yaml` at the end.
+
+    Raises one of FRONT_MATTER_ERRORS if the result would not hold exactly the
+    old values with the new ones in place. That catches a field written in a way
+    _strip_field does not find, such as with a quoted key, and an edit that
+    would change another field.
+    """
+    kept = {key: value for key, value in parse_yaml_mapping(text).items() if key not in fields}
+    for field in fields:
+        text = _strip_field(text, field)
+    if parse_yaml_mapping(text) != kept:
+        raise ValueError(f"could not remove only these fields: {', '.join(fields)}")
+    text += new_yaml
+    if parse_yaml_mapping(text) != kept | parse_yaml_mapping(new_yaml):
+        raise ValueError("the new fields would change another field")
+    return text
+
+
 def format_field(key: str, value) -> str:
     """Format a single field as YAML text."""
     if key == "awards":
@@ -185,42 +160,15 @@ def format_field(key: str, value) -> str:
     return f"{key}: {value}"
 
 
-def fetch_metadata(qid: str) -> dict:
-    """Fetch book metadata from Wikidata, returning a dict of field values."""
-    log.debug("Fetching metadata for %s", qid)
-    entity = fetch_entity(qid)
-
-    # ISBN
-    isbn_list = get_claim_strings(entity, "P212") or get_claim_strings(entity, "P957")
-    isbn = isbn_list[0] if isbn_list else None
-    if not isbn:
-        log.info("No ISBN on work entity, querying editions...")
-        isbn = get_earliest_edition_isbn(entity)
-
-    # Publication date
-    date_published = get_claim_time(entity, "P577")
-
-    # Awards
-    awards = fetch_awards(entity)
-
-    # sameAs URLs
-    urls = extract_same_as_urls(entity, BOOK_PROPERTY_MAP)
-
-    log.debug(
-        "Fetched: isbn=%s date=%s awards=%s urls=%d",
-        isbn,
-        date_published,
-        awards,
-        len(urls) if urls else 0,
-    )
-
-    return {
-        "wikidata_qid": qid,
-        "isbn": isbn,
-        "date_published": date_published,
-        "awards": awards if awards else None,
-        "same_as_urls": urls if urls else None,
-    }
+def fetch_metadata(qid: str, fields: list[str]) -> dict:
+    """Fetch the named fields from Wikidata. The Q-ID itself needs no request."""
+    log.debug("Fetching %s for %s", ", ".join(fields), qid)
+    metadata = {"wikidata_qid": qid}
+    remote = [field for field in fields if field != "wikidata_qid"]
+    if remote:
+        metadata |= read_book_fields(fetch_entity(qid), remote)
+    log.debug("Fetched: %s", metadata)
+    return metadata
 
 
 def main() -> None:
@@ -265,15 +213,23 @@ def main() -> None:
 
     # Parse the file.
     log.debug("Parsing %s", args.file)
-    front_matter, closing, body = parse_file(args.file)
-    existing = extract_front_matter_keys(front_matter)
-    log.debug("Existing keys: %s", list(existing.keys()))
+    path = Path(args.file)
+    try:
+        parts = split_front_matter(path.read_text(encoding="utf-8"))
+        existing = parts.parse() if parts else {}
+    except FRONT_MATTER_ERRORS as error:
+        log.error("Front matter of %s is invalid; not writing: %s", args.file, error)
+        sys.exit(1)
+    if parts is None:
+        log.error("%s has no front matter", args.file)
+        sys.exit(1)
+    log.debug("Existing keys: %s", list(existing))
 
     # Resolve Q-ID: --qid flag → front matter → search by title.
     existing_qid = existing.get("wikidata_qid")
     if args.qid:
         qid = resolve_qid(args.qid)
-    elif existing_qid and existing_qid != "null":
+    elif existing_qid:
         qid = resolve_qid(existing_qid)
         log.info("Using wikidata_qid from front matter: %s", qid)
     elif only_fields:
@@ -281,31 +237,25 @@ def main() -> None:
         log.error("No explicit wikidata_qid supplied for %s", args.file)
         sys.exit(1)
     else:
-        title = existing.get("title", "")
+        title = str(existing.get("title") or "")
         if not title:
             log.error("No title in %s front matter", args.file)
             sys.exit(1)
-        author = existing.get("book_authors", "")
+        authors = existing.get("book_authors") or [""]
+        author = authors if isinstance(authors, str) else str(authors[0])
         candidates = search_book_entity(title, author)
         print_entity_candidates(candidates)
         log.error("No Q-ID selected; rerun with --qid <Q-ID> after reviewing candidates")
         sys.exit(1)
 
-    # Fetch metadata.
-    metadata = fetch_metadata(qid)
+    # Fetch only the fields that could be written.
+    scope = [field for field in MANAGED_FIELDS if only_fields is None or field in only_fields]
+    overwrite = args.force or only_fields is not None
+    candidates = [field for field in scope if overwrite or field not in existing]
+    metadata = fetch_metadata(qid, candidates) if candidates else {}
 
-    # Determine which fields to write.
-    if args.force or only_fields:
-        candidates = list(only_fields) if only_fields else list(MANAGED_FIELDS)
-        # Never overwrite existing non-null values with null.
-        fields_to_write = [f for f in candidates if metadata[f] is not None or f not in existing]
-        # Strip only the fields we're updating.
-        for field in fields_to_write:
-            if field in existing:
-                front_matter = _strip_field(front_matter, field)
-    else:
-        fields_to_write = [f for f in MANAGED_FIELDS if f not in existing]
-
+    # Never overwrite an existing value with null.
+    fields_to_write = [f for f in candidates if metadata[f] is not None or f not in existing]
     if not fields_to_write:
         log.info("All fields already present. Nothing to do.")
         return
@@ -324,23 +274,12 @@ def main() -> None:
         log.info("Skipping: no data for %s", ", ".join(empty_fields))
         return
 
-    # Ensure front matter ends with exactly one newline before we append.
-    front_matter = front_matter.rstrip("\n") + "\n"
-
-    # Assemble, validate, and write.
-    updated_front_matter = front_matter + "\n".join(new_lines) + "\n"
     try:
-        parsed = yaml.safe_load(updated_front_matter)
-    except yaml.YAMLError as error:
-        log.error("Rewritten front matter for %s does not parse; not writing: %s", args.file, error)
+        updated = replace_fields(parts.text, fields_to_write, "\n".join(new_lines) + "\n")
+    except FRONT_MATTER_ERRORS as error:
+        log.error("Cannot edit the front matter of %s safely; not writing: %s", args.file, error)
         sys.exit(1)
-    if not isinstance(parsed, dict):
-        log.error("Rewritten front matter for %s is not a mapping; not writing", args.file)
-        sys.exit(1)
-    output = "---\n" + updated_front_matter + closing + body
-
-    with Path(args.file).open("w", encoding="utf-8") as f:
-        f.write(output)
+    path.write_text(parts.with_text(updated), encoding="utf-8")
 
     # Summary.
     for field in fields_written:
@@ -354,17 +293,14 @@ def main() -> None:
             log.warning("%s: %s = %s", action, field, val)
 
     # Report skipped fields.
-    scope = set(only_fields) if only_fields else set(MANAGED_FIELDS)
-    for field in MANAGED_FIELDS:
+    for field in scope:
         if field in fields_written:
             continue
-        if field not in scope:
-            continue  # Not requested via --only.
-        if field in existing and metadata[field] is None:
-            log.info("skipped: %s (would overwrite with null)", field)
-        elif field in existing:
+        if field not in candidates:
             log.info("skipped: %s (already set)", field)
-        elif not metadata[field]:
+        elif field in existing:
+            log.info("skipped: %s (would overwrite with null)", field)
+        else:
             log.info("skipped: %s (no data from Wikidata)", field)
 
     log.warning("Updated %s", args.file)

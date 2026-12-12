@@ -19,13 +19,11 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-
 # `uv run` puts only this script's directory on sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 
 from book_index import build_title_index
-from front_matter import split_front_matter
+from front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BOOKS_DIR = REPO_ROOT / "_books"
@@ -40,13 +38,15 @@ def parse_ranked_list_with_tiers(path):
     from the nearest `# N Stars` comment above it, which YAML drops, so the
     comments are read from the lines.
     """
-    split = split_front_matter(path.read_text())
-    if split is None:
-        sys.exit("Could not parse front matter in by_rating.md")
+    try:
+        split = split_front_matter(path.read_text())
+        fields = split.parse() if split else {}
+    except FRONT_MATTER_ERRORS as error:
+        sys.exit(f"Could not parse front matter in by_rating.md: {error}")
+    if not fields:
+        sys.exit("by_rating.md has no front matter")
 
-    front, _ = split
-    parsed = yaml.safe_load(front)
-    titles = (parsed if isinstance(parsed, dict) else {}).get("ranked_list") or []
+    titles = fields.get("ranked_list") or []
     non_strings = [title for title in titles if not isinstance(title, str)]
     if non_strings:
         sys.exit(f"ranked_list entries that are not strings: {non_strings}")
@@ -55,7 +55,7 @@ def parse_ranked_list_with_tiers(path):
     current_stars = None
     in_list = False
 
-    for line in front.splitlines():
+    for line in split.text.splitlines():
         stripped = line.strip()
         if stripped.startswith("ranked_list:"):
             in_list = True
