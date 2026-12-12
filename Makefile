@@ -142,10 +142,12 @@ clean: image-build clean-coverage
 	@echo "Cleaning Jekyll build artifacts..."
 	@$(DOCKER_RUN) bundle exec jekyll clean
 
-# Clean the coverage report directory.
-clean-coverage:
+# Clean the coverage report directory. Remove it in a container: after a removal
+# on a macOS host, the next container can still see the directory, skip creating
+# it, and fail to write the report.
+clean-coverage: image-build
 	@echo "Cleaning coverage report..."
-	@rm -rf _coverage
+	@$(DOCKER_RUN) rm -rf _coverage
 
 # Keep conversion caches by mode, but always discard _site and incremental
 # metadata. The preparer fingerprints dependencies before reusing conversions.
