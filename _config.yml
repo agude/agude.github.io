@@ -210,6 +210,7 @@ exclude:
     - README.md
     - justfile
     - plan.md
+    - plans_python.md
     - _coverage
     - _scripts
     - redirect.json
