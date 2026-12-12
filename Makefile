@@ -40,8 +40,9 @@ DOCKER_RUN = docker run --rm $(DOCKER_RUN_OPTS) -v $(PWD):$(MOUNT) -w $(MOUNT) $
 # TEST names the test files to run. Unset, _bin/run_tests.rb finds them all.
 #   make test
 #   make test TEST=_tests/src/infrastructure/test_link_cache_generator.rb
-#   make test TEST="$$(find _tests/src/ui -name 'test_*.rb')"
-RUN_TESTS = $(DOCKER_RUN) bundle exec ruby _bin/run_tests.rb $(TEST)
+#   make test TEST="$(find _tests/src/ui -name 'test_*.rb')"
+# strip also turns newlines, which a recipe would split on, into spaces.
+RUN_TESTS = $(DOCKER_RUN) bundle exec ruby _bin/run_tests.rb $(strip $(TEST))
 
 # Ruby discovery defaults. A seed override lets a failing run be replayed.
 TARGET ?= html
