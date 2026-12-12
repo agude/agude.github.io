@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Assemble a book review stub from the template and CLI arguments.
 
 Reads _books/_template/book_template.md, replaces sentinel comments with
-generated values, and writes the result. After running this script, call
-update_book_metadata.py to enrich the front matter with Wikidata data.
+generated values, and writes the result. After running this script, run
+`just blog book update` to add metadata from Wikidata to the front matter.
 
 Usage:
-    uv run stub_book.py \
+    uv run --locked --project _scripts python _scripts/skills/stub_book.py \
         --title "Ubik" \
         --author "Philip K. Dick" \
         --qid Q617357
 
-    uv run stub_book.py \
+    uv run --locked --project _scripts python _scripts/skills/stub_book.py \
         --title "The Honor of the Queen" \
         --author "David Weber" \
         --series "Honor Harrington" \
@@ -32,10 +28,7 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from yaml_text import yaml_scalar
+from blog.yaml_text import yaml_scalar
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 _PROJECT_ROOT = _SCRIPT_DIR.parent.parent  # _scripts/skills/ -> project root

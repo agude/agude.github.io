@@ -172,6 +172,15 @@ doc-show object:
 
 # --- Tools ---
 
+# Paths are relative to the directory you run it from, not to the checkout.
+#
+# Run a command from the blog package, such as `just blog book --help`.
+[group('tools')]
+[no-cd]
+[no-exit-message]
+blog *args:
+    @uv run --locked --project "{{ justfile_directory() }}/_scripts" blog "$@"
+
 # List the content, metadata, and ranking scripts.
 [group('tools')]
 scripts:
@@ -180,7 +189,7 @@ scripts:
 # Rebuild the book ranking state, keeping its match history, and open the tool.
 [group('tools')]
 rank:
-    uv run _scripts/ranking/extract_book_data.py
+    {{ python }} python _scripts/ranking/extract_book_data.py
     cp _scripts/ranking/book_ranking_state.json "${DOWNLOADS:-$HOME/Downloads}/"
     @echo "In the tool, load book_ranking_state.json from ${DOWNLOADS:-$HOME/Downloads}."
     {{ if os() == "macos" { "open" } else { "xdg-open" } }} _scripts/ranking/elo_calculator.html

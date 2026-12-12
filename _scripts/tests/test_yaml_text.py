@@ -2,7 +2,8 @@
 
 import pytest
 import yaml
-from yaml_text import _needs_yaml_quoting, yaml_scalar
+
+from blog.yaml_text import _needs_yaml_quoting, yaml_scalar
 
 
 class TestYamlScalar:

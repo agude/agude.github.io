@@ -40,8 +40,6 @@ site_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 map="$scratch/_data/standard_site.json"
 checked="$scratch/.jekyll-cache/checked_site"
 
-export UV_PROJECT_ENVIRONMENT="$root/_scripts/.venv"
-
 # The copy's own scripts build and check the copy.
 build() {
   echo "=== $1"

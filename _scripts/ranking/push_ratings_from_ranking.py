@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["PyYAML"]
-# ///
 """Read the ranked_list in books/by_rating.md and update rating: in each book's front matter.
 
 Example: --dry-run
@@ -19,11 +15,9 @@ import re
 import sys
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
 from book_index import build_title_index
-from front_matter import FRONT_MATTER_ERRORS, split_front_matter
+
+from blog.front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BOOKS_DIR = REPO_ROOT / "_books"

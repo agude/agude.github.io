@@ -1,10 +1,7 @@
-# not-a-script
 """Read the YAML front matter of a Markdown file, and put edited text back.
 
-Every script that reads or rewrites front matter uses this module, so they all
-agree with Jekyll about where the block ends. CLIs outside this directory
-import it after adding it to sys.path, because `uv run` puts only the script's
-own directory on the path.
+Every tool that reads or rewrites front matter uses this module, so they all
+agree with Jekyll about where the block ends.
 """
 
 from __future__ import annotations

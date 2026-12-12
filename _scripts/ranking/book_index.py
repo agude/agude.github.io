@@ -12,10 +12,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-# `uv run` puts only the running script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import FRONT_MATTER_ERRORS, parse_front_matter
+from blog.front_matter import FRONT_MATTER_ERRORS, parse_front_matter
 
 RATING_RE = re.compile(r"^rating:\s*(\d+)", re.MULTILINE)
 

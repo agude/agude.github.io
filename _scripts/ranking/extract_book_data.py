@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["PyYAML"]
-# ///
 """Extract book data from _books/ front matter and first paragraphs.
 
 Outputs a JSON state file suitable for the ELO ranking tool. Match history
@@ -15,10 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-# `uv run` puts only this script's directory on sys.path.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-
-from front_matter import FRONT_MATTER_ERRORS, split_front_matter
+from blog.front_matter import FRONT_MATTER_ERRORS, split_front_matter
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 BOOKS_DIR = PROJECT_ROOT / "_books"

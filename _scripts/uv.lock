@@ -10,7 +10,11 @@ resolution-markers = [
 [[package]]
 name = "agude-blog-scripts"
 version = "0.0.0"
-source = { virtual = "." }
+source = { editable = "." }
+dependencies = [
+    { name = "pyyaml" },
+    { name = "requests" },
+]
 
 [package.dev-dependencies]
 browser = [
@@ -22,12 +26,14 @@ dev = [
     { name = "isbnlib" },
     { name = "mutmut" },
     { name = "pytest" },
-    { name = "pyyaml" },
-    { name = "requests" },
     { name = "ruff" },
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "pyyaml" },
+    { name = "requests" },
+]
 
 [package.metadata.requires-dev]
 browser = [{ name = "playwright", specifier = ">=1.65" }]
@@ -37,8 +43,6 @@ dev = [
     { name = "isbnlib" },
     { name = "mutmut", specifier = ">=3.8.1" },
     { name = "pytest" },
-    { name = "pyyaml" },
-    { name = "requests" },
     { name = "ruff", specifier = ">=0.16" },
 ]
 
