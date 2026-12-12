@@ -22,13 +22,12 @@ font carries its copyright and license notice in its name table.
   [GUST Font License](https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt), an
   instance of the LaTeX Project Public License 1.3c. It is reduced to the
   characters the site's math uses, has its OpenType layout features removed, and
-  is renamed. `_scripts/fonts/subset_math_font.py` builds it from the
-  unmodified font, which is available at the link above. The authors of Latin
-  Modern Math do not support this version.
+  is renamed. The unmodified font is available at the link above. The authors of
+  Latin Modern Math do not support this version.
 - "Gude Stars", embedded as a data URI in `_sass/_star_font.scss`: a modified
   version of [STIX Two Math](https://github.com/stipub/stixfonts) 2.13,
   copyright 2001–2021 The STIX Fonts Project Authors, under the
   [SIL Open Font License 1.1](https://openfontlicense.org). It is reduced to
   the black and white stars (U+2605, U+2606), has its OpenType layout and MATH
-  tables removed, and is renamed. `_scripts/fonts/subset_star_font.py` builds
-  it from the unmodified font.
+  tables removed, and is renamed. The unmodified font is available at the link
+  above.
