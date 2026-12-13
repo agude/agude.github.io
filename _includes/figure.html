@@ -7,9 +7,13 @@
 {% endif %}
 {% else %}
 <figure>
-  {% comment %} The image {% endcomment %}
+  {% comment %}
+    The image. A figure has a 40px margin on each side, so these are the widths
+    of a post's lead image (_config.yml image_derivatives) less 80px. The build
+    removes `sizes` from an image that gets no `srcset`.
+  {% endcomment %}
   <a href="{{ include | optional: 'url' }}">
-    <img src="{{ include | optional: 'url' }}" alt="{{ include | optional: 'image_alt' | default: "A figure with a caption" }}" decoding="async" />
+    <img src="{{ include | optional: 'url' }}" alt="{{ include | optional: 'image_alt' | default: "A figure with a caption" }}" decoding="async" sizes="(min-width: 82.5em) 760px, (min-width: 64em) calc(100vw - 560px), (min-width: 47.5em) 640px, (min-width: 38em) calc(100vw - 120px), calc(100vw - 112px)" />
   </a>
   {% comment %} The caption {% endcomment %}
   {% assign caption = include | optional: 'caption' %}
