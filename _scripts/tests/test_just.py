@@ -230,6 +230,20 @@ class TestWorkflow:
         # `blog` has no command that writes; see TestPublicCommands.
         assert not any("atproto" in body for body in bodies)
 
+    def test_the_monthly_link_audit_makes_a_production_build(self, checkout: Checkout) -> None:
+        workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/link-check.yml").read_text())
+        steps = workflow["jobs"]["link-check"]["steps"]
+        (build,) = [s["run"] for s in steps if s.get("run", "").startswith("just ")]
+        command = ["bash", "-e", "-c", build]
+        mode = workflow["env"]["RUBY_MODE"]
+
+        assert checkout.execute(command, "no failure", mode).returncode == 0
+        assert checkout.commands("docker") == []
+        prepare, jekyll = checkout.commands()
+        assert prepare[-2:] == ["_bin/prepare_build.rb", "production"]
+        assert jekyll[2:4] == ["jekyll", "build"]
+        assert checkout.execute(command, "jekyll build", mode).returncode != 0
+
     def test_only_the_deploy_job_can_write(self) -> None:
         writers = {
             name for name, job in self.JOBS.items() if "write" in job["permissions"].values()

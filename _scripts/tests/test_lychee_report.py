@@ -5,12 +5,17 @@ pages served by `python -m http.server`: a 200 link, a 404 link, a link to a
 closed port, and an `at://` link-tag URI.
 """
 
+import os
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 from lychee_report import main
 
 FIXTURES = Path(__file__).parent / "fixtures" / "lychee"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
@@ -99,3 +104,36 @@ def test_timeout_map_entries_count_as_errors(report, tmp_path):
     code, body, _ = report(path)
     assert code == 1
     assert "https://slow.example/" in body
+
+
+@pytest.mark.parametrize(
+    ("fixture", "exit_code", "opens_issue"),
+    [("clean.json", "0", False), ("mixed.json", "1", True), (None, "2", False)],
+)
+def test_workflow_opens_an_issue_only_for_broken_links(tmp_path, fixture, exit_code, opens_issue):
+    """Run the workflow's own commands on a report, without its issue step."""
+    workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/link-check.yml").read_text())
+    steps = {step["name"]: step for step in workflow["jobs"]["link-check"]["steps"]}
+    issue = steps["Open issue with report"]
+    (tmp_path / "_scripts").symlink_to(REPO_ROOT / "_scripts")
+    (tmp_path / "lychee").mkdir()
+    if fixture:
+        shutil.copy(FIXTURES / fixture, tmp_path / steps["Check external links"]["with"]["output"])
+    output = tmp_path / "output"
+
+    def run(script: str) -> int:
+        command = ["bash", "-e", "-o", "pipefail", "-c", script]
+        env = {**os.environ, "GITHUB_OUTPUT": str(output)}
+        return subprocess.run(command, cwd=tmp_path, env=env, check=False).returncode
+
+    # The report step succeeds, so that the steps after it can decide.
+    assert run(steps["Summarize lychee report"]["run"]) == 0
+    outputs = dict(line.split("=") for line in output.read_text().splitlines())
+    assert outputs["exit_code"] == exit_code
+    assert (outputs.get("has_errors") == "true") is opens_issue
+    assert issue["if"] == "always() && steps.report.outputs.has_errors == 'true'"
+    assert (tmp_path / issue["with"]["content-filepath"]).exists() is opens_issue
+
+    fail = steps["Fail run if links are broken or the report is unusable"]
+    assert fail["if"] == "always() && steps.report.outputs.exit_code != '0'"
+    assert run(fail["run"]) == 1
