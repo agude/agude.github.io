@@ -56,6 +56,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 from built_site import (
     EXIT_CLEAN,
@@ -79,6 +80,11 @@ MAX_USEFUL_DPR = 2
 PAGES_PER_SLOT = 2
 PAGES_PER_GROUP = 2
 IMAGES_PER_SLOT = 3
+# Browser tabs that measure images, each at its own viewport and density.
+MEASURING_TABS = 4
+# Tabs per viewport width that read the largest paint. They mostly wait for the
+# network to go idle, so all widths run at the same time.
+PAINT_TABS = 2
 
 TOLERANCE = 0.05
 SIZES_SLACK = 1.1
@@ -286,18 +292,14 @@ MEASURE_JS = (
   const slotKey = """
     + SLOT_KEY_JS
     + """;
-  const candidates = (img.getAttribute('srcset') || '').split(',').map(c => c.trim().split(/\\s+/))
-    .filter(c => c.length === 2 && c[1].endsWith('w'))
-    .map(([url, w]) => [new URL(url, location.href).href, parseInt(w, 10)]);
   return {
     slot: slotKey(img),
     src: img.getAttribute('src'),
     slot_width: img.getBoundingClientRect().width,
     sizes: img.getAttribute('sizes'),
     lazy: img.loading === 'lazy',
-    has_srcset: candidates.length > 0,
     vector: /\\.svg([?#]|$)/i.test(img.currentSrc),
-    candidates,
+    srcset: img.getAttribute('srcset') || '',
     current_src: img.currentSrc,
     // The injector sets `width` to the source file's width.
     source_width: parseInt(img.getAttribute('width'), 10) || 0,
@@ -305,6 +307,15 @@ MEASURE_JS = (
 }
 """
 )
+
+
+def parse_srcset(srcset: str) -> list[tuple[str, int]]:
+    """Return the (URL, width) of each candidate in a `srcset`.
+
+    A URL can contain commas, so it ends at whitespace, not at a comma.
+    """
+    candidates = re.findall(r"(\S+)\s+(\d+)w\s*(?:,|$)", srcset)
+    return [(url, int(width)) for url, width in candidates]
 
 
 def split_sizes(sizes: str) -> list[tuple[str, str]]:
@@ -425,7 +436,10 @@ async def file_width(page, url: str, cache: dict[str, int]) -> int:
 
 async def to_measurement(browser_page, data: dict, cache: dict[str, int], **where) -> Measurement:
     """Turn MEASURE_JS output into a Measurement, decoding the files it names."""
-    candidates = data.pop("candidates")
+    candidates = [
+        (urljoin(browser_page.url, url), width) for url, width in parse_srcset(data.pop("srcset"))
+    ]
+    data["has_srcset"] = bool(candidates)
     current_src = data.pop("current_src")
     source_width = data.pop("source_width")
     if data["vector"]:
@@ -447,59 +461,51 @@ async def to_measurement(browser_page, data: dict, cache: dict[str, int], **wher
 
 
 async def measure_page(
-    context, site: BuiltSite, page_path: str, slots: set[str], viewport: int, dpr: int, cache
+    tab, site: BuiltSite, page_path: str, slots: set[str], viewport: int, dpr: int, cache
 ):
-    """Measure the first IMAGES_PER_SLOT images of each wanted slot on a page."""
+    """Load a page in a tab, and measure the first IMAGES_PER_SLOT images of each wanted slot."""
     # Imported here so the browser-free functions load without Playwright.
     from playwright.async_api import TimeoutError as PlaywrightTimeout
 
-    page = await context.new_page()
-    try:
-        await page.goto(site.url(page_path), wait_until="load")
-        await page.add_style_tag(content=REVEAL_CSS)
-        taken: dict[str, int] = defaultdict(int)
-        results = []
-        for handle in await page.query_selector_all("img"):
-            slot = await handle.evaluate(SLOT_KEY_JS)
-            if slot not in slots or taken[slot] >= IMAGES_PER_SLOT:
-                continue
-            if not await handle.evaluate("img => img.getBoundingClientRect().width > 0"):
-                continue
-            taken[slot] += 1
-            await handle.scroll_into_view_if_needed()
-            try:
-                await page.wait_for_function(
-                    "img => img.complete && img.currentSrc !== ''", arg=handle, timeout=10_000
-                )
-            except PlaywrightTimeout as error:
-                src = await handle.get_attribute("src")
-                raise RuntimeError(
-                    f"{page_path} @ {viewport}px {dpr}x: `{slot}` {src} never loaded"
-                ) from error
-            data = await handle.evaluate(MEASURE_JS)
-            pairs = sizes_to_resolve(data.pop("sizes"), data.pop("lazy"))
-            data["declared"] = await page.evaluate(RESOLVE_SIZES_JS, pairs) if pairs else None
-            results.append(
-                await to_measurement(page, data, cache, page=page_path, viewport=viewport, dpr=dpr)
+    await tab.goto(site.url(page_path), wait_until="load")
+    await tab.add_style_tag(content=REVEAL_CSS)
+    taken: dict[str, int] = defaultdict(int)
+    results = []
+    for handle in await tab.query_selector_all("img"):
+        slot = await handle.evaluate(SLOT_KEY_JS)
+        if slot not in slots or taken[slot] >= IMAGES_PER_SLOT:
+            continue
+        if not await handle.evaluate("img => img.getBoundingClientRect().width > 0"):
+            continue
+        taken[slot] += 1
+        await handle.scroll_into_view_if_needed()
+        try:
+            await tab.wait_for_function(
+                "img => img.complete && img.currentSrc !== ''", arg=handle, timeout=10_000
             )
-        return results
-    finally:
-        await page.close()
+        except PlaywrightTimeout as error:
+            src = await handle.get_attribute("src")
+            raise RuntimeError(
+                f"{page_path} @ {viewport}px {dpr}x: `{slot}` {src} never loaded"
+            ) from error
+        data = await handle.evaluate(MEASURE_JS)
+        pairs = sizes_to_resolve(data.pop("sizes"), data.pop("lazy"))
+        data["declared"] = await tab.evaluate(RESOLVE_SIZES_JS, pairs) if pairs else None
+        results.append(
+            await to_measurement(tab, data, cache, page=page_path, viewport=viewport, dpr=dpr)
+        )
+    return results
 
 
-async def largest_paint(context, site: BuiltSite, page_path: str, viewport: int) -> LargestPaint:
-    """Load a page and return its Largest Contentful Paint element.
+async def largest_paint(tab, site: BuiltSite, page_path: str, viewport: int) -> LargestPaint:
+    """Load a page in a tab, and return its Largest Contentful Paint element.
 
     Waits for the network to go idle, not for `load`: a lazy image does not
     delay `load`, so at `load` the largest paint can still be text.
     """
-    page = await context.new_page()
-    try:
-        await page.goto(site.url(page_path), wait_until="networkidle")
-        found = await page.evaluate(LARGEST_PAINT_JS) or {"element": None, "lazy": False}
-        return LargestPaint(page=page_path, viewport=viewport, **found)
-    finally:
-        await page.close()
+    await tab.goto(site.url(page_path), wait_until="networkidle")
+    found = await tab.evaluate(LARGEST_PAINT_JS) or {"element": None, "lazy": False}
+    return LargestPaint(page=page_path, viewport=viewport, **found)
 
 
 async def measure_site(
@@ -518,23 +524,30 @@ async def measure_site(
     results: list[Measurement] = []
     paints: list[LargestPaint] = []
     file_widths: dict[str, int] = {}
-    limit = asyncio.Semaphore(4)
+    measuring = asyncio.Semaphore(MEASURING_TABS)
 
     async with open_browser(site) as new_context:
 
         async def run(viewport: int, dpr: int) -> None:
             size = {"width": viewport, "height": VIEWPORT_HEIGHT}
-            async with limit, new_context(viewport=size, device_scale_factor=dpr) as context:
+            async with measuring, new_context(viewport=size, device_scale_factor=dpr) as context:
+                tab = await context.new_page()
                 for path, slots in sorted(by_page.items()):
                     results.extend(
-                        await measure_page(context, site, path, slots, viewport, dpr, file_widths)
+                        await measure_page(tab, site, path, slots, viewport, dpr, file_widths)
                     )
 
         async def paint(viewport: int) -> None:
             size = {"width": viewport, "height": VIEWPORT_HEIGHT}
-            async with limit, new_context(viewport=size) as context:
-                for path in paint_pages:
-                    paints.append(await largest_paint(context, site, path, viewport))
+            paths = iter(paint_pages)  # The tabs share it, so each page is read once.
+            async with new_context(viewport=size) as context:
+
+                async def read_in_tab() -> None:
+                    tab = await context.new_page()
+                    for path in paths:
+                        paints.append(await largest_paint(tab, site, path, viewport))
+
+                await asyncio.gather(*(read_in_tab() for _ in range(PAINT_TABS)))
 
         await asyncio.gather(
             *(run(w, d) for w in widths for d in DPRS), *(paint(w) for w in widths)
