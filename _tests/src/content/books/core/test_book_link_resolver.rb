@@ -335,7 +335,7 @@ class TestBookLinkResolver < Minitest::Test
 
     [nil, 'not-a-date'].each do |date|
       entry['date'] = date
-      data = resolve_data_link('Unique Book', nil, nil, '2023-10-17')
+      data = Jekyll.stub(:logger, silent_logger) { resolve_data_link('Unique Book', nil, nil, '2023-10-17') }
       assert_equal [:not_found, nil], data.values_at(:status, :url)
     end
   end

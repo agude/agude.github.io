@@ -75,7 +75,8 @@ class TestBookReviewLdGenerator < Minitest::Test
   def test_book_review_omits_invalid_awards
     doc = create_minimal_data_doc
     doc.data['awards'] = 'hugo'
-    refute generate(doc).fetch('itemReviewed').key?('award')
+    result = Jekyll.stub(:logger, silent_logger) { generate(doc) }
+    refute result.fetch('itemReviewed').key?('award')
   end
 
   def test_generate_hash_book_review_minimal_data

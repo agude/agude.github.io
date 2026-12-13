@@ -380,7 +380,9 @@ class TestImageDerivativesProperties < Minitest::Test
     end
     run = lambda do
       Derivatives.stub(:imagemagick, -> { flunk 'ImageMagick must not run in this property' }) do
-        Derivatives.stub(:encode_all, encoder) { Derivatives.build(test_site) }
+        Derivatives.stub(:encode_all, encoder) do
+          Jekyll.stub(:logger, silent_logger) { Derivatives.build(test_site) }
+        end
       end
     end
 
