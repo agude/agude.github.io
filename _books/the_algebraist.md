@@ -249,3 +249,12 @@ Culture as a counterbalance. In the end, that's its main flaw. The Culture
 reins in {{ the_authors_lastname_possessive }} excess. Without the Culture's
 guardrails, there is no relief from the cruelty, and the long quest feels even
 more pointless.
+
+### Connections
+
+I was more than halfway through {{ this_book }} when I sat back and said,
+"Wait, this is {{ the_authors_lastname_possessive }} version of {{ hyperion
+}}!", or more correctly I realize now, {{ simmonss_lastname }} entire {{
+hyperion_cantos }}. It has a lot of the same elements: AI and a war with them,
+an empire strung together with wormholes, barbarians in the outer reaches of
+the solar systems.
