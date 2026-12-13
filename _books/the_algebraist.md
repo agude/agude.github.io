@@ -157,10 +157,10 @@ behind the scenes; it all really is futile.
 
 Another recurring theme in {{ the_authors_lastname_possessive }} work is
 hierarchical empires contrasted against the flat, post-scarcity socialism of
-the Culture. <!-- -->We see this in Azad's complicated, game-based government
-from {{ the_player_of_games }}, the Chelgrian castes in {{ look_to_windward
-}}, and both physically and metaphorically in the stacked shells of {{ matter
-}}. In {{ this_book }}, he sets the tiered Mercatoria system---stratified by
+the Culture. We see this in Azad's complicated, game-based government from {{
+the_player_of_games }}, the Chelgrian castes in {{ look_to_windward }}, and
+both physically and metaphorically in the stacked shells of {{ matter }}. In
+{{ this_book }}, he sets the tiered Mercatoria system---stratified by
 function, species, and religion---against the Dwellers, who run their
 civilization through a bunch of 19th-century gentlemen's clubs, with social
 standing instead of currency and wars scored by elegance. People often compare
@@ -170,8 +170,8 @@ figure out what it is, while the Dwellers are isolationist, absentee
 aristocrats.
 
 Finally, {{ the_authors_lastname }} pairs outrageous spectacle and hedonism
-with grotesque cruelty and an obsession with death.<!-- --> The Culture gives
-us the shellworld and waterfall city in {{ matter }}, the fiery fortress in {{
+with grotesque cruelty and an obsession with death. The Culture gives us the
+shellworld and waterfall city in {{ matter }}, the fiery fortress in {{
 the_player_of_games }}, and the endless party and Ximenyr's dozens of penises
 in {{ the_hydrogen_sonata }}. But it also gives us the Affront's cruelty and
 the glacial genocide in {{ excession }}, the chair in {{ use_of_weapons }},
@@ -198,11 +198,11 @@ empire strung together with wormholes, barbarians in the outer reaches of
 solar systems. But {{ the_authors_lastname }} inverts some of the pieces.
 Here, the AIs destroy the wormholes to stop the war, instead of the humans
 destroying them to trap the AIs. Instead of the AIs starting the war with a
-false flag attack, the Mercatoria does. In both, the barbarians are revealed
+false-flag attack, the Mercatoria does. In both, the barbarians are revealed
 to be the good guys, but in {{ this_book }} they're pro-AI instead of anti-AI.
 
 {{ this_book }} reminded me of a few other books. The war and strict ban on AI
-is like the Butlerian Jihad in {{ herberts_lastname }} {{ dune }}. The
+are like the Butlerian Jihad in {{ herberts_lastname }} {{ dune }}. The
 wormhole-connected empire is similar to the empires in {{ martines_lastname }}
 {{ teixcalaan }} and {{ hamiltons_lastname }} {{ commonwealth_saga }}. The
 finishing school where the children of the elite are hunted for sport reminded
