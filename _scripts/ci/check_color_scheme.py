@@ -27,7 +27,6 @@ when a page does not load with status 200.
 
 Usage:
     uv run --group browser python ci/check_color_scheme.py ../_site
-Example: ../_site
 """
 
 from __future__ import annotations

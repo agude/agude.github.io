@@ -45,7 +45,6 @@ Exit codes: 0 when every check passes, 1 when any fails, 2 on bad input.
 
 Usage:
     uv run --group browser python ci/check_image_sizes.py ../_site
-Example: ../_site
 """
 
 from __future__ import annotations

@@ -22,7 +22,9 @@ link may change, because the template and the HTML compressor decide it.
 Exit codes: 0 when only the links changed, 1 when anything else did, 2 on bad
 input.
 
-Example: before/ _site/ --map _data/standard_site.json
+Usage:
+    python3 _scripts/diagnostics/compare_publication_builds.py before/ _site/ \\
+        --map _data/standard_site.json
 """
 
 from __future__ import annotations

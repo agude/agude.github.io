@@ -119,8 +119,8 @@ checks in a separate worktree while a preview is running.
   `.claude/skills/jekyll-site-dev/references/atproto-standard-site.md`.
 - **Python tools:** `_scripts/` is a uv project with one package, `blog`, in
   `_scripts/src/blog/`. `just blog --help` lists its commands. The tools are
-  moving into it one family at a time; `just scripts` lists the rest. Import
-  from the module that owns a function, such as
+  moving into it one family at a time; recipes and CI run the rest. Import from
+  the module that owns a function, such as
   `from blog.front_matter import split_front_matter`.
 - **Tests:** `_tests/` (Mirrors `_plugins/src/` structure).
 

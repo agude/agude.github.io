@@ -1,4 +1,3 @@
-# not-a-script
 """Load pages of a built site in headless Chromium.
 
 Shared by check_image_sizes.py and check_color_scheme.py: their command-line
