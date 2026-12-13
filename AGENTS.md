@@ -113,7 +113,7 @@ checks in a separate worktree while a preview is running.
       `_data/standard_site.json` (CI-generated). See the skill reference
       `atproto-standard-site.md`.
   - `content/`: Domain logic (Books, Posts, Authors, Series, **Markdown Output**).
-- **AT Protocol publish:** `_scripts/atproto/publish.py` syncs posts and
+- **AT Protocol publish:** `_scripts/src/blog/atproto/publish.py` syncs posts and
   book reviews to `site.standard.document` records in CI (main only); the
   PDS is the state store. Operational runbook:
   `.claude/skills/jekyll-site-dev/references/atproto-standard-site.md`.

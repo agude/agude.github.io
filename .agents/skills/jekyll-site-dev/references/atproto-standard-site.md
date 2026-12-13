@@ -19,7 +19,7 @@ lexicons. It explains how the pieces connect and what to do when they change.
 
 | Piece | Where | Role |
 | --- | --- | --- |
-| Publish/validate script | `_scripts/atproto/publish.py` | `publish` syncs `_posts/` + `_books/` to `site.standard.document` records (PDS is the state store — no AT-URIs in the repo); `validate` is the credential-free CI gate; `delete-orphans` is manual cleanup; `init-publication` was one-time setup |
+| Publish/validate script | `_scripts/src/blog/atproto/publish.py` | `publish` syncs `_posts/` + `_books/` to `site.standard.document` records (PDS is the state store — no AT-URIs in the repo); `validate` is the credential-free CI gate; `delete-orphans` is manual cleanup; `init-publication` was one-time setup |
 | Well-known generator | `_plugins/src/seo/standard_site_well_known_generator.rb` | Emits `_site/.well-known/site.standard.publication` (bare AT-URI, no trailing newline) |
 | Link tags | `_includes/head.html` | `rel="site.standard.publication"` on every page; `rel="site.standard.document"` on pages with an entry in the data file |
 | Data file | `_data/standard_site.json` | URL → AT-URI map, written by the publish step in CI, gitignored; absent locally and on branches (document tags simply don't render) |
@@ -50,9 +50,9 @@ lexicons. It explains how the pieces connect and what to do when they change.
   the PDS after it was read; rerun.
 - **Delete/rename a post**: CI warns (`::warning::` annotation) about
   the orphaned record; clean up manually from `_scripts/`:
-  `uv run python atproto/publish.py delete-orphans --posts-dir ../_posts --books-dir ../_books` (add `--yes` to delete).
+  `uv run python -m blog.atproto.publish delete-orphans --posts-dir ../_posts --books-dir ../_books` (add `--yes` to delete).
 - **Local dry run** (no credentials): from `_scripts/`,
-  `uv run python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --dry-run`.
+  `uv run python -m blog.atproto.publish publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --dry-run`.
   It never logs in, even when `BSKY_*` is set. It reads the publication
   and document records through the public `getRecord` and `listRecords`
   endpoints, using the DID in `standard_site.publication_uri`. Its client

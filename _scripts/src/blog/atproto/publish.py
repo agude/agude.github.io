@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Sync blog posts and book reviews to AT Protocol via standard.site lexicons.
 
@@ -17,13 +16,13 @@ Subcommands
   init-publication Create the site.standard.publication record (one-time setup).
 
 Run from _scripts/:
-  uv run python atproto/publish.py publish \\
+  uv run python -m blog.atproto.publish publish \\
       --posts-dir ../_posts --books-dir ../_books \\
       --data-out ../_data/standard_site.json [--dry-run]
 
-  uv run python atproto/publish.py validate --posts-dir ../_posts --books-dir ../_books
+  uv run python -m blog.atproto.publish validate --posts-dir ../_posts --books-dir ../_books
 
-  uv run python atproto/publish.py init-publication
+  uv run python -m blog.atproto.publish init-publication
 """
 
 import argparse
@@ -113,7 +112,7 @@ class PublishError(Exception):
     """Fatal pipeline error; main() converts it to a message and exit 1."""
 
 
-_CONFIG_FILE = Path(__file__).parent.parent.parent / "_config.yml"
+_CONFIG_FILE = Path(__file__).parents[4] / "_config.yml"
 
 POST_FILENAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
 

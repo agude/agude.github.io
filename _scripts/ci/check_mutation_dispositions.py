@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail a mutmut run on surviving mutants that have no recorded disposition.
 
-Reads `mutmut results --all true` output, the hashes in mutmut's meta file,
+Reads `mutmut results --all true` output, the hashes in mutmut's meta files,
 and tests/mutation_dispositions.yml. Only the functions listed under
 `functions` in the dispositions file are gated. For each one, the check fails
 when:
@@ -22,7 +22,7 @@ missing or malformed.
 
 Usage:
     mutmut results --all true | python3 ci/check_mutation_dispositions.py \
-        --meta mutants/atproto/publish.py.meta \
+        --mutated-source mutants/src \
         --dispositions tests/mutation_dispositions.yml
 """
 
@@ -47,10 +47,11 @@ NOT_CHECKED = "not checked"
 TIMEOUT = "timeout"
 DISPOSITIONS = ("equivalent", "out_of_scope")
 
-# `    atproto.publish.x_sync_documents__mutmut_4: survived`
+# `    blog.atproto.publish.x_sync_documents__mutmut_4: survived`
 RESULT_LINE = re.compile(r"^\s*(?P<name>\S+__mutmut_\d+): (?P<status>.+?)\s*$")
-# `atproto.publish.x_sync_documents__mutmut_4` -> `x_sync_documents`
-FUNCTION_OF = re.compile(r"^(?:.*\.)?(?P<function>[^.]+)__mutmut_\d+$")
+# `blog.atproto.publish.x_sync_documents__mutmut_4`
+#     -> `blog.atproto.publish.x_sync_documents`
+FUNCTION_OF = re.compile(r"^(?P<function>\S+\.[^.]+)__mutmut_\d+$")
 
 
 class UnusableInput(Exception):
@@ -83,7 +84,7 @@ def function_of(mutant: str) -> str:
 
 
 def load_dispositions(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
-    """Return (gated function -> recorded hash, mutant -> entry)."""
+    """Return (gated `module.function` -> recorded hash, mutant -> entry)."""
     try:
         data = yaml.safe_load(path.read_text())
     except (OSError, yaml.YAMLError) as error:
@@ -111,12 +112,17 @@ def load_dispositions(path: Path) -> tuple[dict[str, str], dict[str, dict]]:
     return {str(k): str(v) for k, v in functions.items()}, entries
 
 
-def load_hashes(path: Path) -> dict[str, str]:
-    try:
-        meta = json.loads(path.read_text())
-        return dict(meta["hash_by_function_name"])
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        raise UnusableInput(f"cannot read function hashes from {path}: {error}") from error
+def load_hashes(mutated_source: Path, modules: set[str]) -> dict[str, str]:
+    """Map each `module.function` to its source hash, from each module's meta file."""
+    hashes = {}
+    for module in sorted(modules):
+        path = mutated_source / (module.replace(".", "/") + ".py.meta")
+        try:
+            by_name = json.loads(path.read_text())["hash_by_function_name"]
+            hashes.update({f"{module}.{name}": value for name, value in by_name.items()})
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise UnusableInput(f"cannot read function hashes from {path}: {error}") from error
+    return hashes
 
 
 def check(
@@ -176,7 +182,9 @@ def _number(mutant: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--results", type=Path, help="mutmut results output (default: stdin)")
-    parser.add_argument("--meta", type=Path, required=True, help="mutmut .meta file")
+    parser.add_argument(
+        "--mutated-source", type=Path, required=True, help="mutmut's copy of the source root"
+    )
     parser.add_argument("--dispositions", type=Path, required=True, help="dispositions YAML")
     args = parser.parse_args(argv)
 
@@ -184,7 +192,8 @@ def main(argv: list[str] | None = None) -> int:
         text = args.results.read_text() if args.results else sys.stdin.read()
         statuses = parse_results(text)
         functions, entries = load_dispositions(args.dispositions)
-        hashes = load_hashes(args.meta)
+        names = {*functions, *map(function_of, statuses)}
+        hashes = load_hashes(args.mutated_source, {name.rpartition(".")[0] for name in names})
         report = check(statuses, hashes, functions, entries)
     except (OSError, UnusableInput) as error:
         print(f"mutation dispositions: {error}", file=sys.stderr)

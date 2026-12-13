@@ -20,8 +20,9 @@ dev = [
     "ruff>=0.16",
     "fonttools[woff]>=4.50",
     "hypothesis>=6.170.15",
-    "mutmut>=3.8.1",
 ]
+# `just test-mutations-python`. It runs the publisher tests, so it needs `dev`.
+mutation = [{ include-group = "dev" }, "mutmut>=3.8.1"]
 # Headless Chromium for ci/check_image_sizes.py and ci/check_color_scheme.py;
 # kept out of `dev` so script tests and lint do not download a browser.
 browser = ["playwright>=1.65"]
@@ -63,16 +64,16 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "diagnostics", "atproto", "ci"]
+pythonpath = ["diagnostics", "ci"]
 
 # Mutation testing for the AT Protocol publisher (`just test-mutations-python`).
 # Only the two publish test files select tests; the quick Hypothesis profile is
 # set by _bin/test_mutations_python.sh.
 [tool.mutmut]
-source_paths = ["atproto"]
-# mutmut takes the project's own src/ off sys.path, so publish.py imports the
-# blog package from this copy. Its modules have their own tests.
-also_copy = ["src"]
+# mutmut copies the package to mutants/src and takes the project's own src/ off
+# sys.path, so the tests import the copy. Only the publisher is mutated.
+source_paths = ["src"]
+only_mutate = ["src/blog/atproto/*"]
 # No mutants on lines that only pass CLI help text (see _dispatch): wording
 # is not a contract, and each line would otherwise yield several survivors.
 do_not_mutate_patterns = ['^\s*(help|description)=']

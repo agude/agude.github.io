@@ -1,5 +1,5 @@
 """
-Model-based property tests for atproto/publish.py sync_documents.
+Model-based property tests for blog.atproto.publish.sync_documents.
 
 Hypothesis drives random sequences of local edits, remote edits, syncs,
 dry runs, and injected PDS failures against an in-memory fake PDS.
@@ -43,7 +43,7 @@ from test_atproto_publish import (
     MockResponse,
 )
 
-from atproto.publish import MANAGED_FIELDS, AtprotoClient, PublishError, sync_documents
+from blog.atproto.publish import MANAGED_FIELDS, AtprotoClient, PublishError, sync_documents
 
 # ---------------------------------------------------------------------------
 # Profiles

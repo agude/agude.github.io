@@ -14,7 +14,7 @@
 # Main-only steps in the build job (gated on github.ref == refs/heads/main),
 # ordered so PDS records — an external, not-automatically-reversible
 # system — are only written after ALL site gates pass:
-#   4. `atproto/publish.py publish` — syncs _posts/ and _books/ (and the
+#   4. `blog.atproto.publish publish` — syncs _posts/ and _books/ (and the
 #      publication record from _config.yml) to the PDS and writes _data/standard_site.json. Requires the BSKY_APP_PASSWORD
 #      repo secret and a non-empty standard_site.publication_uri (an empty
 #      value is a hard failure — repo rule 5).
@@ -237,7 +237,7 @@ jobs:
       - name: Publish standard.site records
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true' && inputs.skip_publish != true
         working-directory: _scripts
-        run: uv run --locked python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --site-time "${{ steps.build-time.outputs.value }}"
+        run: uv run --locked python -m blog.atproto.publish publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --site-time "${{ steps.build-time.outputs.value }}"
         env:
           BSKY_HANDLE: alexgude.com
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}

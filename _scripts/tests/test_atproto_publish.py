@@ -1,4 +1,4 @@
-"""Tests for atproto/publish.py — all HTTP calls are mocked; no network access."""
+"""Tests for blog.atproto.publish — all HTTP calls are mocked; no network access."""
 
 import argparse
 import json
@@ -14,8 +14,8 @@ import pytest
 import requests
 import yaml
 
-from atproto import publish
-from atproto.publish import (
+from blog.atproto import publish
+from blog.atproto.publish import (
     AtprotoClient,
     _can_derive_date,
     _extract_rkey,
@@ -3328,7 +3328,7 @@ class TestWorkflowPublish:
         phases = []
         for step in steps:
             for line in step.get("run", "").splitlines():
-                if not line.startswith("just ") and "atproto/publish.py" not in line:
+                if not line.startswith("just ") and "blog.atproto.publish" not in line:
                     continue
                 args = shlex.split(line)
                 phases.append(args[1] if args[0] == "just" else "publish")

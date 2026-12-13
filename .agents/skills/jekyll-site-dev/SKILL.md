@@ -5,7 +5,7 @@ description: >
   plugins in _plugins/, writing or editing content in _posts/ or _books/,
   working with the markdown output pipeline, book families, build validators,
   CI/CD configuration, the AT Protocol / standard.site / Bluesky publishing
-  pipeline (_scripts/atproto/), or content authoring conventions (excerpts,
+  pipeline (_scripts/src/blog/atproto/), or content authoring conventions (excerpts,
   Liquid tags, linking).
 ---
 
@@ -84,7 +84,7 @@ The skill-doc tests keep these pointers current:
   - `seo/` contains JSON-LD, SEO metadata, and standard.site output.
 - `_tests/` mirrors `_plugins/src/` for plugin tests. `_tests/bin/` mirrors
   `_bin/` for CI-gate tests.
-- `_scripts/atproto/` contains the AT Protocol publishing tools.
+- `_scripts/src/blog/atproto/` contains the AT Protocol publishing tools.
 
 The link cache is built by `LinkCacheGenerator` and stored in
 `site.data['link_cache']`. Resolvers use it for O(1) lookups of books and
@@ -232,7 +232,7 @@ matches the change:
 - [AT Protocol / standard.site](references/atproto-standard-site.md) —
   domain-as-handle DNS wiring, the publish script, the well-known generator,
   link tags, CI flow, and operational procedures for orphaned records,
-  outages, and secret rotation. Required for `_scripts/atproto/`, the
+  outages, and secret rotation. Required for `_scripts/src/blog/atproto/`, the
   standard.site plugin, or publish steps in CI.
 
 ## Content and plugin rules

@@ -24,6 +24,12 @@ browser = [
 dev = [
     { name = "fonttools", extra = ["woff"] },
     { name = "hypothesis" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+mutation = [
+    { name = "fonttools", extra = ["woff"] },
+    { name = "hypothesis" },
     { name = "mutmut" },
     { name = "pytest" },
     { name = "ruff" },
@@ -39,6 +45,12 @@ requires-dist = [
 [package.metadata.requires-dev]
 browser = [{ name = "playwright", specifier = ">=1.65" }]
 dev = [
+    { name = "fonttools", extras = ["woff"], specifier = ">=4.50" },
+    { name = "hypothesis", specifier = ">=6.170.15" },
+    { name = "pytest" },
+    { name = "ruff", specifier = ">=0.16" },
+]
+mutation = [
     { name = "fonttools", extras = ["woff"], specifier = ">=4.50" },
     { name = "hypothesis", specifier = ">=6.170.15" },
     { name = "mutmut", specifier = ">=3.8.1" },
