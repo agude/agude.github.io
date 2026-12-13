@@ -230,4 +230,11 @@ serve a completely different roles: the Minds actively steer, ensuring that
 actions have some purpose even if we can't figure out what it is, while the
 Dwellers are isolationist, absentee aristocrats.
 
-
+Finally, {{ the_authors_lastname }} always pairs outrageous spectacle and
+hedonism with grotesque cruelty and an obsession with death. The Culture the
+shellworld and waterfall temple in {{ matter }}, the fiery fortress in {{
+the_player_of_games }}, and the endless party and Ximenyr's 48 penises in {{
+the_hydrogen_sonata }}. But also the Affront's cruelty and the glacial
+genocide in {{ excession }}, the chair in {{ use_of_weapons }}, the hells in
+{{ surface_detail }}, and Horza being drowned in excrement and having his
+fingers chewed off in {{ consider_phlebas }}.
