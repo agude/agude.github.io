@@ -13,6 +13,7 @@ from check_image_sizes import (
     VARIABLES_SCSS,
     LargestPaint,
     Measurement,
+    parse_srcset,
     problems,
     report,
     sample_pages,
@@ -90,6 +91,28 @@ def test_wrong_descriptor_fails():
     mismatch = "/d/one.png is 1w, srcset says 600w"
     [problem] = problems(measure(mismatches=(mismatch,)))
     assert mismatch in problem
+
+
+# --- parse_srcset ---
+
+
+@pytest.mark.parametrize(
+    ("srcset", "candidates"),
+    [
+        ("", []),
+        ("/a-300.webp 300w, /a-600.webp 600w", [("/a-300.webp", 300), ("/a-600.webp", 600)]),
+        (
+            "/desk,_smoking,_2.webp 300w, /b,c.jpg 600w",
+            [("/desk,_smoking,_2.webp", 300), ("/b,c.jpg", 600)],
+        ),
+        ("/a.webp 300w,/b.webp 600w", [("/a.webp", 300), ("/b.webp", 600)]),
+        ("\n /a.webp  300w ,\n /b.webp 600w\n", [("/a.webp", 300), ("/b.webp", 600)]),
+        # Not a width, so not a candidate that this check measures.
+        ("/a.webp 1x, /b.webp 2x", []),
+    ],
+)
+def test_parse_srcset(srcset, candidates):
+    assert parse_srcset(srcset) == candidates
 
 
 # --- report ---

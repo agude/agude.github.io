@@ -56,6 +56,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin
 
 from built_site import (
     EXIT_CLEAN,
@@ -286,18 +287,14 @@ MEASURE_JS = (
   const slotKey = """
     + SLOT_KEY_JS
     + """;
-  const candidates = (img.getAttribute('srcset') || '').split(',').map(c => c.trim().split(/\\s+/))
-    .filter(c => c.length === 2 && c[1].endsWith('w'))
-    .map(([url, w]) => [new URL(url, location.href).href, parseInt(w, 10)]);
   return {
     slot: slotKey(img),
     src: img.getAttribute('src'),
     slot_width: img.getBoundingClientRect().width,
     sizes: img.getAttribute('sizes'),
     lazy: img.loading === 'lazy',
-    has_srcset: candidates.length > 0,
     vector: /\\.svg([?#]|$)/i.test(img.currentSrc),
-    candidates,
+    srcset: img.getAttribute('srcset') || '',
     current_src: img.currentSrc,
     // The injector sets `width` to the source file's width.
     source_width: parseInt(img.getAttribute('width'), 10) || 0,
@@ -305,6 +302,15 @@ MEASURE_JS = (
 }
 """
 )
+
+
+def parse_srcset(srcset: str) -> list[tuple[str, int]]:
+    """Return the (URL, width) of each candidate in a `srcset`.
+
+    A URL can contain commas, so it ends at whitespace, not at a comma.
+    """
+    candidates = re.findall(r"(\S+)\s+(\d+)w\s*(?:,|$)", srcset)
+    return [(url, int(width)) for url, width in candidates]
 
 
 def split_sizes(sizes: str) -> list[tuple[str, str]]:
@@ -425,7 +431,10 @@ async def file_width(page, url: str, cache: dict[str, int]) -> int:
 
 async def to_measurement(browser_page, data: dict, cache: dict[str, int], **where) -> Measurement:
     """Turn MEASURE_JS output into a Measurement, decoding the files it names."""
-    candidates = data.pop("candidates")
+    candidates = [
+        (urljoin(browser_page.url, url), width) for url, width in parse_srcset(data.pop("srcset"))
+    ]
+    data["has_srcset"] = bool(candidates)
     current_src = data.pop("current_src")
     source_width = data.pop("source_width")
     if data["vector"]:
