@@ -48,7 +48,8 @@ These rules are not in the recipe list:
   `_scripts/tests/mutation_dispositions.yml` (the publisher). Their headers
   explain the entries and what fails a run.
 - **Refactors:** `just golden <ref>` must show no difference from `<ref>` when
-  the published site should not change.
+  the published site should not change. When the output differs, it prints the
+  path of a word diff under `/tmp`.
 - **Expected build warnings:** `RENDER_AUTHOR_LINK_FAILURE` ("Nonexistent
   Author") and the undefined unit `XYZ` come from `test.md`, which exercises
   failure paths on purpose.
@@ -118,8 +119,8 @@ checks in a separate worktree while a preview is running.
   `.claude/skills/jekyll-site-dev/references/atproto-standard-site.md`.
 - **Python tools:** `_scripts/` is a uv project with one package, `blog`, in
   `_scripts/src/blog/`. `just blog --help` lists its commands. The tools are
-  moving into it one family at a time; `just scripts` lists the rest. Import
-  from the module that owns a function, such as
+  moving into it one family at a time; recipes and CI run the rest. Import from
+  the module that owns a function, such as
   `from blog.front_matter import split_front_matter`.
 - **Tests:** `_tests/` (Mirrors `_plugins/src/` structure).
 

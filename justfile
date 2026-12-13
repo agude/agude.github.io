@@ -155,11 +155,6 @@ test-mutations suite *options:
 test-mutations-python *glob:
     _bin/test_mutations_python.sh "$@"
 
-# List every line in _plugins/ that raises.
-[group('code')]
-raise-sites:
-    {{ ruby }} ruby _tests/support/raise_sites.rb
-
 # List code objects that carry a documentation tag, or match a YARD query.
 [group('code')]
 doc-index *query:
@@ -180,11 +175,6 @@ doc-show object:
 [no-exit-message]
 blog *args:
     @uv run --locked --project "{{ justfile_directory() }}/_scripts" blog "$@"
-
-# List the Python scripts that are not yet `just blog` commands.
-[group('tools')]
-scripts:
-    @uv run _scripts/list_scripts.py
 
 # Compare a new book with the ranked list to find its position.
 [group('tools')]

@@ -14,7 +14,6 @@ the report is missing or unreadable (for example, Lychee crashed).
 
 Usage:
     python3 _scripts/ci/lychee_report.py lychee/out.json lychee/issue.md
-Example: lychee/out.json lychee/issue.md
 """
 
 from __future__ import annotations
