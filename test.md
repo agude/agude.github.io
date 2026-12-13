@@ -431,7 +431,7 @@ date: "%Y" | minus: 2015 }}.
   </div>
 </div>
 
-<div class="floating-book-cover">
+<div class="book-cover-float-container">
   <img class="book-cover-lead"
     src="/books/covers/a_fire_upon_the_deep.jpg"
     alt="Book cover of Test Book Title."
