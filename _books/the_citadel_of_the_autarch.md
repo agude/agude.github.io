@@ -29,9 +29,9 @@ war against the Ascians and assumes the role of Autarch.
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 
-{% capture ursula %}{% author_link "Ursula K. Le Guin" %}{% endcapture %}
-{% capture neil %}{% author_link "Neil Gaiman" %}{% endcapture %}
-{% capture melville %}{% author_link "Herman Melville" %}{% endcapture %}
+{% capture le_guin %}{% author_link "Ursula K. Le Guin" %}{% endcapture %}
+{% capture gaiman %}{% author_link "Neil Gaiman" %}{% endcapture %}
+{% capture melville %}{% author_link "Herman Melville" link_text="Melville" %}{% endcapture %}
 
 {{ this_book }} is the final book in the original series, and halfway through
 I was worried {{ the_authors_lastname }} wouldn't be able to wrap it up
@@ -48,21 +48,35 @@ Balanders's ever increasing size and exit from the narrative into the water
 hints he is on the way to becoming one.
 
 Overall I enjoyed The Book of the New Sun, although I don't rate it as highly
-as {{ ursula }}[^melville] or {{ neil }}[^best] do. The interplay of writing
-and setting worked really well, and the stories have lingered in my mind even
-after finishing. I hear the sequel, {{ urth_new_sun }}, answers more questions
-in a different style. I look forward to reading it.
+as {{ le_guin }}[^melville] or {{ gaiman }}[^best] do. The interplay of
+writing and setting worked really well, and the stories have lingered in my
+mind even after finishing. I hear the sequel, {{ urth_new_sun }}, answers more
+questions in a different style. I look forward to reading it.
 
 [^melville]:
-    "{{ the_authors_lastname }} is our {{ melville }}." --- {{ ursula }}, on
-    the Tor 1987 Hardback of {{ urth_new_sun }}
+    {% citedquote
+      author_first="Ursula K."
+      author_last="Le Guin"
+      work_title="Jacket blurb"
+      container_title="The Urth of the New Sun"
+      edition="Hardcover"
+      publisher="Tor"
+      date="1987"
+    %}
+    {{ the_authors_lastname }} is our {{ melville }}.
+    {% endcitedquote %}
 
 [^best]:
-    "Years later, [Michael Dirda][dirda] of the Washington Post would call it
-    [referring to {{ shadow_torturer }}] 'The greatest fantasy novel written
-    by an American,' and he would be right." --- {{ neil }}, [_Gene Wolfe by
-    Neil Gaiman_][guardian], The Guardian, <time
-    datetime="2011-05-13">2011-05-13</time>
-
-[dirda]: https://en.wikipedia.org/wiki/Michael_Dirda
-[guardian]: https://www.theguardian.com/books/2011/may/13/gene-wolfe-hero-neil-gaiman-sf
+    {% citedquote
+      author_first="Neil"
+      author_last="Gaiman"
+      work_title="Gene Wolfe by Neil Gaiman"
+      container_title="The Guardian"
+      date="2011-05-13"
+      url="https://www.theguardian.com/books/2011/may/13/gene-wolfe-hero-neil-gaiman-sf"
+    %}
+    Years later, [Michael Dirda](https://en.wikipedia.org/wiki/Michael_Dirda)
+    of the Washington Post would call it [referring to {{ shadow_torturer }}]
+    'The greatest fantasy novel written by an American,' and he would be
+    right.
+    {% endcitedquote %}
