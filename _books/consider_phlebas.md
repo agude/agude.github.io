@@ -18,15 +18,15 @@ same_as_urls:
 ---
 
 I've been meaning to read {% author_link page.book_authors link=false
-link_text="Banks" possessive %} {% series_text page.series link=false %} for
-more than two decades, so I was excited to finally get started. Unfortunately,
-{% book_link page.title %} was not a great introduction.
+possessive %} {% series_text page.series link=false %} for more than two
+decades, so I was excited to finally get started. Unfortunately, {% book_link
+page.title %} was not a great introduction.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
-
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
+
 {% capture c2 %}{% book_link "The Player of Games" %}{% endcapture %}
 
 The book is considered a "space opera", and there are some hints at

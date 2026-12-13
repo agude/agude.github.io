@@ -32,6 +32,7 @@ ranked_list:
   - There Is No Antimemetics Division
   # 4 Stars
   - A Memory Called Empire
+  - The Algebraist
   - Artificial Condition
   - Network Effect
   - The Tainted Cup
