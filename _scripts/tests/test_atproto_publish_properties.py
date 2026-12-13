@@ -2,8 +2,9 @@
 Model-based property tests for atproto/publish.py sync_documents.
 
 Hypothesis drives random sequences of local edits, remote edits, syncs,
-dry runs, and injected PDS write failures against an in-memory fake PDS.
+dry runs, and injected PDS failures against an in-memory fake PDS.
 After every step the fake's state is compared with a plain-Python model.
+The examples at the end drive the same machine through fixed sequences.
 
 Profiles (selected with ATPROTO_HYPOTHESIS_PROFILE):
   quick      default; 100 examples, derandomized so runs are reproducible
@@ -26,7 +27,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from hypothesis import event, settings
+import requests
+from hypothesis import currently_in_test_context, event, settings
 from hypothesis import strategies as st
 from hypothesis.stateful import (
     RuleBasedStateMachine,
@@ -102,11 +104,16 @@ INTERACTIONS = [
     "failure at later write",
     "recovery after failure",
     "dry run",
+    "publication update",
+    "unusable remote refused",
 ]
 COUNTS: Counter[str] = Counter()
 
 
 def _count(label: str) -> None:
+    # The fixed sequences call the rules directly, outside Hypothesis.
+    if not currently_in_test_context():
+        return
     event(label)
     COUNTS[label] += 1
 
@@ -146,7 +153,14 @@ class FakePds:
     logged as attempts, including a write the fake fails on purpose.
     """
 
+    # Faults. Each stays on until it is reset.
+    fail_last_page = False  # the last listRecords page returns an error
+    without_cid: str | None = None  # the path, or PUB_URI, returned without a cid
+    lose_create_response = False  # createRecord succeeds, then the connection drops
+    edited_during_sync: str | None = None  # a path another client edits before our write
+
     def __init__(self) -> None:
+        self.publication = copy.deepcopy(PUB_RECORD_RESPONSE)
         self.records: dict[str, dict[str, Any]] = {}  # rkey -> {collection, value, cid}
         self.log: list[tuple[str, str]] = []  # (kind, path) per write attempt
         self._fail_at: int | None = None
@@ -217,8 +231,12 @@ class FakePds:
         }
         return rkey
 
-    def snapshot(self) -> dict[str, Any]:
-        return copy.deepcopy(self.records)
+    def edit_publication(self, name: str) -> None:
+        self.publication["value"]["name"] = name
+        self.publication["cid"] = self._new_cid()
+
+    def snapshot(self) -> Any:
+        return copy.deepcopy((self.publication, self.records))
 
     # -- transport ------------------------------------------------------
 
@@ -249,14 +267,21 @@ class FakePds:
                 "value": copy.deepcopy(record),
                 "cid": self._new_cid(),
             }
+            if self.lose_create_response:
+                raise requests.ConnectionError("connection dropped after the write")
             return MockResponse({"uri": f"at://{DID}/{json['collection']}/{rkey}"})
 
         if url.endswith("com.atproto.repo.putRecord"):
             record = json["record"]
-            self.log.append(("update", record["path"]))
+            is_publication = json["collection"] == "site.standard.publication"
+            self.log.append(
+                ("publication", PUB_URI) if is_publication else ("update", record["path"])
+            )
             if self._fail_now():
                 return MockResponse({"error": "InternalServerError"}, 500)
-            entry = self.records[json["rkey"]]
+            if not is_publication and record["path"] == self.edited_during_sync:
+                self.add_remote_field(record["path"], "comments", "added during the sync")
+            entry = self.publication if is_publication else self.records[json["rkey"]]
             if json.get("swapRecord") != entry["cid"]:
                 return MockResponse({"error": "InvalidSwap"}, 400)
             entry["value"] = copy.deepcopy(record)
@@ -275,7 +300,10 @@ class FakePds:
         assert params is not None
         if url.endswith("com.atproto.repo.getRecord"):
             if params["collection"] == "site.standard.publication":
-                return MockResponse(PUB_RECORD_RESPONSE)
+                found = copy.deepcopy(self.publication)
+                if self.without_cid == PUB_URI:
+                    del found["cid"]
+                return MockResponse(found)
             entry = self.records.get(params["rkey"])
             if entry is None:
                 return MockResponse({"error": "RecordNotFound"}, 400)
@@ -289,6 +317,9 @@ class FakePds:
             ]
             start = int(params.get("cursor") or 0)
             page = items[start : start + PAGE_SIZE]
+            is_last = start + PAGE_SIZE >= len(items)
+            if is_last and self.fail_last_page:
+                return MockResponse({"error": "InvalidRequest"}, 400)
             data: dict[str, Any] = {
                 "records": [
                     {
@@ -299,7 +330,10 @@ class FakePds:
                     for rkey, e in page
                 ]
             }
-            if start + PAGE_SIZE < len(items):
+            for listed in data["records"]:
+                if listed["value"].get("path") == self.without_cid:
+                    del listed["cid"]
+            if not is_last:
                 data["cursor"] = str(start + PAGE_SIZE)
             return MockResponse(data)
 
@@ -315,7 +349,8 @@ class PublishSyncMachine(RuleBasedStateMachine):
     """
     Model: self.files (path -> title on disk), self.remote (path -> expected
     remote record without updatedAt), self.foreign (rkey -> record of another
-    publication), and the data file bytes. The expected write log for a sync
+    publication), whether the publication record differs from the config, and
+    the data file bytes. The expected write log for a sync
     is derived from the model, not from the SUT.
     """
 
@@ -336,6 +371,7 @@ class PublishSyncMachine(RuleBasedStateMachine):
         self.files: dict[str, str] = {}
         self.remote: dict[str, dict[str, Any]] = {}
         self.foreign: dict[str, dict[str, Any]] = {}
+        self.publication_drifted = False
         self.pending_recovery = False
 
     def teardown(self) -> None:
@@ -360,7 +396,9 @@ class PublishSyncMachine(RuleBasedStateMachine):
     # -- model ----------------------------------------------------------
 
     def _expected_writes(self) -> list[tuple[str, str]]:
-        writes = []
+        if not self.files:
+            return []  # An empty corpus is refused, so nothing is due.
+        writes = [("publication", PUB_URI)] if self.publication_drifted else []
         for path in WRITE_ORDER:
             if path not in self.files:
                 continue
@@ -372,6 +410,9 @@ class PublishSyncMachine(RuleBasedStateMachine):
         return writes
 
     def _apply(self, kind: str, path: str) -> None:
+        if kind == "publication":
+            self.publication_drifted = False
+            return
         want = expected_record(path, self.files[path])
         if kind == "create":
             self.remote[path] = want
@@ -399,6 +440,8 @@ class PublishSyncMachine(RuleBasedStateMachine):
                         f"remote-only field {name} lost on {path}"
                     )
         assert self.fake.foreign() == self.foreign, "record from another publication changed"
+        matches_config = self.fake.publication["value"] == PUB_RECORD_RESPONSE["value"]
+        assert matches_config != self.publication_drifted, "publication diverged from the model"
 
     def _check_summary(self, out: str, writes: list[tuple[str, str]]) -> None:
         m = re.search(
@@ -431,6 +474,64 @@ class PublishSyncMachine(RuleBasedStateMachine):
                 dry_run=dry_run,
             )
         return out.getvalue(), err.getvalue()
+
+    def _check_preview(self, client: AtprotoClient) -> None:
+        """A preview names every action a sync would take now, and takes none."""
+        expected = self._expected_writes()
+        records_before = self.fake.snapshot()
+        data_before = self._data_bytes()
+
+        self.fake.begin_sync()
+        out, err = self._run_sync(client, dry_run=True)
+
+        assert self.fake.log == [], "dry run wrote to the PDS"
+        assert self.fake.snapshot() == records_before, "dry run changed the fake store"
+        assert self._data_bytes() == data_before, "dry run changed the data file"
+        planned = re.findall(r"Would (create|update):? (publication|/\S+)", out)
+        assert planned == [
+            ("update", "publication") if kind == "publication" else (kind, path)
+            for kind, path in expected
+        ]
+        links = re.search(r"Would write (\d+) ", out)
+        assert links, f"no link count in output: {out!r}"
+        assert int(links[1]) == len(self.files), "preview miscounted the document links"
+        for path in self._orphans():
+            assert path in err, "preview did not warn about an orphan"
+        self._check_summary(out, expected)
+
+    def _faults(self) -> list[str]:
+        """The ways the remote can be unusable for the sync that is due now."""
+        faults = ["failed last page"]
+        if self.remote:
+            faults.append("duplicate on the last page")
+        return faults + [
+            f"no cid for {path}" for kind, path in self._expected_writes() if kind != "create"
+        ]
+
+    def _check_unusable_remote_refused(self, fault: str, client: AtprotoClient, dry_run: bool):
+        """A remote that cannot be synced is refused before any record is written."""
+        duplicate = None
+        if fault == "failed last page":
+            self.fake.fail_last_page = True
+        elif fault == "duplicate on the last page":
+            path = max(self.remote)
+            duplicate = self.fake.add_foreign(self.fake.documents()[path])
+        else:
+            self.fake.without_cid = fault.removeprefix("no cid for ")
+        records_before = self.fake.snapshot()
+        data_before = self._data_bytes()
+
+        self.fake.begin_sync()
+        with pytest.raises(PublishError):
+            self._run_sync(client, dry_run=dry_run)
+
+        assert self.fake.log == [], f"wrote before finding: {fault}"
+        assert self.fake.snapshot() == records_before
+        assert self._data_bytes() == data_before, "data file changed on a refused sync"
+        self.fake.fail_last_page = False
+        self.fake.without_cid = None
+        if duplicate:
+            del self.fake.records[duplicate]
 
     # -- local operations -----------------------------------------------
 
@@ -477,6 +578,11 @@ class PublishSyncMachine(RuleBasedStateMachine):
         }
         self.foreign[self.fake.add_foreign(value)] = value
 
+    @rule(name=st.sampled_from(["Old Name", PUB_RECORD_RESPONSE["value"]["name"]]))
+    def edit_publication(self, name: str) -> None:
+        self.fake.edit_publication(name)
+        self.publication_drifted = name != PUB_RECORD_RESPONSE["value"]["name"]
+
     # -- sync -----------------------------------------------------------
 
     def _check_empty_corpus_refused(self, client: AtprotoClient, dry_run: bool) -> None:
@@ -519,6 +625,8 @@ class PublishSyncMachine(RuleBasedStateMachine):
             assert f"orphan remote record (no matching local post): {path}" in err
         self._check_data_file()
 
+        if ("publication", PUB_URI) in expected:
+            _count("publication update")
         if has_remote_only_update:
             _count("update with remote-only field")
         if not expected and self.files:
@@ -548,24 +656,20 @@ class PublishSyncMachine(RuleBasedStateMachine):
         self.pending_recovery = True
         _count("failure at write 1" if k == 1 else "failure at later write")
 
-    @rule(data=st.data())
-    def dry_run(self, data) -> None:
-        expected = self._expected_writes()
-        use_read_only = data.draw(st.booleans(), label="read-only client")
+    @precondition(lambda self: bool(self.files))
+    @rule(data=st.data(), dry_run=st.booleans())
+    def sync_with_unusable_remote(self, data, dry_run: bool) -> None:
+        fault = data.draw(st.sampled_from(self._faults()), label="fault")
+        self._check_unusable_remote_refused(fault, self.client, dry_run)
+        _count("unusable remote refused")
+
+    @rule(use_read_only=st.booleans())
+    def dry_run(self, use_read_only: bool) -> None:
         client = self.read_only_client if use_read_only else self.client
         if not self.files:
             self._check_empty_corpus_refused(client, dry_run=True)
             return
-        records_before = self.fake.snapshot()
-        data_before = self._data_bytes()
-
-        self.fake.begin_sync()
-        out, _ = self._run_sync(client, dry_run=True)
-
-        assert self.fake.log == [], "dry run wrote to the PDS"
-        assert self.fake.snapshot() == records_before, "dry run changed the fake store"
-        assert self._data_bytes() == data_before, "dry run changed the data file"
-        self._check_summary(out, expected)
+        self._check_preview(client)
         _count("dry run")
 
 
@@ -585,3 +689,112 @@ def test_interaction_coverage() -> None:
     if PROFILE == "discovery":
         missing = [label for label in INTERACTIONS if COUNTS[label] == 0]
         assert not missing, f"interactions never exercised under discovery: {missing}"
+
+
+# ---------------------------------------------------------------------------
+# Fixed sequences
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def machine():
+    machine = PublishSyncMachine()
+    yield machine
+    machine.teardown()
+
+
+def _mixed_site(machine: PublishSyncMachine) -> None:
+    """Leave a publication update, a create, an update, and an orphan due."""
+    for path in ("/blog/beta/", "/books/delta/", "/books/gamma/"):
+        machine.add_or_edit_doc(path, "First")
+    machine.sync()
+    machine.edit_publication("Old Name")
+    machine.add_or_edit_doc("/blog/alpha/", "First")
+    machine.add_or_edit_doc("/books/gamma/", "Second")
+    machine.fake.add_remote_field("/books/gamma/", "comments", "kept")
+    machine.remote["/books/gamma/"]["comments"] = "kept"
+    machine.add_unrelated_record("/blog/alpha/", "Third")
+    machine._file_for("/blog/beta/").unlink()
+    del machine.files["/blog/beta/"]
+
+
+MIXED_WRITES = [
+    ("publication", PUB_URI),
+    ("create", "/blog/alpha/"),
+    ("update", "/books/gamma/"),
+]
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "failed last page",
+        "duplicate on the last page",
+        "no cid for /books/gamma/",
+        f"no cid for {PUB_URI}",
+    ],
+)
+def test_unusable_remote_is_refused_before_any_write(machine, fault: str, dry_run: bool) -> None:
+    _mixed_site(machine)
+    machine.data_out.write_text("the map of the last good sync")
+    client = machine.read_only_client if dry_run else machine.client
+
+    machine._check_unusable_remote_refused(fault, client, dry_run)
+
+    machine.sync()  # The same sync succeeds once the remote is usable.
+    assert machine.fake.log == MIXED_WRITES
+
+
+def test_preview_of_a_mixed_site_matches_the_sync(machine) -> None:
+    _mixed_site(machine)
+    machine._check_preview(machine.read_only_client)
+    machine.sync()
+    assert machine.fake.log == MIXED_WRITES
+
+
+def test_preview_of_an_all_new_site_matches_the_sync(machine) -> None:
+    for path in PATHS:
+        machine.add_or_edit_doc(path, "First")
+    machine._check_preview(machine.read_only_client)
+    machine.sync()
+    assert machine.fake.log == [("create", path) for path in WRITE_ORDER]
+
+
+def test_lost_create_response_is_not_retried_and_a_rerun_converges(machine) -> None:
+    for path in PATHS:
+        machine.add_or_edit_doc(path, "First")
+    machine.fake.begin_sync()
+    machine.fake.lose_create_response = True
+
+    with pytest.raises((PublishError, requests.RequestException)):
+        machine._run_sync(machine.client)
+
+    first = WRITE_ORDER[0]
+    assert machine.fake.log == [("create", first)]
+    assert not machine.data_out.exists()
+
+    # The record exists although the publisher never saw its URI.
+    machine._apply("create", first)
+    machine.fake.lose_create_response = False
+    machine.sync()
+
+
+def test_edit_during_the_sync_is_not_overwritten_and_a_rerun_converges(machine) -> None:
+    _mixed_site(machine)
+    data_before = machine._data_bytes()
+    machine.fake.begin_sync()
+    machine.fake.edited_during_sync = "/books/gamma/"
+
+    with pytest.raises(PublishError, match="InvalidSwap"):
+        machine._run_sync(machine.client)
+
+    assert machine.fake.log == MIXED_WRITES
+    assert machine._data_bytes() == data_before
+
+    machine._apply(*MIXED_WRITES[0])
+    machine._apply(*MIXED_WRITES[1])
+    machine.remote["/books/gamma/"]["comments"] = "added during the sync"
+    machine.fake.edited_during_sync = None
+    machine.sync()
+    assert machine.fake.log == [("update", "/books/gamma/")]

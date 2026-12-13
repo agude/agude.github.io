@@ -694,11 +694,11 @@ class TestSyncErrorMessages:
         assert "rkeydoc2" in message
 
     def test_publication_without_cid_message_names_getrecord(self, tmp_path: Path) -> None:
-        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
         stale = dict(PUB_RECORD_RESPONSE["value"], name="Old Name")
         transport.routes["getRecord"] = MockResponse({"uri": PUB_URI, "value": stale})
+        transport.push(write_existing_post(tmp_path))
 
         with pytest.raises(publish.PublishError) as exc_info:
             sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG)
@@ -719,8 +719,8 @@ class TestPublicationRecordWrites:
         transport = MockTransport()
         client = make_client(transport)
         self._drifted(transport)
-        transport.push({})  # putRecord (publication)
         transport.push(write_existing_post(tmp_path))
+        transport.push({})  # putRecord (publication)
 
         sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG)
 
@@ -732,8 +732,8 @@ class TestPublicationRecordWrites:
         transport = MockTransport()
         client = make_client(transport)
         self._drifted(transport)
-        transport.push({})
         transport.push(write_existing_post(tmp_path))
+        transport.push({})
 
         sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG)
 
@@ -753,10 +753,10 @@ class TestPublicationRecordWrites:
         assert "[dry-run] Would update publication record" in capsys.readouterr().out
 
     def test_swap_conflict_message_tells_the_operator_to_rerun(self, tmp_path: Path) -> None:
-        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
         self._drifted(transport)
+        transport.push(write_existing_post(tmp_path))
         transport.push({"error": "InvalidSwap", "message": "Record was at bafy-new"}, 400)
 
         with pytest.raises(publish.PublishError) as exc_info:
@@ -768,10 +768,10 @@ class TestPublicationRecordWrites:
         assert "rerun" in message
 
     def test_other_write_failures_get_no_rerun_hint(self, tmp_path: Path) -> None:
-        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
         self._drifted(transport)
+        transport.push(write_existing_post(tmp_path))
         transport.push({"error": "InternalServerError"}, 500)
 
         with pytest.raises(publish.PublishError) as exc_info:
@@ -2426,8 +2426,8 @@ class TestPublicationRecordSync:
         transport.routes["getRecord"] = MockResponse(
             {"uri": PUB_URI, "cid": "oldcid", "value": stale}
         )
-        transport.push({})  # putRecord (publication)
         transport.push(write_existing_post(tmp_path))  # listRecords (documents)
+        transport.push({})  # putRecord (publication)
 
         sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG)
 
@@ -2454,7 +2454,7 @@ class TestPublicationRecordSync:
         client = make_client(transport)
         stale = dict(PUB_RECORD_RESPONSE["value"], name="Old Name")
         transport.routes["getRecord"] = MockResponse({"uri": PUB_URI, "value": stale})
-        transport.push(write_existing_post(tmp_path))  # listRecords, if the sync gets that far
+        transport.push(write_existing_post(tmp_path))
 
         with pytest.raises(publish.PublishError, match="cid"):
             sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG)
@@ -2477,13 +2477,14 @@ class TestPublicationRecordSync:
         assert [c for c in transport.calls if "putRecord" in c[1]] == []
 
     def test_publication_swap_conflict_aborts_with_clear_message(self, tmp_path: Path) -> None:
-        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
         stale = dict(PUB_RECORD_RESPONSE["value"], name="Old Name")
         transport.routes["getRecord"] = MockResponse(
             {"uri": PUB_URI, "cid": "oldcid", "value": stale}
         )
+        transport.push(write_existing_post(tmp_path))
+        (tmp_path / "2025-01-01-new.md").write_text("---\ntitle: New\n---\n")
         transport.push(
             {"error": "InvalidSwap", "message": "Record was at bafy-new"}, status_code=400
         )
@@ -2494,7 +2495,7 @@ class TestPublicationRecordSync:
         message = str(exc_info.value)
         assert "InvalidSwap" in message
         assert "publication" in message
-        assert [c for c in transport.calls if "listRecords" in c[1]] == []
+        assert [c for c in transport.calls if "createRecord" in c[1]] == []
 
 
 class TestDocumentUpdateCAS:

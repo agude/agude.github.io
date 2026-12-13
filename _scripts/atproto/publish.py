@@ -37,7 +37,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from datetime import time as dt_time
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from zoneinfo import ZoneInfo
 
 import requests
@@ -641,6 +641,129 @@ def _collect_documents(posts_dir: Path, books_dir: Path | None, site_time: datet
             yield doc_file, rec, errors
 
 
+class SyncDecisions(NamedTuple):
+    """
+    Everything one sync will do, decided before its first write. Preview
+    prints it and apply carries it out, so the two cannot disagree.
+    """
+
+    # The new publication record and the cid it replaces, or None if current.
+    publication: tuple[dict, str] | None
+    # (path, record, (rkey, cid) it replaces) in write order. None creates.
+    documents: list[tuple[str, dict, tuple[str, str] | None]]
+    # path → AT-URI of each local document that already has a remote record.
+    links: dict[str, str]
+    # Paths of remote records that match no local document.
+    orphans: list[str]
+
+
+def _decide_sync(
+    local: dict[str, dict],
+    remote_publication: dict,
+    remote_documents: list[dict],
+    publication_uri: str,
+    config: dict,
+    did: str,
+) -> SyncDecisions:
+    """
+    Compare the local documents and config with the remote records.
+
+    Raises if any part of the remote state cannot be synced safely. Every
+    overwrite is a compare-and-swap, and cid is optional in the lexicon, so
+    a record that needs one but came without it stops the sync here.
+    """
+    # --- Keep the publication record itself in sync with _config.yml ---
+    publication = None
+    desired_pub = desired_publication_record(config)
+    remote_pub = remote_publication["value"]
+    if {k: v for k, v in remote_pub.items() if k in PUBLICATION_MANAGED_FIELDS} != desired_pub:
+        pub_cid = remote_publication.get("cid")
+        if not pub_cid:
+            raise PublishError(
+                "getRecord returned no cid for the publication record; "
+                "refusing a non-atomic overwrite"
+            )
+        publication = ({**remote_pub, **desired_pub}, pub_cid)
+
+    # Only records belonging to our publication are managed; documents other
+    # apps (Leaflet, pckt, ...) may create in this collection are ignored.
+    remote: dict[str, tuple[str, str | None, dict]] = {}  # path → (rkey, cid, value)
+    for item in remote_documents:
+        value: dict = item["value"]
+        if value.get("site") != publication_uri:
+            continue
+        path_key: str = value.get("path", "")
+        rkey = _extract_rkey(item["uri"])
+        if path_key in remote:
+            raise PublishError(
+                f"duplicate remote path {path_key!r}: rkeys {remote[path_key][0]} and {rkey}"
+            )
+        remote[path_key] = (rkey, item.get("cid"), value)
+
+    documents: list[tuple[str, dict, tuple[str, str] | None]] = []
+    links: dict[str, str] = {}
+    for path_key, local_rec in local.items():
+        if path_key not in remote:
+            documents.append((path_key, local_rec, None))
+            continue
+        rkey, cid, remote_rec = remote[path_key]
+        links[path_key] = f"at://{did}/site.standard.document/{rkey}"
+        if not _records_differ(local_rec, remote_rec):
+            continue
+        if not cid:
+            raise PublishError(
+                f"listRecords returned no cid for {path_key!r}; refusing a non-atomic overwrite"
+            )
+        unmanaged = {k: v for k, v in remote_rec.items() if k not in MANAGED_FIELDS}
+        documents.append((path_key, {**unmanaged, **local_rec}, (rkey, cid)))
+
+    orphans = [path_key for path_key in remote if path_key not in local]
+    return SyncDecisions(publication, documents, links, orphans)
+
+
+def _print_preview(decisions: SyncDecisions) -> None:
+    if decisions.publication is not None:
+        print("[dry-run] Would update publication record")
+    for path_key, _record, replaces in decisions.documents:
+        print(f"[dry-run] Would {'update' if replaces else 'create'}: {path_key}")
+
+
+def _apply_sync(
+    client: AtprotoClient, publication_uri: str, decisions: SyncDecisions
+) -> dict[str, str]:
+    """
+    Write every decided change and return path → AT-URI for every local
+    document. The first failure stops the run and leaves the earlier writes
+    in place; a rerun reads the remote records again and continues from them.
+    """
+    if decisions.publication is not None:
+        record, cid = decisions.publication
+        try:
+            client.put_record(
+                "site.standard.publication", _extract_rkey(publication_uri), record, swap_cid=cid
+            )
+        except PublishError as exc:
+            hint = (
+                " It changed on the PDS after it was read; rerun to retry."
+                if "InvalidSwap" in str(exc)
+                else ""
+            )
+            raise PublishError(f"Updating the publication record failed.{hint} {exc}") from exc
+        print("Updated publication record from _config.yml")
+
+    links = dict(decisions.links)
+    for path_key, record, replaces in decisions.documents:
+        if replaces is None:
+            links[path_key] = client.create_record("site.standard.document", record)
+            print(f"Created: {path_key} → {links[path_key]}")
+        else:
+            rkey, cid = replaces
+            stamped = {**record, "updatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")}
+            client.put_record("site.standard.document", rkey, stamped, swap_cid=cid)
+            print(f"Updated: {path_key}")
+    return links
+
+
 def sync_documents(
     client: AtprotoClient,
     posts_dir: Path,
@@ -651,11 +774,15 @@ def sync_documents(
     dry_run: bool = False,
     site_time: datetime | None = None,
 ) -> None:
-    """Sync local posts (and books) to PDS document records; write data file."""
+    """
+    Sync local posts (and books) to PDS document records; write data file.
+
+    Every local and remote check finishes before the first write.
+    """
 
     if not publication_uri:
         # site is a required document field, and an empty value here would
-        # also make the merge loop strip site from existing remote records.
+        # also make the merge strip site from existing remote records.
         raise PublishError("sync_documents requires a publication_uri")
 
     if not (_require_dir(posts_dir, "posts dir") and _require_dir(books_dir, "books dir")):
@@ -666,14 +793,14 @@ def sync_documents(
     # --- Collect local documents ---
     # Shares _collect_documents with validate so the CI gate and the
     # publisher cannot drift; any per-document error aborts the sync.
-    local: dict[str, tuple[Path, dict]] = {}
+    local: dict[str, dict] = {}
     for doc_file, rec, errors in _collect_documents(posts_dir, books_dir, site_time):
         if errors:
             raise PublishError("; ".join(f"{doc_file.name}: {msg}" for msg in errors))
         if rec is None:
             raise AssertionError("collector yielded no record and no errors")
         rec["site"] = publication_uri
-        local[rec["path"]] = (doc_file, rec)
+        local[rec["path"]] = rec
 
     if not local:
         # The same guard as delete_orphans: an existing-but-wrong input
@@ -684,124 +811,40 @@ def sync_documents(
             "data file (check --posts-dir/--books-dir)"
         )
 
-    # --- Keep the publication record itself in sync with _config.yml ---
-    # Runs only after every local document validated, and only as a
-    # compare-and-swap: getRecord's cid is optional in the lexicon, and a
-    # write without it could overwrite a concurrent edit.
-    desired_pub = desired_publication_record(config)
-    remote_pub_value = remote_publication["value"]
-    pub_subset = {k: v for k, v in remote_pub_value.items() if k in PUBLICATION_MANAGED_FIELDS}
-    if pub_subset != desired_pub:
-        pub_cid = remote_publication.get("cid")
-        if not pub_cid:
-            raise PublishError(
-                "getRecord returned no cid for the publication record; "
-                "refusing a non-atomic overwrite"
-            )
-        merged_pub = dict(remote_pub_value)
-        merged_pub.update(desired_pub)
-        if dry_run:
-            print("[dry-run] Would update publication record")
-        else:
-            try:
-                client.put_record(
-                    "site.standard.publication",
-                    _extract_rkey(publication_uri),
-                    merged_pub,
-                    swap_cid=pub_cid,
-                )
-            except PublishError as exc:
-                hint = (
-                    " It changed on the PDS after it was read; rerun to retry."
-                    if "InvalidSwap" in str(exc)
-                    else ""
-                )
-                raise PublishError(f"Updating the publication record failed.{hint} {exc}") from exc
-            print("Updated publication record from _config.yml")
+    decisions = _decide_sync(
+        local,
+        remote_publication,
+        client.list_records("site.standard.document"),
+        publication_uri,
+        config,
+        client.did,
+    )
 
-    # --- Fetch remote records ---
-    # Only records belonging to our publication are managed; documents other
-    # apps (Leaflet, pckt, ...) may create in this collection are ignored.
-    remote: dict[str, tuple[str, str, dict]] = {}  # path → (rkey, cid, value)
-    for item in client.list_records("site.standard.document"):
-        uri: str = item["uri"]
-        value: dict = item["value"]
-        if value.get("site") != publication_uri:
-            continue
-        path_key: str = value.get("path", "")
-        if path_key in remote:
-            existing_rkey, _, _ = remote[path_key]
-            raise PublishError(
-                f"duplicate remote path {path_key!r}: rkeys "
-                f"{existing_rkey} and {_extract_rkey(uri)}"
-            )
-        remote[path_key] = (_extract_rkey(uri), item.get("cid", ""), value)
-
-    # --- Build AT-URI map for paths that already have remote records ---
-    data_map: dict[str, str] = {}
-    for path_key, (rkey, _, _) in remote.items():
-        if path_key in local:
-            data_map[path_key] = f"at://{client.did}/site.standard.document/{rkey}"
-
-    # --- Diff and sync ---
-    created = updated = unchanged = orphaned = 0
-
-    for path_key, (_doc_file, local_rec) in local.items():
-        if path_key not in remote:
-            if dry_run:
-                print(f"[dry-run] Would create: {path_key}")
-            else:
-                at_uri = client.create_record("site.standard.document", local_rec)
-                data_map[path_key] = at_uri
-                print(f"Created: {path_key} → {at_uri}")
-            created += 1
-        else:
-            rkey, cid, remote_rec = remote[path_key]
-            if _records_differ(local_rec, remote_rec):
-                if not cid:
-                    raise PublishError(
-                        f"listRecords returned no cid for {path_key!r}; "
-                        "refusing a non-atomic overwrite"
-                    )
-                merged = dict(remote_rec)
-                for key in MANAGED_FIELDS:
-                    if key in local_rec:
-                        merged[key] = local_rec[key]
-                    elif key in merged:
-                        del merged[key]
-                merged["updatedAt"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-                if dry_run:
-                    print(f"[dry-run] Would update: {path_key}")
-                else:
-                    client.put_record("site.standard.document", rkey, merged, swap_cid=cid)
-                    print(f"Updated: {path_key}")
-                updated += 1
-            else:
-                unchanged += 1
-
-    for path_key in remote:
-        if path_key not in local:
-            msg = f"orphan remote record (no matching local post): {path_key}"
-            print(f"WARNING: {msg}", file=sys.stderr)
-            if os.environ.get("GITHUB_ACTIONS"):
-                # Surface on the run summary page; plain stderr WARNINGs in
-                # a green run are invisible in practice.
-                print(f"::warning title=AT Protocol orphan record::{msg}")
-            orphaned += 1
-
-    # --- Write data file (never on dry runs: the map would be missing
-    # every would-be-created record, and a stale partial file changes the
-    # next local build) ---
     if dry_run:
-        print(f"[dry-run] Would write {len(data_map)} entries to {data_out}")
+        _print_preview(decisions)
+        # A preview has no URI for a record it would create, and a partial
+        # map would change the next local build, so it only counts the links.
+        print(f"[dry-run] Would write {len(local)} entries to {data_out}")
     else:
-        output = {
-            path_key: data_map[path_key] for path_key in sorted(local) if path_key in data_map
-        }
+        links = _apply_sync(client, publication_uri, decisions)
         data_out.parent.mkdir(parents=True, exist_ok=True)
-        data_out.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+        data_out.write_text(json.dumps(links, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    print(f"created={created} updated={updated} unchanged={unchanged} orphaned={orphaned}")
+    for path_key in decisions.orphans:
+        msg = f"orphan remote record (no matching local post): {path_key}"
+        print(f"WARNING: {msg}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS"):
+            # Surface on the run summary page; plain stderr WARNINGs in
+            # a green run are invisible in practice.
+            print(f"::warning title=AT Protocol orphan record::{msg}")
+
+    updated = sum(replaces is not None for _, _, replaces in decisions.documents)
+    created = len(decisions.documents) - updated
+    unchanged = len(local) - len(decisions.documents)
+    print(
+        f"created={created} updated={updated} unchanged={unchanged} "
+        f"orphaned={len(decisions.orphans)}"
+    )
 
 
 # ---------------------------------------------------------------------------
