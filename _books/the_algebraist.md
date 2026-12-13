@@ -30,8 +30,6 @@ wormhole network controlled by the Dwellers, an ancient gas-giant species.
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
 
-{% capture banksian %}{% author_link page.book_authors link=false link_text="Banksian" %}{% endcapture %}
-
 {% capture culture %}{% series_link "Culture" %}{% endcapture %}
 
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
@@ -77,12 +75,12 @@ wormhole network controlled by the Dwellers, an ancient gas-giant species.
 {% capture hamiltons_lastname %}{% author_link "Peter F. Hamilton" link_text="Hamilton" possessive %}{% endcapture %}
 {% capture commonwealth_saga %}{% series_link "Commonwealth Saga" %}{% endcapture %}
 
-{{ the_author }} is one of my favorite writers, and I think his {{ culture }}
-series is a masterpiece of science fiction. One thing I love about it is how
-{{ the_authors_lastname }} tries to do something new with each story; he
-doesn't play it safe and tell the same one over and over. Sometimes this falls
-flat, like in {{ matter }} or {{ consider_phlebas }}, but when it works you
-get {{ use_of_weapons }} and {{ look_to_windward }}.
+{{ the_author }} is one of my favorite writers, and his {{ culture }} series
+is a masterpiece of science fiction. One thing I love about it is how {{
+the_authors_lastname }} tries to do something new with each story; he doesn't
+play it safe and tell the same one over and over. Sometimes this falls flat,
+like in {{ matter }} or {{ consider_phlebas }}, but when it works you get {{
+use_of_weapons }} and {{ look_to_windward }}.
 
 {{ the_authors_lastname }} also wrote four independent science fiction
 novels---{{ against_a_dark_background }}, {{ feersum_endjinn }}, {{ transition
@@ -95,10 +93,10 @@ I started {{ this_book }} hoping to turn the year around.
 The story takes place in the Ulubis star system, part of the Mercatoria, an
 empire made up of hundreds of species, including humans. The largest planet in
 the Ulubis system is Nasqueron, and like almost every other gas giant in the
-galaxy, it is inhabited by the Dwellers. They are billions of years old, have
-extremely advanced technology, and are completely isolationist. Or almost
-completely. There are just a handful of planets where they allow outsiders,
-called "slow seers", and Nasqueron is one of them.
+galaxy, it is inhabited by the Dwellers. The Dwellers are billions of years
+old, have extremely advanced technology, and are completely isolationist. Or
+almost completely. There are just a handful of planets where they allow
+outsiders, called "slow seers", and Nasqueron is one of them.
 
 The plot is driven by the invasion of Ulubis by the tyrant Archimandrite
 Luseferous. He's heard rumors of a secret Dweller wormhole network, and he
@@ -114,12 +112,11 @@ the only way between systems and the first thing destroyed in an attack. And
 there is no safety net: evil people have great power, entire cities are wiped
 out.
 
-But the story is _unmistakably_ {{ banksian }}. There is a high-stakes quest
-for a mysterious item that only shows history is too large for any one person.
-There are competing hierarchies and alien stand-ins for the British Empire.
-There is a sadistic ruler whose atrocities {{ the_authors_lastname }} delights
-in detailing. There is an obsession with hedonism in life and cruelty in
-death.
+But the story is _unmistakably_ Banksian. There is a high-stakes quest for a
+mysterious item, all to show history is too large for any one person. There
+are competing hierarchies and alien stand-ins for the British Empire. There is
+a sadistic ruler whose atrocities {{ the_authors_lastname }} delights in
+detailing. There is an obsession with hedonism in life and cruelty in death.
 
 That's what pulls {{ the_authors_lastname_possessive }} books together, even
 though each one is wildly different: the shared themes and style. {{ this_book
@@ -159,28 +156,34 @@ Another recurring theme in {{ the_authors_lastname_possessive }} work is
 hierarchical empires contrasted against the flat, post-scarcity socialism of
 the Culture. We see this in Azad's complicated, game-based government from {{
 the_player_of_games }}, the Chelgrian castes in {{ look_to_windward }}, and
-both physically and metaphorically in the stacked shells of {{ matter }}. In
-{{ this_book }}, he sets the tiered Mercatoria system---stratified by
+both physically and metaphorically in the concentric shells of {{ matter }}.
+In {{ this_book }}, he sets the tiered Mercatoria system---stratified by
 function, species, and religion---against the Dwellers, who run their
 civilization through a bunch of 19th-century gentlemen's clubs, with social
 standing instead of currency and wars scored by elegance. People often compare
 the Dwellers and the Minds, but they serve completely different roles: the
-Minds actively steer, ensuring that actions have some purpose even if we can't
-figure out what it is, while the Dwellers are isolationist, absentee
+Minds are interventionist, shaping events for everyone's
+benefit,[^intervention] while the Dwellers are isolationist, absentee
 aristocrats.
+
+[^intervention]:
+    Mostly, anyway. They topple the empire in {{ the_player_of_games }}, but
+    {{ the_authors_lastname }} also explores what happens when they
+    miscalculate, like their attempt to overthrow the oppressive Chelgrian
+    caste system in {{ look_to_windward }}.
 
 Finally, {{ the_authors_lastname }} pairs outrageous spectacle and hedonism
 with grotesque cruelty and an obsession with death. The Culture gives us the
 shellworld and waterfall city in {{ matter }}, the fiery fortress in {{
 the_player_of_games }}, and the endless party and Ximenyr's dozens of penises
-in {{ the_hydrogen_sonata }}. But it also gives us the Affront's cruelty and
-the glacial genocide in {{ excession }}, the chair in {{ use_of_weapons }},
-the hells in {{ surface_detail }}, and Horza being drowned in literal shit
-before having his fingers chewed off in {{ consider_phlebas }}. {{ this_book
-}} does the same. It has wild set pieces: the mansion balanced on a waterjet,
-the Dweller regatta in the middle of a storm, the gas-giant palace. And it has
-the same cruelty: enemies kept alive to be tortured forever, civilians fired
-out of cannons, VR nightmares that drive people to suicide.
+in {{ the_hydrogen_sonata }}. But it also gives us the Affront and the glacial
+genocide in {{ excession }}, the chair in {{ use_of_weapons }}, the hells in
+{{ surface_detail }}, and Horza being drowned in literal shit before having
+his fingers chewed off in {{ consider_phlebas }}. {{ this_book }} does the
+same. It has wild set pieces: the mansion balanced on a waterjet, the Dweller
+regatta in the middle of a storm, the gas-giant palace. And it has the same
+cruelty: enemies kept alive to be tortured forever, civilians fired out of
+cannons, VR nightmares that drive people to suicide.
 
 In {{ this_book }}, everything is sharper and darker without the utopian
 Culture as a counterbalance. In the end, that's its main flaw. The Culture
@@ -209,9 +212,9 @@ finishing school where the children of the elite are hunted for sport reminded
 me of the Golds in {{ browns_lastname }} {{ red_rising }}. The way Taince
 concludes the rich are another breed echoes {{ gibsons_lastname }} "no longer
 even remotely human" line in {{ count_zero }}. The thinking gas cloud is like
-the sentient black hole in {{ benfords_lastname }} {{ eater }}. The Dwellers
-feel human despite how different from us they are, much like the Mesklinites
-in {{ clements_lastname }} {{ mission_of_gravity }}.
+the sentient black hole in {{ benfords_lastname }} {{ eater }}. And how human
+the very alien Dwellers feel reminded me of the Mesklinites in {{
+clements_lastname }} {{ mission_of_gravity }}.
 
 {{ this_book }} did its job. It isn't quite the masterpiece I'd hoped for, but
 it's still one of the best books I've read this year. I'm both looking forward
