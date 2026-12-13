@@ -42,7 +42,8 @@ class TestHeadingIdValidator < Minitest::Test
 
   def test_skips_headings_that_do_not_receive_generated_permalink_ids
     html = '<h1>Intro</h1><h2 class="no_anchor">Intro</h2><h2>!!!</h2><span id="intro"></span>'
-    assert_equal html, validate(html)
+    result = Jekyll.stub(:logger, silent_logger) { validate(html) }
+    assert_equal html, result
   end
 
   def test_ignores_markup_in_comments_raw_text_and_attributes
