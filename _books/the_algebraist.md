@@ -19,7 +19,8 @@ same_as_urls:
   - "https://www.google.com/search?kgmid=/m/02z6vx"
 ---
 
-{% book_link page.title %}, by {% author_link page.book_authors link=false %}, is a standalone novel.
+{% book_link page.title %}, by {% author_link page.book_authors link=false %},
+is a standalone novel.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -162,9 +163,9 @@ isolationist. Or almost completely. There are just a handful of planets where
 they allow outsiders, called "slow seers", and Nasqueron is one of them.
 
 What drives the action in this story is the invasion of Ulubis by the tyrant
-Archimandrite Luseferous. He has heard rumor of a secret Dweller wormhole
-network, and that the key to it is on Nasqueron. This causes the Mercatoria to
-draft Fassin Taak, a slow seer, to try to find the key before Luseferous.
+Archimandrite Luseferous. He has heard rumors of a secret Dweller wormhole
+network whose key is hidden on Nasqueron. This causes the Mercatoria to draft
+Fassin Taak, a slow seer, to try to find the key before Luseferous.
 
 ### Leaving the Culture
 
@@ -217,24 +218,24 @@ behind the scenes; it all really is futile.
     That was one of the ideas behind {{ consider_phlebas }}.
     {% endcitedquote %}
 
-Another recurring theme in {{ the_authors_lastname_possessive }} work is the
+Another recurring theme in {{ the_authors_lastname_possessive }} work is
 hierarchy and empire contrasted against the flat, post-scarcity socialism of
-the Culture. We see this in the Azad's complicated, game-based system from {{
+the Culture. We see this in Azad's complicated, game-based system from {{
 the_player_of_games }}, the Chelgrian castes in {{ look_to_windward }}, and
-physically in the stacked shells of {{ matter }}. In {{ this_book }}, he pits
+literally in the stacked shells of {{ matter }}. In {{ this_book }}, he pits
 the tiered Mercatoria system---stratified by function, species, and
-religion---against the Dwellers who run their civilization through a bunch of
-19th century gentlemen clubs, complete with wars scored by elegance and kudos
-instead of currency. People often compare the Dwellers and the Minds, but they
-serve a completely different roles: the Minds actively steer, ensuring that
-actions have some purpose even if we can't figure out what it is, while the
-Dwellers are isolationist, absentee aristocrats.
+religion---against the Dwellers, who run their civilization through a bunch of
+19th-century gentlemen's clubs, complete with wars scored by elegance and
+kudos instead of currency. People often compare the Dwellers and the Minds,
+but they serve completely different roles: the Minds actively steer, ensuring
+that actions have some purpose even if we can't figure out what it is, while
+the Dwellers are isolationist, absentee aristocrats.
 
 Finally, {{ the_authors_lastname }} always pairs outrageous spectacle and
 hedonism with grotesque cruelty and an obsession with death. The Culture gives
-us the shellworld and waterfall temple in {{ matter }}, the fiery fortress in
-{{ the_player_of_games }}, and the endless party and Ximenyr's 48 penises in
-{{ the_hydrogen_sonata }}. But also the Affront's cruelty and the glacial
+us the shellworld and waterfall city in {{ matter }}, the fiery fortress in {{
+the_player_of_games }}, and the endless party and Ximenyr's dozens of penises
+in {{ the_hydrogen_sonata }}. But also the Affront's cruelty and the glacial
 genocide in {{ excession }}, the chair in {{ use_of_weapons }}, the hells in
 {{ surface_detail }}, and Horza being drowned in excrement and having his
 fingers chewed off in {{ consider_phlebas }}. {{ this_book }} has the same. It
@@ -244,7 +245,7 @@ kept alive forever to be tortured, firing civilians out of cannons, VR
 nightmares that drive people to suicide.
 
 In {{ this_book }}, everything is sharper and darker without the utopian
-Culture as a counter balance. In the end that's its main flaw. The Culture
-reigns in {{ the_authors_lastname_possessive }} excess. Without the
-guardrails, their is no relief from the cruelty and the long quest feels even
+Culture as a counterbalance. In the end, that's its main flaw. The Culture
+reins in {{ the_authors_lastname_possessive }} excess. Without the Culture's
+guardrails, there is no relief from the cruelty, and the long quest feels even
 more pointless.
