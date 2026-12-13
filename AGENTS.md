@@ -70,8 +70,8 @@ after changing colors or `color-scheme`.
 
 Run `just rehearse-publish` after changing a layout, the publisher, or the
 deploy workflow. On `main`, CI publishes AT Protocol records and then rebuilds,
-and `_scripts/diagnostics/compare_publication_builds.py` stops the deploy if
-the rebuild changed anything but the document links. By then the records are
+and `blog.diagnostics.compare_publication_builds` stops the deploy if the
+rebuild changed anything but the document links. By then the records are
 public. The rehearsal runs that part locally with a fixture map and no
 credentials.
 

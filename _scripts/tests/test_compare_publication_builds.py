@@ -1,4 +1,4 @@
-"""Tests for diagnostics/compare_publication_builds.py, run as CI runs it."""
+"""Tests for blog.diagnostics.compare_publication_builds, run as CI runs it."""
 
 import json
 import os
@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "_scripts" / "diagnostics" / "compare_publication_builds.py"
+COMMAND = [sys.executable, "-m", "blog.diagnostics.compare_publication_builds"]
 
 URI = "at://did:plc:abc123/site.standard.document/3kdune"
 LINK = f'<link rel="site.standard.document" href="{URI}">'
@@ -58,8 +58,7 @@ class Builds:
     def compare(self, *source: str) -> subprocess.CompletedProcess:
         return subprocess.run(
             [
-                sys.executable,
-                str(SCRIPT),
+                *COMMAND,
                 str(self.before),
                 str(self.after),
                 *(source or ("--map", str(self.map))),

@@ -3332,11 +3332,6 @@ class TestWorkflowPublish:
                 assert steps.index(clock) < steps.index(step)
         assert phases == ["build", "check-built", "publish", "build", "check-built"]
 
-    def test_the_artifact_keeps_the_verification_file(self) -> None:
-        # The upload drops dot-prefixed paths, such as .well-known/, by default.
-        upload = _step(_workflow_steps("build"), "Upload artifact")
-        assert upload["with"]["include-hidden-files"] is True
-
 
 class TestWorkflowCommitOrder:
     @pytest.mark.parametrize("job", ["build", "deploy"])

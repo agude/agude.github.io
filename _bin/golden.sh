@@ -124,10 +124,11 @@ save_word_diff() (
 )
 
 comparison=0
-python3 "$root/_scripts/diagnostics/golden_diff.py" "$scratch/before/site" "$scratch/after/site" ||
-    comparison=$?
-# The comparison decides the exit status, even if saving the diff fails.
-if [[ $comparison -ne 0 ]]; then
+uv run --locked --project "$root/_scripts" python -m blog.diagnostics.golden_diff \
+    "$scratch/before/site" "$scratch/after/site" || comparison=$?
+# The comparison decides the exit status, even if saving the diff fails. It exits
+# 1 for a difference. uv exits 2 if it cannot run the comparison.
+if [[ $comparison -eq 1 ]]; then
     set +e
     (set -e; save_word_diff)
     [[ $? -eq 0 ]] || echo 'WARNING: could not save the word diff.' >&2
