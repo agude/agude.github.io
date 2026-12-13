@@ -45,11 +45,12 @@ lexicons. It explains how the pieces connect and what to do when they change.
   [Content Authoring](content-authoring.md).
 - **Edit a post**: the record updates automatically (`putRecord` with
   compare-and-swap; unmanaged fields like `bskyPostRef` survive).
-- **Edit the site title, description, or URL** in `_config.yml`: the
-  next sync updates the publication record with a compare-and-swap on the `cid` that
-  `getRecord` returned. A missing `cid` stops the sync rather than risk a
-  non-atomic overwrite. An `InvalidSwap` error means the record changed on
-  the PDS after it was read; rerun.
+- **Edit the site title, description, or URL** in `_config.yml`: the next
+  sync updates the publication record with a compare-and-swap on the `cid`
+  that `getRecord` returned. If that update is needed and the `cid` is
+  missing, the sync stops rather than risk a non-atomic overwrite. An
+  `InvalidSwap` error means the record changed on the PDS after it was read;
+  rerun.
 - **Delete/rename a post**: CI warns (`::warning::` annotation) about
   the orphaned record. Clean up manually from the checkout:
   `uv run --locked --project _scripts python -m blog.atproto._admin delete-orphans`
@@ -128,11 +129,12 @@ lexicons. It explains how the pieces connect and what to do when they change.
 - **A sync checks everything before it writes anything.** It validates every
   local document, reads every remote record, and decides each change. An
   invalid document, a failed read, a duplicate remote path, or a missing
-  `cid` therefore stops it with no record changed. The preview prints the
-  same decisions. A write can still fail after earlier writes succeeded.
-  The error names the record, and says so if the connection closed before
-  the PDS answered, because the change may have been made. Rerun to
-  continue.
+  `cid` on a record that it would overwrite therefore stops it with no
+  record changed. A record that is already correct needs no `cid`. The
+  preview prints the same decisions. A write can still fail after earlier
+  writes succeeded. The error names the record, and says so if the
+  connection closed before the PDS answered, because the change may have
+  been made. Rerun to continue.
 - **The data file is written only by a sync that succeeds.** A failed sync
   (any PDS error, invalid document, or swap conflict) raises before the
   write and leaves `_data/standard_site.json` as it was; a preview never

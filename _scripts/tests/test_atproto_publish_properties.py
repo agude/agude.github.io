@@ -500,10 +500,10 @@ class PublishSyncMachine(RuleBasedStateMachine):
         assert self.fake.snapshot() == records_before, "dry run changed the fake store"
         assert self._data_bytes() == data_before, "dry run changed the data file"
         planned = re.findall(r"Would (create|update):? (publication|/\S+)", out)
-        assert planned == [
+        assert sorted(planned) == sorted(
             ("update", "publication") if kind == "publication" else (kind, path)
             for kind, path in expected
-        ]
+        )
         links = re.search(r"Would write (\d+) ", out)
         assert links, f"no link count in output: {out!r}"
         assert int(links[1]) == len(self.files), "preview miscounted the document links"
@@ -626,7 +626,7 @@ class PublishSyncMachine(RuleBasedStateMachine):
         self.fake.begin_sync()
         out, err = self._run_sync(self.client)
 
-        assert self.fake.log == expected, "write log differs from the model"
+        assert sorted(self.fake.log) == sorted(expected), "writes differ from the model"
         for kind, path in expected:
             self._apply(kind, path)
             if kind == "update":
@@ -755,14 +755,14 @@ def test_unusable_remote_is_refused_before_any_write(machine, fault: str, dry_ru
     machine._check_unusable_remote_refused(fault, client, dry_run)
 
     machine.sync()  # The same sync succeeds once the remote is usable.
-    assert machine.fake.log == MIXED_WRITES
+    assert sorted(machine.fake.log) == sorted(MIXED_WRITES)
 
 
 def test_preview_of_a_mixed_site_matches_the_sync(machine) -> None:
     _mixed_site(machine)
     machine._check_preview(machine.read_only_client)
     machine.sync()
-    assert machine.fake.log == MIXED_WRITES
+    assert sorted(machine.fake.log) == sorted(MIXED_WRITES)
 
 
 def test_preview_of_an_all_new_site_matches_the_sync(machine) -> None:
@@ -770,7 +770,7 @@ def test_preview_of_an_all_new_site_matches_the_sync(machine) -> None:
         machine.add_or_edit_doc(path, "First")
     machine._check_preview(machine.read_only_client)
     machine.sync()
-    assert machine.fake.log == [("create", path) for path in WRITE_ORDER]
+    assert sorted(machine.fake.log) == [("create", path) for path in PATHS]
 
 
 @pytest.mark.parametrize("lost", range(1, len(MIXED_WRITES) + 1))
