@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that publishing changed only the document links in a rebuilt site.
 
 CI builds the site, runs every check on it, and publishes AT Protocol records.
@@ -23,8 +22,8 @@ Exit codes: 0 when only the links changed, 1 when anything else did, 2 on bad
 input.
 
 Usage:
-    python3 _scripts/diagnostics/compare_publication_builds.py before/ _site/ \\
-        --map _data/standard_site.json
+    uv run --locked --project _scripts python -m blog.diagnostics.compare_publication_builds \\
+        before/ _site/ --map _data/standard_site.json
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-from golden_diff import differences
+from blog.diagnostics.golden_diff import differences
 
 EXIT_CLEAN = 0
 EXIT_FAILED = 1

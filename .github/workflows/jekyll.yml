@@ -20,7 +20,7 @@
 #      value is a hard failure — repo rule 5).
 #   5. A second build embeds the per-document link tags, then the
 #      checks that need no browser re-run against the artifact that
-#      actually deploys, and compare_publication_builds.py fails if
+#      actually deploys, and blog.diagnostics.compare_publication_builds fails if
 #      anything but those tags changed. `just rehearse-publish` runs this
 #      part locally without publishing.
 #
@@ -276,7 +276,7 @@ jobs:
           else
             published=(--map _data/standard_site.json)
           fi
-          python3 _scripts/diagnostics/compare_publication_builds.py \
+          uv run --locked --project _scripts python -m blog.diagnostics.compare_publication_builds \
             "$RUNNER_TEMP/checked_site" _site "${published[@]}"
 
       - name: Upload artifact

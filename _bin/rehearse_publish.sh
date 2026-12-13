@@ -54,7 +54,7 @@ rebuild_and_compare() {
   shift
   build "Rebuild: $outcome"
   "$scratch/_bin/check_built.sh" --site-time "$site_time" publication html feeds links
-  python3 "$scratch/_scripts/diagnostics/compare_publication_builds.py" \
+  uv run --locked --project "$scratch/_scripts" python -m blog.diagnostics.compare_publication_builds \
     "$checked" "$scratch/_site" "$@"
 }
 

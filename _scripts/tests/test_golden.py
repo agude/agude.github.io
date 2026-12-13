@@ -14,7 +14,6 @@ COPIED = (
     "_bin/golden.sh",
     "_bin/build_image.sh",
     "_bin/ruby_versions.sh",
-    "_scripts/diagnostics/golden_diff.py",
     "Dockerfile",
     "Gemfile",
     "Gemfile.lock",
@@ -32,6 +31,12 @@ if args[0] == "run":
     site.mkdir()
     shutil.copy(Path(mounts["/workspace"]) / "page.html", site / "index.html")
 """
+# Run the installed package instead of preparing the fixture's own uv project.
+UV_STUB = f"""#!/bin/sh
+while [ "$1" != python ]; do shift; done
+shift
+exec "{sys.executable}" "$@"
+"""
 PAGE = "<html><body><h1>Same title</h1><p class=before>One two three</p></body></html>"
 
 
@@ -42,13 +47,14 @@ class Checkout:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO_ROOT / name, self.root / name)
         (self.root / "page.html").write_text(PAGE)
-        stub = root / "stubs" / "docker"
-        stub.parent.mkdir()
-        stub.write_text(STUB)
-        stub.chmod(0o755)
+        stubs = root / "stubs"
+        stubs.mkdir()
+        for name, body in {"docker": STUB, "uv": UV_STUB}.items():
+            (stubs / name).write_text(body)
+            (stubs / name).chmod(0o755)
         git_variables = {key for key in os.environ if key.startswith("GIT_")}
         self.env = {key: value for key, value in os.environ.items() if key not in git_variables}
-        self.env["PATH"] = f"{stub.parent}{os.pathsep}{os.environ['PATH']}"
+        self.env["PATH"] = f"{stubs}{os.pathsep}{os.environ['PATH']}"
         identity = ("-c", "user.name=Test", "-c", "user.email=test@example.com")
         for command in (
             ("init", "--quiet"),
@@ -93,6 +99,17 @@ def test_changed_output_fails_and_saves_a_readable_diff(checkout: Checkout) -> N
     finally:
         saved.unlink()
     assert not list((checkout.root / ".jekyll-cache").iterdir())
+
+
+def test_a_comparison_that_cannot_run_fails_without_a_diff(checkout: Checkout) -> None:
+    uv = Path(checkout.env["PATH"].split(os.pathsep)[0]) / "uv"
+    uv.write_text("#!/bin/sh\necho 'error: the lockfile is stale' >&2\nexit 2\n")
+
+    result = checkout.golden()
+
+    assert result.returncode == 2
+    assert "the lockfile is stale" in result.stderr
+    assert "Word diff" not in result.stderr
 
 
 def test_a_diff_that_cannot_be_written_does_not_hide_the_result(checkout: Checkout) -> None:

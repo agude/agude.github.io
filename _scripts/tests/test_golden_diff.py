@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "_scripts/diagnostics/golden_diff.py"
+COMMAND = [sys.executable, "-m", "blog.diagnostics.golden_diff"]
 
 
 def test_complete_tree_diff(tmp_path):
@@ -16,7 +16,7 @@ def test_complete_tree_diff(tmp_path):
         (root / asset.parent).mkdir(parents=True)
         (root / asset).write_bytes(b"\x00\xff")
         (root / "link").symlink_to("missing-target")
-    command = [sys.executable, SCRIPT, before, after]
+    command = [*COMMAND, before, after]
     assert subprocess.check_output(command) == b""
 
     # A shallow comparison mistakes different bytes of equal size and mtime for a match.

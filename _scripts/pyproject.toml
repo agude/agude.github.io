@@ -64,7 +64,7 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["diagnostics", "ci"]
+pythonpath = ["ci"]
 
 # Mutation testing for the AT Protocol publisher (`just test-mutations-python`).
 # Only the two publish test files select tests; the quick Hypothesis profile is
