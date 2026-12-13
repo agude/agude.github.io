@@ -34,6 +34,10 @@ permissions:
   contents: read
   issues: write
 
+# The runner has the gems installed, so Ruby does not run in Docker there.
+env:
+  RUBY_MODE: native
+
 jobs:
   link-check:
     runs-on: ubuntu-latest
@@ -46,6 +50,11 @@ jobs:
         with:
           bundler-cache: true
           cache-version: 0
+
+      - name: Install just
+        uses: extractions/setup-just@v4
+        with:
+          just-version: '1.59.0'
 
       # ImageDerivatives encodes WebP cover copies with ImageMagick.
       - name: Install ImageMagick
@@ -60,9 +69,7 @@ jobs:
           restore-keys: image-derivatives-
 
       - name: Build with Jekyll
-        run: bundle exec jekyll build
-        env:
-          JEKYLL_ENV: production
+        run: just build
 
       - name: Restore lychee cache
         uses: actions/cache@v6
