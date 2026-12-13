@@ -14,7 +14,7 @@
 # Main-only steps in the build job (gated on github.ref == refs/heads/main),
 # ordered so PDS records — an external, not-automatically-reversible
 # system — are only written after ALL site gates pass:
-#   4. `atproto/publish.py publish` — syncs _posts/ and _books/ (and the
+#   4. `blog.atproto._admin publish` — syncs _posts/ and _books/ (and the
 #      publication record from _config.yml) to the PDS and writes _data/standard_site.json. Requires the BSKY_APP_PASSWORD
 #      repo secret and a non-empty standard_site.publication_uri (an empty
 #      value is a hard failure — repo rule 5).
@@ -27,7 +27,7 @@
 # The build job fixes one `time:` before the first build and gives it to both
 # builds, both cross-checks, and publish (--site-time), so all of them agree
 # on which future-dated documents are due. The test job's validate and the
-# branch dry run use the current clock: they have no built site to agree with.
+# branch preview use the current clock: they have no built site to agree with.
 #
 # Both jobs install ImageMagick from apt: the build's ImageDerivatives
 # generator encodes WebP cover copies with it, and the Ruby tests encode
@@ -125,11 +125,11 @@ jobs:
       - name: Validate posts for AT Protocol publish
         run: just check-publish
 
-      # Shows what a merge would publish. Needs no secrets: the dry run
+      # Shows what a merge would publish. Needs no secrets: the preview
       # reads public records and refuses every write. Blocking, so a
       # bsky.social outage fails branch CI (rerun the job); main skips it
       # and keeps skip_publish for the real publish.
-      - name: Dry-run AT Protocol publish
+      - name: Preview AT Protocol publish
         if: github.ref != 'refs/heads/main'
         run: just preview-publish
 
@@ -236,8 +236,10 @@ jobs:
       # to publish with `just`.
       - name: Publish standard.site records
         if: github.ref == 'refs/heads/main' && steps.current.outputs.value == 'true' && inputs.skip_publish != true
-        working-directory: _scripts
-        run: uv run --locked python atproto/publish.py publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --site-time "${{ steps.build-time.outputs.value }}"
+        run: >-
+          uv run --locked --project _scripts python -m blog.atproto._admin publish
+          --data-out _data/standard_site.json
+          --site-time "${{ steps.build-time.outputs.value }}"
         env:
           BSKY_HANDLE: alexgude.com
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}

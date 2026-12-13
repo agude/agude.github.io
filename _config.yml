@@ -122,7 +122,7 @@ collections:
         output: true
         # Pin explicitly: the AT Protocol publish script derives record
         # paths as /books/<filename-stem>/ and the CI site cross-check
-        # enforces the match. Do not change without updating _scripts/atproto/.
+        # enforces the match. Do not change without updating _scripts/src/blog/atproto/.
         permalink: /books/:path/
 
 defaults:

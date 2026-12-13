@@ -85,9 +85,9 @@ run_ruby() {
 }
 
 run_publication() {
-  local arguments=(--posts-dir ../_posts --books-dir ../_books --site-dir "$site_path")
+  local arguments=(--site-dir "$site_path")
   [ -z "$site_time" ] || arguments+=(--site-time "$site_time")
-  (cd _scripts && uv run --locked python atproto/publish.py validate "${arguments[@]}")
+  uv run --locked --project _scripts blog publish validate "${arguments[@]}"
 }
 
 # Install Chromium once, before the first browser check. GitHub's runners also

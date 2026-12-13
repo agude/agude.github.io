@@ -1,4 +1,4 @@
-"""Tests for atproto/publish.py — all HTTP calls are mocked; no network access."""
+"""Tests for blog.atproto — all HTTP calls are mocked; no network access."""
 
 import argparse
 import json
@@ -14,12 +14,13 @@ import pytest
 import requests
 import yaml
 
-from atproto import publish
-from atproto.publish import (
+from blog import cli
+from blog.atproto import _admin, publish
+from blog.atproto._cli import parse_site_time
+from blog.atproto.publish import (
     AtprotoClient,
     _can_derive_date,
     _extract_rkey,
-    _get_env,
     _plain_title,
     _records_differ,
     get_publication_uri,
@@ -27,9 +28,9 @@ from atproto.publish import (
     load_config,
     parse_book,
     parse_post,
-    sync_documents,
-    validate_documents,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------------------
 # Mock transport
@@ -56,16 +57,23 @@ class MockTransport:
     """
 
     def __init__(self) -> None:
-        self._queue: list[MockResponse] = []
+        self._queue: list[MockResponse | Exception] = []
         self.calls: list[tuple] = []
         self.routes: dict[str, MockResponse] = {}
 
     def push(self, data: dict | None = None, status_code: int = 200) -> None:
         self._queue.append(MockResponse(data, status_code))
 
+    def drop_connection(self) -> None:
+        """Queue a connection that closes before its response arrives."""
+        self._queue.append(requests.ConnectionError("connection dropped"))
+
     def _pop(self) -> MockResponse:
         assert self._queue, "MockTransport response queue is empty"
-        return self._queue.pop(0)
+        response = self._queue.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
     def _route_for(self, url: str) -> MockResponse | None:
         for key, resp in self.routes.items():
@@ -128,6 +136,30 @@ def make_client(transport: MockTransport) -> AtprotoClient:
     return AtprotoClient(
         "https://bsky.social", "handle.bsky.social", "password", _session=transport
     )
+
+
+def _no_books(posts_dir: Path) -> Path:
+    """Return an empty books directory. The posts scan skips it, as it skips any `_` directory."""
+    books = posts_dir / "_books"
+    if posts_dir.is_dir():
+        books.mkdir(exist_ok=True)
+    return books
+
+
+# Most tests need only posts, so these run the functions without any books.
+
+
+def sync_documents(client, posts, data_out, uri, config, books_dir=None, **options) -> None:
+    books = books_dir or _no_books(posts)
+    publish.sync_documents(client, posts, books, data_out, uri, config, **options)
+
+
+def preview_sync(client, posts, uri, config) -> None:
+    publish.preview_sync(client, posts, _no_books(posts), uri, config)
+
+
+def validate_documents(posts, books_dir=None, **options) -> bool:
+    return publish.validate_documents(posts, books_dir or _no_books(posts), **options)
 
 
 def write_existing_post(directory: Path) -> dict:
@@ -564,7 +596,7 @@ class TestDataFile:
         assert "/blog/alpha/" in result
         assert result["/blog/alpha/"] == "at://did:plc:test123/site.standard.document/newrkey"
 
-    def test_dry_run_writes_no_data_file(self, tmp_path: Path) -> None:
+    def test_preview_writes_no_file(self, tmp_path: Path) -> None:
         (tmp_path / "2025-01-01-existing.md").write_text("---\ntitle: Existing\n---\n")
         (tmp_path / "2025-01-02-new.md").write_text("---\ntitle: New\n---\n")
 
@@ -578,13 +610,12 @@ class TestDataFile:
             "publishedAt": "2025-01-01T00:00:00Z",
         }
         transport.push({"records": [{"uri": DOC_URI, "value": existing_rec}]})
+        _no_books(tmp_path)
+        before = sorted(tmp_path.iterdir())
 
-        data_out = tmp_path / "out.json"
-        sync_documents(client, tmp_path, data_out, PUB_URI, TEST_CONFIG, dry_run=True)
+        preview_sync(client, tmp_path, PUB_URI, TEST_CONFIG)
 
-        # A dry-run map would be missing every would-be-created record; a
-        # stale partial file must not overwrite the real one.
-        assert not data_out.exists()
+        assert sorted(tmp_path.iterdir()) == before
 
     def test_data_file_sorted_by_path(self, tmp_path: Path) -> None:
         (tmp_path / "2025-01-01-zzz.md").write_text("---\ntitle: Z\n---\n")
@@ -651,7 +682,7 @@ class TestSyncSiteTimeCutoff:
         client = make_client(transport)
         transport.push(write_existing_post(tmp_path))
         transport.push({"uri": NEW_DOC_URI})
-        cutoff = publish.parse_site_time("2020-01-01T00:00:00-08:00")
+        cutoff = parse_site_time("2020-01-01T00:00:00-08:00")
 
         sync_documents(client, tmp_path, data_out, PUB_URI, TEST_CONFIG, site_time=cutoff)
 
@@ -660,15 +691,6 @@ class TestSyncSiteTimeCutoff:
 
 
 class TestSyncErrorMessages:
-    def test_empty_publication_uri_message_names_the_uri(self, tmp_path: Path) -> None:
-        transport = MockTransport()
-        client = make_client(transport)
-
-        with pytest.raises(publish.PublishError) as exc_info:
-            sync_documents(client, tmp_path, tmp_path / "out.json", "", TEST_CONFIG)
-
-        assert "publication_uri" in str(exc_info.value)
-
     def test_duplicate_remote_path_message_names_path_and_both_rkeys(self, tmp_path: Path) -> None:
         write_existing_post(tmp_path)
         transport = MockTransport()
@@ -739,7 +761,7 @@ class TestPublicationRecordWrites:
 
         assert "Updated publication record" in capsys.readouterr().out
 
-    def test_dry_run_plans_the_publication_update_without_writing(
+    def test_preview_names_the_publication_update_without_writing(
         self, tmp_path: Path, capsys
     ) -> None:
         transport = MockTransport()
@@ -747,7 +769,7 @@ class TestPublicationRecordWrites:
         self._drifted(transport)
         transport.push(write_existing_post(tmp_path))
 
-        sync_documents(client, tmp_path, tmp_path / "out.json", PUB_URI, TEST_CONFIG, dry_run=True)
+        preview_sync(client, tmp_path, PUB_URI, TEST_CONFIG)
 
         assert [c for c in transport.calls if "putRecord" in c[1]] == []
         assert "[dry-run] Would update publication record" in capsys.readouterr().out
@@ -876,7 +898,7 @@ class TestDocumentWriteOutput:
         lines = capsys.readouterr().out.splitlines()
         assert any("/blog/alpha/" in line and NEW_DOC_URI in line for line in lines)
 
-    def test_dry_run_plan_names_each_create_update_and_the_data_file(
+    def test_preview_names_each_create_and_update_and_counts_the_links(
         self, tmp_path: Path, capsys
     ) -> None:
         (tmp_path / "2025-01-02-new.md").write_text("---\ntitle: New\n---\n")
@@ -891,15 +913,13 @@ class TestDocumentWriteOutput:
             "publishedAt": "2025-01-01T00:00:00Z",
         }
         transport.push({"records": [{"uri": DOC_URI, "cid": "cid1", "value": remote_rec}]})
-        data_out = tmp_path / "out.json"
 
-        sync_documents(client, tmp_path, data_out, PUB_URI, TEST_CONFIG, dry_run=True)
+        preview_sync(client, tmp_path, PUB_URI, TEST_CONFIG)
 
         out = capsys.readouterr().out
         assert "[dry-run] Would create: /blog/new/" in out
         assert "[dry-run] Would update: /blog/existing/" in out
-        assert "Would write" in out
-        assert str(data_out) in out
+        assert "Would write 2 document links" in out
 
 
 class TestUpdatedAtStamp:
@@ -943,16 +963,16 @@ class TestEnvVars:
     def test_missing_bsky_handle_exits(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("BSKY_HANDLE", raising=False)
         with pytest.raises(publish.PublishError):
-            _get_env("BSKY_HANDLE")
+            _admin._environment("BSKY_HANDLE")
 
     def test_missing_bsky_app_password_exits(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
         with pytest.raises(publish.PublishError):
-            _get_env("BSKY_APP_PASSWORD")
+            _admin._environment("BSKY_APP_PASSWORD")
 
     def test_present_env_var_returns_value(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("BSKY_HANDLE", "alexgude.com")
-        assert _get_env("BSKY_HANDLE") == "alexgude.com"
+        assert _admin._environment("BSKY_HANDLE") == "alexgude.com"
 
 
 # ---------------------------------------------------------------------------
@@ -1096,10 +1116,12 @@ class TestLoadConfig:
 
 class TestPublicationUriGuards:
     def test_sync_documents_requires_publication_uri(self, tmp_path: Path) -> None:
+        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
-        with pytest.raises(publish.PublishError):
+        with pytest.raises(publish.PublishError, match="publication_uri is malformed"):
             sync_documents(client, tmp_path, tmp_path / "out.json", "", TEST_CONFIG)
+        assert [c for c in transport.calls if "com.atproto.repo" in c[1]] == []
 
     def test_created_records_include_site(self, tmp_path: Path) -> None:
         (tmp_path / "2025-01-01-alpha.md").write_text("---\ntitle: Alpha\n---\n")
@@ -1128,32 +1150,6 @@ class TestPublicationUriGuards:
         create_calls = [c for c in transport.calls if "createRecord" in c[1]]
         assert len(create_calls) == 1
         assert "orphan" not in capsys.readouterr().err.lower()
-
-    def test_main_publish_fails_hard_when_unconfigured(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
-    ) -> None:
-        # The URI is committed; a blank value means a broken config and
-        # must fail the build, not silently un-publish everything.
-        monkeypatch.setattr(publish, "load_config", lambda: {})
-        data_out = tmp_path / "out.json"
-        books = tmp_path / "books"
-        books.mkdir()
-
-        with pytest.raises(SystemExit) as exc_info:
-            publish.main(
-                [
-                    "publish",
-                    "--posts-dir",
-                    str(tmp_path),
-                    "--books-dir",
-                    str(books),
-                    "--data-out",
-                    str(data_out),
-                ]
-            )
-        assert exc_info.value.code == 1
-        assert "publication_uri" in capsys.readouterr().err
-        assert not data_out.exists()
 
 
 # ---------------------------------------------------------------------------
@@ -1324,47 +1320,6 @@ class TestValidatePosts:
         # If it tried to make HTTP calls, requests would error without mocking.
         self._post(tmp_path, "2025-01-01-post.md", "---\ntitle: Post\n---\n")
         assert validate_documents(tmp_path) is True
-
-
-# ---------------------------------------------------------------------------
-# validate via main() CLI — no credentials required
-# ---------------------------------------------------------------------------
-
-
-class TestValidateViaCLI:
-    def _books(self, tmp_path: Path) -> Path:
-        books = tmp_path / "books"
-        books.mkdir(exist_ok=True)
-        return books
-
-    def test_valid_posts_exit_zero(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        (tmp_path / "2025-01-01-good.md").write_text("---\ntitle: Good\n---\n")
-        monkeypatch.delenv("BSKY_HANDLE", raising=False)
-        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
-        publish.main(
-            [
-                "validate",
-                "--posts-dir",
-                str(tmp_path),
-                "--books-dir",
-                str(self._books(tmp_path)),
-            ]
-        )
-
-    def test_invalid_post_exits_one(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        (tmp_path / "2025-01-01-bad.md").write_text("---\ntitle: ''\n---\n")
-        monkeypatch.delenv("BSKY_HANDLE", raising=False)
-        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
-        with pytest.raises(SystemExit):
-            publish.main(
-                [
-                    "validate",
-                    "--posts-dir",
-                    str(tmp_path),
-                    "--books-dir",
-                    str(self._books(tmp_path)),
-                ]
-            )
 
 
 # ---------------------------------------------------------------------------
@@ -1996,9 +1951,8 @@ class TestDeleteOrphans:
 
 
 class TestSyncEmptyCorpus:
-    @pytest.mark.parametrize("dry_run", [False, True])
-    def test_refuses_and_keeps_the_data_file(self, tmp_path: Path, dry_run: bool) -> None:
-        # An existing-but-wrong --posts-dir must not write {} and drop every
+    def test_refuses_and_keeps_the_data_file(self, tmp_path: Path) -> None:
+        # An existing but empty directory must not write {} and drop every
         # document link tag. The previous data file stays as it was.
         posts = tmp_path / "posts"
         books = tmp_path / "books"
@@ -2011,30 +1965,10 @@ class TestSyncEmptyCorpus:
         transport.push({"records": [{"uri": DOC_URI, "value": {"site": PUB_URI, "path": "/a/"}}]})
 
         with pytest.raises(publish.PublishError, match="no local documents found"):
-            sync_documents(
-                client, posts, data_out, PUB_URI, TEST_CONFIG, books_dir=books, dry_run=dry_run
-            )
+            sync_documents(client, posts, data_out, PUB_URI, TEST_CONFIG, books_dir=books)
 
         assert data_out.read_text() == '{"/blog/kept/": "at://kept"}\n'
         assert [c for c in transport.calls if c[0] == "POST" and "createSession" not in c[1]] == []
-
-
-class TestDeleteOrphansBlastRadius:
-    def test_refuses_when_no_local_documents(self, tmp_path: Path, capsys) -> None:
-        # An existing-but-wrong --posts-dir must never classify the whole
-        # remote corpus as orphans.
-        posts = tmp_path / "posts"
-        books = tmp_path / "books"
-        posts.mkdir()
-        books.mkdir()
-        transport = MockTransport()
-        client = make_client(transport)
-
-        with pytest.raises(publish.PublishError) as exc_info:
-            publish.delete_orphans(client, posts, books, PUB_URI, confirmed=True)
-        assert "refusing" in str(exc_info.value)
-        delete_calls = [c for c in transport.calls if "deleteRecord" in c[1]]
-        assert len(delete_calls) == 0
 
 
 def _orphan_dirs(tmp_path: Path) -> tuple[Path, Path]:
@@ -2094,12 +2028,12 @@ class TestDeleteOrphansGuards:
         transport = MockTransport()
         client = make_client(transport)
 
-        with pytest.raises(publish.PublishError, match="publication_uri"):
+        with pytest.raises(publish.PublishError, match="publication_uri is malformed"):
             publish.delete_orphans(client, posts, books, "", confirmed=True)
 
         assert [c for c in transport.calls if "com.atproto.repo" in c[1]] == []
 
-    def test_empty_local_corpus_refusal_names_flags(self, tmp_path: Path) -> None:
+    def test_empty_local_corpus_is_refused_and_names_the_directories(self, tmp_path: Path) -> None:
         posts, books = _orphan_dirs(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
@@ -2109,8 +2043,9 @@ class TestDeleteOrphansGuards:
             publish.delete_orphans(client, posts, books, PUB_URI, confirmed=True)
 
         message = str(exc_info.value)
-        assert "no local documents found" in message.lower()
-        assert "--posts-dir/--books-dir" in message
+        assert "no local documents found" in message
+        assert str(posts) in message
+        assert str(books) in message
         assert _calls(transport, "POST", "deleteRecord") == []
 
     def test_book_review_counts_as_local_document(self, tmp_path: Path, capsys) -> None:
@@ -2291,23 +2226,23 @@ class TestFutureDatedPosts:
         # not built by a 10:00 run on the same day.
         f = tmp_path / "2026-11-14-evening.md"
         f.write_text("---\ntitle: Evening\ndate: 2026-11-14 23:00:00 -0800\n---\n")
-        morning = publish.parse_site_time("2026-11-14T10:00:00-08:00")
-        late = publish.parse_site_time("2026-11-14T23:00:00-08:00")
+        morning = parse_site_time("2026-11-14T10:00:00-08:00")
+        late = parse_site_time("2026-11-14T23:00:00-08:00")
         assert parse_post(f, morning) is None
         assert parse_post(f, late) is not None
 
     def test_cutoff_uses_the_given_time_not_now(self, tmp_path: Path) -> None:
         f = tmp_path / "2026-11-15-midnight.md"
         f.write_text("---\ntitle: Midnight\n---\n")
-        assert parse_post(f, publish.parse_site_time("2026-11-14T23:59:59-08:00")) is None
-        assert parse_post(f, publish.parse_site_time("2026-11-15T00:00:00-08:00")) is not None
+        assert parse_post(f, parse_site_time("2026-11-14T23:59:59-08:00")) is None
+        assert parse_post(f, parse_site_time("2026-11-15T00:00:00-08:00")) is not None
 
     def test_book_after_site_time_skipped(self, tmp_path: Path) -> None:
         # Jekyll keeps a future-dated review in the collection but writes no page.
         f = tmp_path / "later.md"
         f.write_text("---\ntitle: Later\ndate: 2026-11-14 23:00:00 -0800\n---\n")
-        assert parse_book(f, tmp_path, publish.parse_site_time("2026-11-14T10:00:00-08:00")) is None
-        assert parse_book(f, tmp_path, publish.parse_site_time("2026-11-15T07:00:00Z")) is not None
+        assert parse_book(f, tmp_path, parse_site_time("2026-11-14T10:00:00-08:00")) is None
+        assert parse_book(f, tmp_path, parse_site_time("2026-11-15T07:00:00Z")) is not None
 
     @pytest.mark.parametrize(
         "fixture",
@@ -2335,7 +2270,7 @@ class TestFutureDatedPosts:
     ) -> None:
         for name in ("alpha", "beta"):
             (tmp_path / f"2026-11-15-{name}.md").write_text("---\ntitle: Fixture\n---\n")
-        before = publish.parse_site_time("2026-11-14T23:59:59-08:00")
+        before = parse_site_time("2026-11-14T23:59:59-08:00")
         after = before + timedelta(seconds=2)
         clock_reads = []
 
@@ -2346,7 +2281,7 @@ class TestFutureDatedPosts:
                 return before if len(clock_reads) == 1 else after
 
         monkeypatch.setattr(publish, "datetime", AdvancingDatetime)
-        assert list(publish._collect_documents(tmp_path, None)) == []
+        assert list(publish._collect_documents(tmp_path, _no_books(tmp_path))) == []
         assert len(clock_reads) == 1
 
     def test_document_instant_rejects_unknown_formats(self) -> None:
@@ -2362,22 +2297,22 @@ class TestFutureDatedPosts:
         site = tmp_path / "_site"
         (site / "books").mkdir(parents=True)
         (site / "blog").mkdir()
-        before_midnight = publish.parse_site_time("2026-11-14T23:58:00-08:00")
+        before_midnight = parse_site_time("2026-11-14T23:58:00-08:00")
         assert validate_documents(posts, site_dir=site, site_time=before_midnight)
-        after_midnight = publish.parse_site_time("2026-11-15T00:03:00-08:00")
+        after_midnight = parse_site_time("2026-11-15T00:03:00-08:00")
         assert not validate_documents(posts, site_dir=site, site_time=after_midnight)
 
     @pytest.mark.parametrize("text", ["2026-11-14T23:58:00", "tomorrow"])
     def test_site_time_requires_an_offset_timestamp(self, text: str) -> None:
         with pytest.raises(argparse.ArgumentTypeError):
-            publish.parse_site_time(text)
+            parse_site_time(text)
 
     @pytest.mark.parametrize("text", ["2026-11-14T23:58:00", "tomorrow"])
     def test_site_time_error_quotes_the_rejected_value(self, text: str) -> None:
         # The argparse message is the only place the operator sees which
         # --site-time value was rejected.
         with pytest.raises(argparse.ArgumentTypeError) as exc:
-            publish.parse_site_time(text)
+            parse_site_time(text)
         assert repr(text) in str(exc.value)
 
 
@@ -2546,12 +2481,10 @@ class TestRetries:
     def test_login_connection_error_is_not_retried(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # createSession mints a session per call and is rate-limited, so a
         # failed login stops the run instead of trying again.
-        import requests as _requests
-
         monkeypatch.setattr(publish.time, "sleep", lambda s: None)
         transport = self.FlakyTransport("createSession", failures=1)
         transport.push(LOGIN_RESPONSE)
-        with pytest.raises(_requests.ConnectionError):
+        with pytest.raises(publish.PublishError, match=r"log in to the PDS.*transient"):
             AtprotoClient("https://bsky.social", "h", "p", _session=transport)
         assert transport._failures == 0
         assert [c for c in transport.calls if "createSession" in c[1]] == []
@@ -2572,6 +2505,27 @@ class TestRetries:
         client = AtprotoClient("https://bsky.social", "h", "p", _session=transport)
         transport.push({"records": []})
         assert client.list_records("site.standard.document") == []
+
+    @pytest.mark.parametrize("failures", [publish.READ_RETRIES - 1, publish.READ_RETRIES])
+    def test_read_connection_errors_are_reported_after_the_last_attempt(
+        self, monkeypatch: pytest.MonkeyPatch, failures: int
+    ) -> None:
+        delays: list[float] = []
+        monkeypatch.setattr(publish.time, "sleep", delays.append)
+        transport = self.FlakyTransport("getRecord", failures)
+        transport.push({"value": "found"})
+        client = AtprotoClient.read_only("https://bsky.social", "did:plc:x", _session=transport)
+
+        def read() -> dict | None:
+            return client.get_record("did:plc:x", "site.standard.publication", "rkey")
+
+        if failures < publish.READ_RETRIES:
+            assert read() == {"value": "found"}
+        else:
+            with pytest.raises(publish.PublishError, match=r"read from the PDS.*transient"):
+                read()
+        assert transport._failures == 0
+        assert delays == [1, 2]
 
 
 class RecordingTransport(MockTransport):
@@ -3010,83 +2964,113 @@ CONFIGURED_DID = "did:plc:y5qiqqtzjmlwggzuttldivxq"
 
 
 def _cli_transport(monkeypatch: pytest.MonkeyPatch) -> MockTransport:
-    """Serve the publication and an empty document list to main()."""
+    """Serve the publication and an empty document list to the commands."""
     transport = MockTransport()
     transport.routes["createSession"] = MockResponse(LOGIN_RESPONSE)
     transport.routes["getRecord"] = MockResponse(PUB_RECORD_RESPONSE)
     transport.routes["listRecords"] = MockResponse({"records": []})
     monkeypatch.setattr(publish.requests, "Session", lambda: transport)
-    monkeypatch.setattr(publish, "load_config", lambda: TEST_CONFIG)
     return transport
 
 
-def _run_main(argv: list[str]) -> int:
+@pytest.fixture
+def site(tmp_path: Path) -> Path:
+    """A checkout with one post, which _cli_transport's PDS does not have yet."""
+    root = tmp_path / "site"
+    (root / "_books").mkdir(parents=True)
+    (root / "_config.yml").write_text(yaml.safe_dump(TEST_CONFIG))
+    write_existing_post(root / "_posts")
+    return root
+
+
+def _run(main, *argv: object) -> int:
+    """Run blog.cli.main or _admin.main and return the exit status."""
     try:
-        publish.main(argv)
+        return main([str(argument) for argument in argv])
     except SystemExit as exc:
         return exc.code
-    return 0
 
 
-def _publish_argv(tmp_path: Path, data_out: Path, *extra: str) -> list[str]:
-    posts = tmp_path / "posts"
-    books = tmp_path / "books"
-    posts.mkdir(exist_ok=True)
-    books.mkdir(exist_ok=True)
-    return [
-        "publish",
-        "--posts-dir",
-        str(posts),
-        "--books-dir",
-        str(books),
-        "--data-out",
-        str(data_out),
-        *extra,
-    ]
+NOW = "2026-01-01T00:00:00Z"
 
 
-class TestCredentialFreeDryRun:
-    def test_dry_run_needs_no_credentials(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+class TestPreviewCommand:
+    @pytest.mark.parametrize("credentials", [False, True])
+    def test_never_logs_in_or_writes(
+        self, site: Path, monkeypatch: pytest.MonkeyPatch, capsys, credentials: bool
     ) -> None:
-        monkeypatch.delenv("BSKY_HANDLE", raising=False)
-        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
+        for name in ("BSKY_HANDLE", "BSKY_APP_PASSWORD"):
+            if credentials:
+                monkeypatch.setenv(name, "dummy")
+            else:
+                monkeypatch.delenv(name, raising=False)
         transport = _cli_transport(monkeypatch)
-        data_out = tmp_path / "out.json"
+        before = sorted(site.rglob("*"))
 
-        write_existing_post(tmp_path / "posts")
-        code = _run_main(_publish_argv(tmp_path, data_out, "--dry-run"))
+        code = _run(cli.main, "publish", "preview", "--root", site)
 
-        assert code == 0, capsys.readouterr().err
-        assert [c for c in transport.calls if "createSession" in c[1]] == []
-        assert [c for c in transport.calls if c[0] == "POST"] == []
-        assert not data_out.exists()
+        captured = capsys.readouterr()
+        assert code == 0, captured.err
+        assert "Would create: /blog/existing/" in captured.out
+        assert transport.calls
+        assert all(call[0] == "GET" for call in transport.calls)
+        assert sorted(site.rglob("*")) == before
 
-    def test_dry_run_ignores_credentials_when_set(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+    def test_covers_posts_and_books_due_at_the_cutoff(self, site, monkeypatch, capsys) -> None:
+        _cli_transport(monkeypatch)
+        (site / "_posts/2030-01-01-future.md").write_text("---\ntitle: Future\n---\n")
+        (site / "_books/book.md").write_text("---\ntitle: Book\ndate: 2030-01-01\n---\n")
+
+        code = _run(
+            cli.main, "publish", "preview", "--root", site, "--site-time", "2031-01-01T00:00:00Z"
+        )
+
+        assert code == 0
+        out = capsys.readouterr().out
+        assert "Would create: /blog/future/" in out
+        assert "Would create: /books/book/" in out
+
+    def test_an_unreachable_pds_is_reported_without_a_traceback(
+        self, site: Path, monkeypatch: pytest.MonkeyPatch, capsys
     ) -> None:
-        # The dry run must not depend on the caller's environment.
-        monkeypatch.setenv("BSKY_HANDLE", "handle.bsky.social")
-        monkeypatch.setenv("BSKY_APP_PASSWORD", "password")
+        monkeypatch.setattr(publish.time, "sleep", lambda s: None)
         transport = _cli_transport(monkeypatch)
+        del transport.routes["getRecord"]
+        for _ in range(publish.READ_RETRIES):
+            transport.drop_connection()
 
-        write_existing_post(tmp_path / "posts")
-        code = _run_main(_publish_argv(tmp_path, tmp_path / "out.json", "--dry-run"))
+        assert _run(cli.main, "publish", "preview", "--root", site) == 1
+        (line,) = capsys.readouterr().err.splitlines()
+        assert line.startswith("ERROR: ")
+        assert "connection dropped" in line
 
-        assert code == 0, capsys.readouterr().err
-        assert [c for c in transport.calls if "createSession" in c[1]] == []
 
-    def test_publish_without_dry_run_still_requires_credentials(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+class TestPublicCommands:
+    """`just blog publish` must not reach anything that logs in or writes."""
+
+    @pytest.mark.parametrize(
+        "arguments",
+        [
+            ["publish"],
+            ["delete-orphans", "--yes"],
+            ["init-publication"],
+            ["_admin", "publish"],
+            ["preview", "--yes"],
+            ["preview", "--data-out", "out.json"],
+            ["preview", "publish"],
+            ["validate", "--data-out", "out.json"],
+        ],
+        ids=" ".join,
+    )
+    def test_privileged_commands_and_options_are_unknown(
+        self, site: Path, monkeypatch: pytest.MonkeyPatch, arguments: list[str]
     ) -> None:
-        monkeypatch.delenv("BSKY_HANDLE", raising=False)
-        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
+        monkeypatch.setenv("BSKY_HANDLE", "dummy")
+        monkeypatch.setenv("BSKY_APP_PASSWORD", "dummy")
+        monkeypatch.chdir(site)
         transport = _cli_transport(monkeypatch)
 
-        code = _run_main(_publish_argv(tmp_path, tmp_path / "out.json"))
-
-        assert code == 1
-        assert "BSKY_HANDLE" in capsys.readouterr().err
+        assert _run(cli.main, "publish", *arguments) == 2
         assert transport.calls == []
 
 
@@ -3204,7 +3188,7 @@ class TestAmbientCredentials:
 
 class TestDidFromPublicationUri:
     def test_configured_uri(self) -> None:
-        uri = get_publication_uri(load_config())
+        uri = get_publication_uri(load_config(REPO_ROOT / "_config.yml"))
         assert publish.did_from_publication_uri(uri) == CONFIGURED_DID
 
     @pytest.mark.parametrize(
@@ -3287,7 +3271,7 @@ class TestVerifyPublication:
 # ---------------------------------------------------------------------------
 
 
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "jekyll.yml"
+WORKFLOW = REPO_ROOT / ".github" / "workflows" / "jekyll.yml"
 
 
 def _workflow_steps(job: str) -> list[dict]:
@@ -3308,8 +3292,18 @@ class TestWorkflowPublish:
             "github.ref == 'refs/heads/main' && "
             "steps.current.outputs.value == 'true' && inputs.skip_publish != true"
         )
-        assert "--dry-run" not in step["run"]
+        command = shlex.split(step["run"])
+        assert command[command.index("blog.atproto._admin") + 1] == "publish"
+        assert command[command.index("--data-out") + 1] == "_data/standard_site.json"
         assert step["env"]["BSKY_APP_PASSWORD"] == "${{ secrets.BSKY_APP_PASSWORD }}"
+
+    def test_only_the_publish_step_has_the_secret_or_an_admin_command(self) -> None:
+        workflow = yaml.safe_load(WORKFLOW.read_text())
+        publish_step = _step(workflow["jobs"]["build"]["steps"], "Publish standard.site records")
+        publish_step.clear()
+        remaining = yaml.safe_dump(workflow)
+        assert "secrets." not in remaining
+        assert "_admin" not in remaining
 
     def test_every_build_job_cutoff_uses_the_fixed_time(self, tmp_path) -> None:
         # Both builds, both cross-checks, and publish must agree on which
@@ -3328,7 +3322,7 @@ class TestWorkflowPublish:
         phases = []
         for step in steps:
             for line in step.get("run", "").splitlines():
-                if not line.startswith("just ") and "atproto/publish.py" not in line:
+                if not line.startswith("just ") and "blog.atproto._admin" not in line:
                     continue
                 args = shlex.split(line)
                 phases.append(args[1] if args[0] == "just" else "publish")
@@ -3337,6 +3331,11 @@ class TestWorkflowPublish:
                 )
                 assert steps.index(clock) < steps.index(step)
         assert phases == ["build", "check-built", "publish", "build", "check-built"]
+
+    def test_the_artifact_keeps_the_verification_file(self) -> None:
+        # The upload drops dot-prefixed paths, such as .well-known/, by default.
+        upload = _step(_workflow_steps("build"), "Upload artifact")
+        assert upload["with"]["include-hidden-files"] is True
 
 
 class TestWorkflowCommitOrder:
@@ -3436,41 +3435,88 @@ class TestWorkflowSmokeTest:
 # ---------------------------------------------------------------------------
 
 
-class TestDispatchSubcommands:
+class TestValidateCommand:
+    @pytest.fixture(autouse=True)
+    def offline(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def refuse():
+            raise AssertionError("validate opened a network session")
+
+        monkeypatch.setattr(publish.requests, "Session", refuse)
+        monkeypatch.delenv("BSKY_HANDLE", raising=False)
+        monkeypatch.delenv("BSKY_APP_PASSWORD", raising=False)
+
+    def test_valid_documents_pass_from_a_subdirectory(self, site: Path, monkeypatch) -> None:
+        monkeypatch.chdir(site / "_posts")
+        assert _run(cli.main, "publish", "validate") == 0
+
+    @pytest.mark.parametrize("name", ["_posts/2025-01-01-bad.md", "_books/bad.md"])
+    def test_an_invalid_document_fails_and_is_named(self, site: Path, capsys, name: str) -> None:
+        (site / name).write_text("---\ntitle: ''\ndate: 2025-01-01\n---\n")
+        assert _run(cli.main, "publish", "validate", "--root", site) == 1
+        error = capsys.readouterr().err
+        assert Path(name).name in error
+        assert "not ready to publish" in error
+
+    def test_a_checkout_without_posts_fails(self, site: Path, capsys) -> None:
+        (site / "_posts").rename(site / "elsewhere")
+        assert _run(cli.main, "publish", "validate", "--root", site) == 1
+        assert "_posts" in capsys.readouterr().err
+
+    def test_checks_the_built_site_at_the_cutoff(self, site: Path) -> None:
+        (site / "_posts/2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
+        (site / "_books/book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        built = site / "built"
+        for directory in ("blog/existing", "books/book", ".well-known"):
+            (built / directory).mkdir(parents=True)
+        (built / "blog/existing/index.html").write_text("")
+        publication = built / ".well-known/site.standard.publication"
+        publication.write_text(PUB_URI)
+        argv = ["publish", "validate", "--root", site, "--site-dir", built]
+        argv += ["--site-time", "2021-01-01T00:00:00Z"]
+
+        assert _run(cli.main, *argv) == 1
+        (built / "books/book/index.html").write_text("")
+        assert _run(cli.main, *argv) == 0
+        assert _run(cli.main, *argv[:-2]) == 1  # The later post is due now.
+        publication.write_text("wrong")
+        assert _run(cli.main, *argv) == 1
+
+
+class TestAdminCommands:
     @pytest.fixture(autouse=True)
     def transport(self, monkeypatch: pytest.MonkeyPatch) -> MockTransport:
         monkeypatch.setenv("BSKY_HANDLE", "handle.example")
         monkeypatch.setenv("BSKY_APP_PASSWORD", "app-password")
         return _cli_transport(monkeypatch)
 
-    @pytest.mark.parametrize("argv", [[], ["unknown"]])
-    def test_requires_known_subcommand(self, argv, transport):
-        assert _run_main(argv) == 2
-        assert not transport.calls
+    @pytest.mark.parametrize(
+        "argv",
+        [
+            [],
+            ["unknown"],
+            ["publish"],
+            ["publish", "--data-out", "out.json"],
+            ["publish", "--site-time", NOW],
+            ["publish", "--data-out", "out.json", "--site-time", "yesterday"],
+        ],
+        ids=" ".join,
+    )
+    def test_a_wrong_command_line_sends_nothing(self, site, monkeypatch, transport, argv) -> None:
+        monkeypatch.chdir(site)
+        assert _run(_admin.main, *argv) == 2
+        assert transport.calls == []
 
-    @pytest.mark.parametrize("command", ["publish", "validate", "delete-orphans"])
-    def test_required_paths(self, command, tmp_path, transport):
-        flags = _publish_argv(tmp_path, tmp_path / "out.json")[1:]
-        if command != "publish":
-            flags = flags[:-2]
-        for index in range(0, len(flags), 2):
-            assert _run_main([command, *flags[:index], *flags[index + 2 :]]) == 2
-        assert not transport.calls
+    def publish(self, site: Path, data: Path, time: str = NOW) -> int:
+        return _run(_admin.main, "publish", "--root", site, "--data-out", data, "--site-time", time)
 
-    def test_publish_rejects_invalid_cutoff(self, tmp_path, transport):
-        argv = _publish_argv(tmp_path, tmp_path / "out.json", "--site-time", "yesterday")
-        assert _run_main(argv) == 2
-        assert not transport.calls
-
-    def test_publish_writes_only_documents_due_at_cutoff(self, tmp_path, transport):
+    def test_publish_writes_only_documents_due_at_cutoff(self, site, tmp_path, transport) -> None:
         data = tmp_path / "out.json"
-        argv = _publish_argv(tmp_path, data, "--site-time", "2021-01-01T00:00:00Z")
-        transport.routes["listRecords"] = MockResponse(write_existing_post(tmp_path / "posts"))
-        (tmp_path / "posts/2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
-        (tmp_path / "books/book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+        transport.routes["listRecords"] = MockResponse(write_existing_post(site / "_posts"))
+        (site / "_posts/2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
+        (site / "_books/book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
         transport.push({"uri": NEW_DOC_URI})
 
-        assert _run_main(argv) == 0
+        assert self.publish(site, data, "2021-01-01T00:00:00Z") == 0
         assert json.loads(data.read_text()) == {
             "/blog/existing/": EXISTING_DOC_URI,
             "/books/book/": NEW_DOC_URI,
@@ -3478,66 +3524,101 @@ class TestDispatchSubcommands:
         (create,) = _calls(transport, "POST", "createRecord")
         assert create[2]["record"]["site"] == PUB_URI
 
-    def test_validate_checks_built_site_at_cutoff(self, tmp_path, transport):
-        posts, books = _orphan_dirs(tmp_path)
-        (posts / "2022-01-01-future.md").write_text("---\ntitle: Future\n---\n")
-        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
-        site = tmp_path / "_site"
-        (site / "blog").mkdir(parents=True)
-        (site / "books/book").mkdir(parents=True)
-        (site / ".well-known").mkdir()
-        publication = site / ".well-known/site.standard.publication"
-        publication.write_text(PUB_URI)
-        argv = [
-            "validate",
-            "--posts-dir",
-            str(posts),
-            "--books-dir",
-            str(books),
-            "--site-dir",
-            str(site),
-            "--site-time",
-            "2021-01-01T00:00:00Z",
-        ]
-        assert _run_main(argv) == 1
-        (site / "books/book/index.html").write_text("")
-        assert _run_main(argv) == 0
-        publication.write_text("wrong")
-        assert _run_main(argv) == 1
-        assert not transport.calls
+    @pytest.mark.parametrize("command", ["publish", "delete-orphans"])
+    def test_a_blank_publication_uri_fails_before_login(
+        self, site, tmp_path, capsys, transport, command: str
+    ) -> None:
+        # The URI is committed; a blank value means a broken config and
+        # must fail the build, not silently un-publish everything.
+        config = {**TEST_CONFIG, "standard_site": {"publication_uri": ""}}
+        (site / "_config.yml").write_text(yaml.safe_dump(config))
+        data = tmp_path / "out.json"
+        code = (
+            self.publish(site, data)
+            if command == "publish"
+            else _run(_admin.main, command, "--root", site)
+        )
+        assert code == 1
+        assert "publication_uri" in capsys.readouterr().err
+        assert transport.calls == []
+        assert not data.exists()
 
     @pytest.mark.parametrize("confirmed", [False, True])
-    def test_only_confirmed_orphans_are_deleted(self, tmp_path, transport, confirmed):
-        posts, books = _orphan_dirs(tmp_path)
-        records = write_existing_post(posts)["records"]
-        (books / "book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
+    def test_only_confirmed_orphans_are_deleted(self, site, transport, confirmed) -> None:
+        records = write_existing_post(site / "_posts")["records"]
+        (site / "_books/book.md").write_text("---\ntitle: Book\ndate: 2020-01-01\n---\n")
         records.append({"uri": NEW_DOC_URI, "value": {"site": PUB_URI, "path": "/books/book/"}})
         transport.routes["listRecords"] = MockResponse(
             {"records": records + ORPHAN_PAGE["records"]}
         )
         transport.push({})
-        argv = ["delete-orphans", "--posts-dir", str(posts), "--books-dir", str(books)]
-        if confirmed:
-            argv.append("--yes")
-        assert _run_main(argv) == 0
+        argv = ["delete-orphans", "--root", site, *(["--yes"] if confirmed else [])]
+
+        assert _run(_admin.main, *argv) == 0
         deleted = _calls(transport, "POST", "deleteRecord")
         assert [call[2]["rkey"] for call in deleted] == (["rkeydoc1"] if confirmed else [])
 
-    def test_init_uses_environment_and_site_config(self, monkeypatch, transport):
-        monkeypatch.setattr(publish, "load_config", lambda: {**TEST_CONFIG, "standard_site": {}})
+    @pytest.mark.parametrize("option", ["--y", "--ye", "--yes=no"])
+    def test_only_the_complete_confirmation_is_accepted(self, site, transport, option) -> None:
+        transport.routes["listRecords"] = MockResponse(ORPHAN_PAGE)
+
+        assert _run(_admin.main, "delete-orphans", "--root", site, option) == 2
+        assert transport.calls == []
+
+    def test_a_failed_login_is_reported_without_a_traceback(self, site, capsys, transport) -> None:
+        del transport.routes["createSession"]
+        transport.drop_connection()
+
+        assert _run(_admin.main, "delete-orphans", "--root", site) == 1
+        (line,) = capsys.readouterr().err.splitlines()
+        assert line.startswith("ERROR: ")
+        assert "connection dropped" in line
+        assert "app-password" not in line
+
+    def test_init_uses_environment_and_site_config(self, site, transport) -> None:
+        (site / "_config.yml").write_text(yaml.safe_dump({**TEST_CONFIG, "standard_site": {}}))
         transport.push({"uri": PUB_URI})
-        assert _run_main(["init-publication"]) == 0
+
+        assert _run(_admin.main, "init-publication", "--root", site) == 0
         (login,) = _calls(transport, "POST", "createSession")
         assert login[1] == f"{publish.PDS_URL}/xrpc/com.atproto.server.createSession"
         assert login[2] == {"identifier": "handle.example", "password": "app-password"}
         (create,) = _calls(transport, "POST", "createRecord")
         assert create[2]["record"] == PUB_RECORD_RESPONSE["value"]
 
-    def test_missing_password_prevents_login(self, monkeypatch, capsys, transport):
-        monkeypatch.delenv("BSKY_APP_PASSWORD")
-        assert _run_main(["init-publication"]) == 1
-        assert "BSKY_APP_PASSWORD" in capsys.readouterr().err
-        assert not transport.calls
+    @pytest.mark.parametrize(
+        ("command", "named"),
+        [(["delete-orphans", "--yes"], "/blog/"), (["init-publication"], "publication record")],
+    )
+    def test_a_lost_connection_is_reported_without_a_traceback(
+        self, site, capsys, transport, command: list[str], named: str
+    ) -> None:
+        if command == ["init-publication"]:
+            config = {**TEST_CONFIG, "standard_site": {}}
+            (site / "_config.yml").write_text(yaml.safe_dump(config))
+        else:
+            transport.routes["listRecords"] = MockResponse(ORPHAN_PAGE)
+        transport.drop_connection()
+
+        assert _run(_admin.main, *command, "--root", site) == 1
+        error = capsys.readouterr().err
+        assert named in error
+        assert "may have made the change" in error
+
+    @pytest.mark.parametrize("missing", ["BSKY_HANDLE", "BSKY_APP_PASSWORD"])
+    @pytest.mark.parametrize("command", ["publish", "delete-orphans", "init-publication"])
+    def test_a_missing_credential_prevents_login(
+        self, site, tmp_path, monkeypatch, capsys, transport, command: str, missing: str
+    ) -> None:
+        monkeypatch.delenv(missing)
+        code = (
+            self.publish(site, tmp_path / "out.json")
+            if command == "publish"
+            else _run(_admin.main, command, "--root", site)
+        )
+        assert code == 1
+        assert missing in capsys.readouterr().err
+        assert transport.calls == []
 
 
 class TestDateHelpers:
@@ -3569,7 +3650,7 @@ class TestCollectDocumentsTriage:
         posts.mkdir()
         (posts / "2024-01-01-a.md").write_text("---\ntitle: A\nslug: custom\n---\n")
         (posts / "2024-01-02-b.md").write_text("---\ntitle: B\n---\n")
-        results = list(publish._collect_documents(posts, None))
+        results = list(publish._collect_documents(posts, _no_books(posts)))
         assert [f.name for f, _, _ in results] == ["2024-01-01-a.md", "2024-01-02-b.md"]
         assert results[0][1] is None
         assert results[1][1] is not None
@@ -3578,7 +3659,7 @@ class TestCollectDocumentsTriage:
         posts = tmp_path / "posts"
         posts.mkdir()
         (posts / "2024-01-01-blank.md").write_text('---\ntitle: "   "\n---\n')
-        ((_, rec, errors),) = publish._collect_documents(posts, None)
+        ((_, rec, errors),) = publish._collect_documents(posts, _no_books(posts))
         assert rec is not None
         assert any(isinstance(e, str) and "'title'" in e for e in errors)
 
@@ -3586,7 +3667,7 @@ class TestCollectDocumentsTriage:
         posts = tmp_path / "posts"
         posts.mkdir()
         (posts / "2024-01-01-undated.md").write_text("---\ntitle: T\ndate: soon\n---\n")
-        ((_, rec, errors),) = publish._collect_documents(posts, None)
+        ((_, rec, errors),) = publish._collect_documents(posts, _no_books(posts))
         assert rec is not None
         assert any(isinstance(e, str) and "publishedAt" in e for e in errors)
 

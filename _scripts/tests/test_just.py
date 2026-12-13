@@ -202,7 +202,11 @@ class TestWorkflow:
         commands = [*self.run_job(checkout, "test"), *self.run_job(checkout, "build")]
 
         checkers = {path.name for path in (REPO_ROOT / "_bin").glob("check_*.rb")}
-        checkers |= {"check_image_sizes.py", "check_color_scheme.py", "publish.py validate"}
+        checkers |= {
+            "check_image_sizes.py",
+            "check_color_scheme.py",
+            "blog publish validate",
+        }
         checkers |= {"rubocop", "ruff check", "ruff format --check", "run_tests.rb", "pytest"}
         unused = {name for name in checkers if not any(name in command for command in commands)}
         assert unused == set()
@@ -216,16 +220,15 @@ class TestWorkflow:
         assert "secrets" not in yaml.safe_dump(self.JOBS["test"])
 
         assert checkout.just("preview-publish").returncode == 0
-        (command,) = checkout.commands("publish.py")
-        assert "--dry-run" in command
-        assert {"_posts", "_books"} <= set(command)
+        (command,) = checkout.commands("blog publish")
+        assert command[-3:] == ["blog", "publish", "preview"]
 
     def test_no_recipe_can_publish(self, checkout: Checkout) -> None:
         summary = json.loads(checkout.just("--dump", "--dump-format", "json").stdout)
         bodies = [json.dumps(recipe["body"]) for recipe in summary["recipes"].values()]
-        publishing = [body for body in bodies if "publish.py publish" in body]
-        assert publishing
-        assert all("--dry-run" in body for body in publishing)
+        assert any("blog publish preview" in body for body in bodies)
+        # `blog` has no command that writes; see TestPublicCommands.
+        assert not any("atproto" in body for body in bodies)
 
     def test_only_the_deploy_job_can_write(self) -> None:
         writers = {
