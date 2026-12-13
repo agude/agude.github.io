@@ -180,7 +180,8 @@ image_derivatives:
   # column width. Below 64em the top bar leaves the full window, less the
   # page padding, up to the 720px column cap (from 47.5em). From 64em the
   # sidebar takes 480px, up to 840px once the content stops growing.
-  # Article cards state their own `sizes` (ArticleCardRenderer).
+  # Article cards (ArticleCardRenderer) and figures (figure.html) state their
+  # own `sizes`. Change the ones of figures together with these.
   - front_matter: posts
     widths: [150, 300, 600, 900, 1200, 1680]
     sizes: "(min-width: 82.5em) 840px, (min-width: 64em) calc(100vw - 480px), (min-width: 47.5em) 720px, (min-width: 38em) calc(100vw - 40px), calc(100vw - 32px)"
