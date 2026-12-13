@@ -238,8 +238,13 @@ us the shellworld and waterfall temple in {{ matter }}, the fiery fortress in
 genocide in {{ excession }}, the chair in {{ use_of_weapons }}, the hells in
 {{ surface_detail }}, and Horza being drowned in excrement and having his
 fingers chewed off in {{ consider_phlebas }}. {{ this_book }} has the same. It
-has wild set pieces---the mansion balanced on a waterjet, the regatta in the
-middle of a storm, the gas-giant palace---and the same cruelty---enemies kept
-alive forever to be tortured, firing civilians out of cannons, VR nightmares
-that drive people to suicide. Everything is sharper and darker without the
-utopia as a counter balance.
+has wild set pieces: the mansion balanced on a waterjet, the regatta in the
+middle of a storm, the gas-giant palace. And it has the same cruelty: enemies
+kept alive forever to be tortured, firing civilians out of cannons, VR
+nightmares that drive people to suicide.
+
+In {{ this_book }}, everything is sharper and darker without the utopian
+Culture as a counter balance. In the end that's its main flaw. The Culture
+reigns in {{ the_authors_lastname_possessive }} excess. Without the
+guardrails, their is no relief from the cruelty and the long quest feels even
+more pointless.
