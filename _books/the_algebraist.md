@@ -26,14 +26,9 @@ wormhole network controlled by the Dwellers, an ancient gas-giant species.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors link=false possessive %}{% endcapture %}
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
-{% capture the_author_link %}{% author_link page.book_authors %}{% endcapture %}
-{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
-{% capture the_authors_lastname_link %}{% author_link page.book_authors link_text=author_last_name_text %}{% endcapture %}
-{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture banksian %}{% author_link page.book_authors link=false link_text="Banksian" %}{% endcapture %}
 
@@ -42,9 +37,7 @@ wormhole network controlled by the Dwellers, an ancient gas-giant species.
 {% capture consider_phlebas %}{% book_link "Consider Phlebas" %}{% endcapture %}
 {% capture the_player_of_games %}{% book_link "The Player of Games" %}{% endcapture %}
 {% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
-{% capture the_state_of_the_art %}{% book_link "The State of the Art" %}{% endcapture %}
 {% capture excession %}{% book_link "Excession" %}{% endcapture %}
-{% capture inversions %}{% book_link "Inversions" %}{% endcapture %}
 {% capture look_to_windward %}{% book_link "Look to Windward" %}{% endcapture %}
 {% capture matter %}{% book_link "Matter" %}{% endcapture %}
 {% capture surface_detail %}{% book_link "Surface Detail" %}{% endcapture %}
@@ -54,101 +47,39 @@ wormhole network controlled by the Dwellers, an ancient gas-giant species.
 {% capture transition %}{% book_link "Transition" %}{% endcapture %}
 {% capture against_a_dark_background %}{% book_link "Against a Dark Background" %}{% endcapture %}
 
-{% capture simmons %}{% author_link "Dan Simmons" %}{% endcapture %}
-{% capture simmonss %}{% author_link "Dan Simmons" possessive %}{% endcapture %}
-{% capture simmons_lastname %}{% author_link "Dan Simmons" link_text="Simmons" %}{% endcapture %}
 {% capture simmonss_lastname %}{% author_link "Dan Simmons" link_text="Simmons" possessive %}{% endcapture %}
 {% capture hyperion_cantos %}{% series_link "Hyperion Cantos" %}{% endcapture %}
 {% capture hyperion %}{% book_link "Hyperion" %}{% endcapture %}
-{% capture fall_of_hyperion %}{% book_link "The Fall of Hyperion" %}{% endcapture %}
-{% capture endymion %}{% book_link "Endymion" %}{% endcapture %}
-{% capture the_rise_of_endymion %}{% book_link "The Rise of Endymion" %}{% endcapture %}
 
-{% capture herbert %}{% author_link "Frank Herbert" %}{% endcapture %}
-{% capture herberts %}{% author_link "Frank Herbert" possessive %}{% endcapture %}
-{% capture herbert_lastname %}{% author_link "Frank Herbert" link_text="Herbert" %}{% endcapture %}
 {% capture herberts_lastname %}{% author_link "Frank Herbert" link_text="Herbert" possessive %}{% endcapture %}
 {% capture dune %}{% book_link "Dune" %}{% endcapture %}
 
-{% capture martine %}{% author_link "Arkady Martine" %}{% endcapture %}
-{% capture martines %}{% author_link "Arkady Martine" possessive %}{% endcapture %}
-{% capture martine_lastname %}{% author_link "Arkady Martine" link_text="Martine" %}{% endcapture %}
 {% capture martines_lastname %}{% author_link "Arkady Martine" link_text="Martine" possessive %}{% endcapture %}
 {% capture teixcalaan %}{% series_link "Teixcalaan" %} series{% endcapture %}
-{% capture a_memory_called_empire %}{% book_link "A Memory Called Empire" %}{% endcapture %}
 
-{% capture tchaikovsky %}{% author_link "Adrian Tchaikovsky" %}{% endcapture %}
-{% capture tchaikovskys %}{% author_link "Adrian Tchaikovsky" possessive %}{% endcapture %}
-{% capture tchaikovsky_lastname %}{% author_link "Adrian Tchaikovsky" link_text="Tchaikovsky" %}{% endcapture %}
-{% capture tchaikovskys_lastname %}{% author_link "Adrian Tchaikovsky" link_text="Tchaikovsky" possessive %}{% endcapture %}
-{% capture the_final_architecture %}{% series_link "The Final Architecture" %}{% endcapture %}
-
-{% capture brown %}{% author_link "Pierce Brown" %}{% endcapture %}
-{% capture browns %}{% author_link "Pierce Brown" possessive %}{% endcapture %}
-{% capture brown_lastname %}{% author_link "Pierce Brown" link_text="Brown" %}{% endcapture %}
 {% capture browns_lastname %}{% author_link "Pierce Brown" link_text="Brown" possessive %}{% endcapture %}
-{% capture red_rising_trilogy %}{% series_link "Red Rising Trilogy" %}{% endcapture %}
 {% capture red_rising %}{% book_link "Red Rising" %}{% endcapture %}
 
-{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
 {% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
-{% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
 {% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
-{% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
 {% capture count_zero %}{% book_link "Count Zero" %}{% endcapture %}
 
-{% capture mieville %}{% author_link "China Miéville" %}{% endcapture %}
-{% capture mievilles %}{% author_link "China Miéville" possessive %}{% endcapture %}
-{% capture mieville_lastname %}{% author_link "China Miéville" link_text="Miéville" %}{% endcapture %}
-{% capture mievilles_lastname %}{% author_link "China Miéville" link_text="Miéville" possessive %}{% endcapture %}
-{% capture city_and_city %}{% book_link "The City & the City" %}{% endcapture %}
-
-{% capture benford %}{% author_link "Gregory Benford" %}{% endcapture %}
-{% capture benfords %}{% author_link "Gregory Benford" possessive %}{% endcapture %}
-{% capture benford_lastname %}{% author_link "Gregory Benford" link_text="Benford" %}{% endcapture %}
 {% capture benfords_lastname %}{% author_link "Gregory Benford" link_text="Benford" possessive %}{% endcapture %}
 {% capture eater %}{% book_link "Eater" %}{% endcapture %}
 
-{% capture taylor %}{% author_link "Dennis E. Taylor" %}{% endcapture %}
-{% capture taylors %}{% author_link "Dennis E. Taylor" possessive %}{% endcapture %}
-{% capture taylor_lastname %}{% author_link "Dennis E. Taylor" link_text="Taylor" %}{% endcapture %}
-{% capture taylors_lastname %}{% author_link "Dennis E. Taylor" link_text="Taylor" possessive %}{% endcapture %}
-{% capture bobiverse %}{% series_link "Bobiverse" %}{% endcapture %}
-
-{% capture clement %}{% author_link "Hal Clement" %}{% endcapture %}
-{% capture clements %}{% author_link "Hal Clement" possessive %}{% endcapture %}
-{% capture clement_lastname %}{% author_link "Hal Clement" link_text="Clement" %}{% endcapture %}
 {% capture clements_lastname %}{% author_link "Hal Clement" link_text="Clement" possessive %}{% endcapture %}
 {% capture mission_of_gravity %}{% book_link "Mission of Gravity" %}{% endcapture %}
 
-{% capture king %}{% author_link "Stephen King" %}{% endcapture %}
-{% capture kings %}{% author_link "Stephen King" possessive %}{% endcapture %}
-{% capture king_lastname %}{% author_link "Stephen King" link_text="King" %}{% endcapture %}
-{% capture kings_lastname %}{% author_link "Stephen King" link_text="King" possessive %}{% endcapture %}
-{% capture the_jaunt %}{% short_story_link "The Jaunt" %}{% endcapture %}
-
-{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
 {% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
-{% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
 {% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
-{% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
 {% capture neuromancer %}{% book_link "Neuromancer" %}{% endcapture %}
 {% capture count_zero %}{% book_link "Count Zero" %}{% endcapture %}
-{% capture mona_lisa_overdrive %}{% book_link "Mona Lisa Overdrive" %}{% endcapture %}
 
-{% capture fall %}{% author_link "Isabel Fall" %}{% endcapture %}
 {% capture falls %}{% author_link "Isabel Fall" possessive %}{% endcapture %}
-{% capture fall_lastname %}{% author_link "Isabel Fall" link_text="Fall" %}{% endcapture %}
-{% capture falls_lastname %}{% author_link "Isabel Fall" link_text="Fall" possessive %}{% endcapture %}
 {% capture i_sexually_identify_as_an_attack_helicopter %}{% book_link "I Sexually Identify as an Attack Helicopter" %}{% endcapture %}
 
-{% capture hamilton %}{% author_link "Peter F. Hamilton" %}{% endcapture %}
-{% capture hamiltons %}{% author_link "Peter F. Hamilton" possessive %}{% endcapture %}
-{% capture hamilton_lastname %}{% author_link "Peter F. Hamilton" link_text="Hamilton" %}{% endcapture %}
 {% capture hamiltons_lastname %}{% author_link "Peter F. Hamilton" link_text="Hamilton" possessive %}{% endcapture %}
 {% capture commonwealth_saga %}{% series_link "Commonwealth Saga" %}{% endcapture %}
-{% capture pandoras_star %}{% book_link "Pandora's Star" %}{% endcapture %}
-{% capture judas_unchained %}{% book_link "Judas Unchained" %}{% endcapture %}
 
 {{ the_author }} is one of my favorite writers, and I think his {{ culture }}
 series is a masterpiece of science fiction. One thing I love about it is how
@@ -279,11 +210,11 @@ connected empire is similar to the empires in {{ martines_lastname }} {{
 teixcalaan }} and {{ hamiltons_lastname }} {{ commonwealth_saga }}. The
 finishing school where the children of the elite are hunted for sport reminded
 me a bit of the Golds in {{ browns_lastname }} {{ red_rising }}. The way
-Taince concludes the rich are another breed echos {{ gibsons_lastname }} "no longer
-even remotely human" line in {{ count_zero }}. The thinking gas cloud is like
-the sentient black hole in {{ benfords_lastname }} {{ eater }}. How human the
-Dwellers feel, despite how different from us they are, is similar to the
-Mesklinites in {{ clements_lastname }} {{ mission_of_gravity }}.
+Taince concludes the rich are another breed echos {{ gibsons_lastname }} "no
+longer even remotely human" line in {{ count_zero }}. The thinking gas cloud
+is like the sentient black hole in {{ benfords_lastname }} {{ eater }}. How
+human the Dwellers feel, despite how different from us they are, is similar to
+the Mesklinites in {{ clements_lastname }} {{ mission_of_gravity }}.
 
 {{ this_book }} did its job. It isn't quite the masterpiece that I'd hoped
 for, but it's still one of the best books I've read this year. I'm both
