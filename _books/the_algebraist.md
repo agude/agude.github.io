@@ -19,8 +19,10 @@ same_as_urls:
   - "https://www.google.com/search?kgmid=/m/02z6vx"
 ---
 
-{% book_link page.title %}, by {% author_link page.book_authors link=false %},
-is a standalone novel.
+{% book_link page.title %} is one of {% author_link page.book_authors
+link=false possessive %} non-Culture science fiction novels. In it, an
+invasion by a brutal warlord sets off a race to find the key to a secret
+wormhole network controlled by the Dwellers, an ancient gas-giant species.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -58,6 +60,7 @@ is a standalone novel.
 {% capture simmonss_lastname %}{% author_link "Dan Simmons" link_text="Simmons" possessive %}{% endcapture %}
 {% capture hyperion_cantos %}{% series_link "Hyperion Cantos" %}{% endcapture %}
 {% capture hyperion %}{% book_link "Hyperion" %}{% endcapture %}
+{% capture fall_of_hyperion %}{% book_link "The Fall of Hyperion" %}{% endcapture %}
 {% capture endymion %}{% book_link "Endymion" %}{% endcapture %}
 {% capture the_rise_of_endymion %}{% book_link "The Rise of Endymion" %}{% endcapture %}
 
@@ -71,7 +74,7 @@ is a standalone novel.
 {% capture martines %}{% author_link "Arkady Martine" possessive %}{% endcapture %}
 {% capture martine_lastname %}{% author_link "Arkady Martine" link_text="Martine" %}{% endcapture %}
 {% capture martines_lastname %}{% author_link "Arkady Martine" link_text="Martine" possessive %}{% endcapture %}
-{% capture teixcalaan %}{% series_link "Teixcalaan" %}{% endcapture %}
+{% capture teixcalaan %}{% series_link "Teixcalaan" %} series{% endcapture %}
 {% capture a_memory_called_empire %}{% book_link "A Memory Called Empire" %}{% endcapture %}
 
 {% capture tchaikovsky %}{% author_link "Adrian Tchaikovsky" %}{% endcapture %}
@@ -139,6 +142,14 @@ is a standalone novel.
 {% capture falls_lastname %}{% author_link "Isabel Fall" link_text="Fall" possessive %}{% endcapture %}
 {% capture i_sexually_identify_as_an_attack_helicopter %}{% book_link "I Sexually Identify as an Attack Helicopter" %}{% endcapture %}
 
+{% capture hamilton %}{% author_link "Peter F. Hamilton" %}{% endcapture %}
+{% capture hamiltons %}{% author_link "Peter F. Hamilton" possessive %}{% endcapture %}
+{% capture hamilton_lastname %}{% author_link "Peter F. Hamilton" link_text="Hamilton" %}{% endcapture %}
+{% capture hamiltons_lastname %}{% author_link "Peter F. Hamilton" link_text="Hamilton" possessive %}{% endcapture %}
+{% capture commonwealth_saga %}{% series_link "Commonwealth Saga" %}{% endcapture %}
+{% capture pandoras_star %}{% book_link "Pandora's Star" %}{% endcapture %}
+{% capture judas_unchained %}{% book_link "Judas Unchained" %}{% endcapture %}
+
 {{ the_author }} is one of my favorite writers, and I think his {{ culture }}
 series is a masterpiece of science fiction. One thing I love about it is how
 {{ the_authors_lastname }} tries to do something new with each story; he
@@ -200,8 +211,7 @@ who instead misses out on all the action, returning only after everything is
 settled. And the theme is darker here: there are no Minds steering things
 behind the scenes; it all really is futile.
 
-[^phlebas]:
-    {{ the_authors_lastname }} spells this out in an interview:
+[^phlebas]: {{ the_authors_lastname }} spells this out in an interview:
 
     {% citedquote
       work_title="Interview with Iain M. Banks"
@@ -254,7 +264,28 @@ more pointless.
 
 I was more than halfway through {{ this_book }} when I sat back and said,
 "Wait, this is {{ the_authors_lastname_possessive }} version of {{ hyperion
-}}!", or more correctly I realize now, {{ simmonss_lastname }} entire {{
-hyperion_cantos }}. It has a lot of the same elements: AI and a war with them,
-an empire strung together with wormholes, barbarians in the outer reaches of
-the solar systems.
+}}!" (Or more correctly, I realize now, {{ simmonss_lastname }} entire {{
+hyperion_cantos }}.) It has a lot of the same elements: AIs and a war with
+them, an empire strung together with wormholes, barbarians in the outer
+reaches of solar systems. But {{ the_authors_lastname }} twists the pieces a
+little bit. Here the AIs destroy the wormholes to stop the war, instead of the
+humans destroying them to trap the AIs. The war is started by a false flag
+from the Mercatoria, not the AIs. In both, the barbarians are revealed to be
+the good guys, but in {{ this_book }} they're pro-AI instead of anti-AI.
+
+This book reminded me of a few others. The war and then strict ban on AI is
+like the Butlerian Jihad in {{ herberts_lastname }} {{ dune }}. The wormhole
+connected empire is similar to the empires in {{ martines_lastname }} {{
+teixcalaan }} and {{ hamiltons_lastname }} {{ commonwealth_saga }}. The
+finishing school where the children of the elite are hunted for sport reminded
+me a bit of the Golds in {{ browns_lastname }} {{ red_rising }}. The way
+Taince concludes the rich are another breed echos {{ gibsons_lastname }} "no longer
+even remotely human" line in {{ count_zero }}. The thinking gas cloud is like
+the sentient black hole in {{ benfords_lastname }} {{ eater }}. How human the
+Dwellers feel, despite how different from us they are, is similar to the
+Mesklinites in {{ clements_lastname }} {{ mission_of_gravity }}.
+
+{{ this_book }} did its job. It isn't quite the masterpiece that I'd hoped
+for, but it's still one of the best books I've read this year. I'm both
+looking forward to reading another of {{ the_authors_lastname_possessive }}
+other non-Culture books and hoping I won't have to do it out of desperation.
