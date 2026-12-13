@@ -48,7 +48,8 @@ These rules are not in the recipe list:
   `_scripts/tests/mutation_dispositions.yml` (the publisher). Their headers
   explain the entries and what fails a run.
 - **Refactors:** `just golden <ref>` must show no difference from `<ref>` when
-  the published site should not change.
+  the published site should not change. When the output differs, it prints the
+  path of a word diff under `/tmp`.
 - **Expected build warnings:** `RENDER_AUTHOR_LINK_FAILURE` ("Nonexistent
   Author") and the undefined unit `XYZ` come from `test.md`, which exercises
   failure paths on purpose.

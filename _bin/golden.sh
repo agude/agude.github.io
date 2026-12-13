@@ -6,7 +6,9 @@
 # Both trees are built with the same site.time, because the feeds and the
 # sidebar show it, and with fresh caches. Every output byte is compared. The
 # script prints each missing, extra, and changed path, and exits nonzero if
-# there is one or if a build fails.
+# there is one or if a build fails. When the output differs, it also saves a Git
+# word diff under /tmp and prints its path. A word diff does not mark a change
+# of whitespace alone, so the printed paths are the result, not the diff.
 #
 # --edges adds the content in _bin/golden_edges/ and builds drafts, future, and
 # unpublished documents. --standard-site adds a publication map that names a
@@ -14,6 +16,7 @@
 #
 # REF needs only a Dockerfile, .ruby-version, and Gemfile.lock, so revisions
 # from before the justfile work too.
+# Tests: _scripts/tests/test_golden.py.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -103,4 +106,30 @@ render() (
 
 render "$base" "$scratch/before"
 render "$root" "$scratch/after"
-python3 "$root/_scripts/diagnostics/golden_diff.py" "$scratch/before/site" "$scratch/after/site"
+
+save_word_diff() (
+    saved=$(mktemp /tmp/golden-diff.XXXXXXXX)
+    cd "$scratch"
+    # The built pages are one line each. Start a line at every tag, so the diff
+    # shows the tags around a change instead of the whole page.
+    printf '*.html diff=markup\n*.xml diff=markup\n' > attributes
+    status=0
+    git -c core.attributesFile="$scratch/attributes" \
+        -c diff.markup.textconv="perl -pe 's/</\\n</g'" \
+        diff --no-index --no-color --no-ext-diff --textconv --word-diff=plain \
+        before/site after/site > "$saved" || status=$?
+    # Git exits 1 when the trees differ, and higher when it fails.
+    [[ $status -le 1 ]] || exit "$status"
+    echo "Word diff: $saved" >&2
+)
+
+comparison=0
+python3 "$root/_scripts/diagnostics/golden_diff.py" "$scratch/before/site" "$scratch/after/site" ||
+    comparison=$?
+# The comparison decides the exit status, even if saving the diff fails.
+if [[ $comparison -ne 0 ]]; then
+    set +e
+    (set -e; save_word_diff)
+    [[ $? -eq 0 ]] || echo 'WARNING: could not save the word diff.' >&2
+fi
+exit "$comparison"
