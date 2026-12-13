@@ -129,8 +129,10 @@ lexicons. It explains how the pieces connect and what to do when they change.
   local document, reads every remote record, and decides each change. An
   invalid document, a failed read, a duplicate remote path, or a missing
   `cid` therefore stops it with no record changed. The preview prints the
-  same decisions. A write can still fail after earlier writes succeeded;
-  rerun to continue.
+  same decisions. A write can still fail after earlier writes succeeded.
+  The error names the record, and says so if the connection closed before
+  the PDS answered, because the change may have been made. Rerun to
+  continue.
 - **The data file is written only by a sync that succeeds.** A failed sync
   (any PDS error, invalid document, or swap conflict) raises before the
   write and leaves `_data/standard_site.json` as it was; a preview never

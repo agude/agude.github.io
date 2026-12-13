@@ -28,9 +28,6 @@ from blog.atproto.publish import (
     load_config,
     parse_book,
     parse_post,
-    preview_sync,
-    sync_documents,
-    validate_documents,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -60,16 +57,23 @@ class MockTransport:
     """
 
     def __init__(self) -> None:
-        self._queue: list[MockResponse] = []
+        self._queue: list[MockResponse | Exception] = []
         self.calls: list[tuple] = []
         self.routes: dict[str, MockResponse] = {}
 
     def push(self, data: dict | None = None, status_code: int = 200) -> None:
         self._queue.append(MockResponse(data, status_code))
 
+    def drop_connection(self) -> None:
+        """Queue a connection that closes before its response arrives."""
+        self._queue.append(requests.ConnectionError("connection dropped"))
+
     def _pop(self) -> MockResponse:
         assert self._queue, "MockTransport response queue is empty"
-        return self._queue.pop(0)
+        response = self._queue.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
     def _route_for(self, url: str) -> MockResponse | None:
         for key, resp in self.routes.items():
@@ -132,6 +136,30 @@ def make_client(transport: MockTransport) -> AtprotoClient:
     return AtprotoClient(
         "https://bsky.social", "handle.bsky.social", "password", _session=transport
     )
+
+
+def _no_books(posts_dir: Path) -> Path:
+    """Return an empty books directory. The posts scan skips it, as it skips any `_` directory."""
+    books = posts_dir / "_books"
+    if posts_dir.is_dir():
+        books.mkdir(exist_ok=True)
+    return books
+
+
+# Most tests need only posts, so these run the functions without any books.
+
+
+def sync_documents(client, posts, data_out, uri, config, books_dir=None, **options) -> None:
+    books = books_dir or _no_books(posts)
+    publish.sync_documents(client, posts, books, data_out, uri, config, **options)
+
+
+def preview_sync(client, posts, uri, config) -> None:
+    publish.preview_sync(client, posts, _no_books(posts), uri, config)
+
+
+def validate_documents(posts, books_dir=None, **options) -> bool:
+    return publish.validate_documents(posts, books_dir or _no_books(posts), **options)
 
 
 def write_existing_post(directory: Path) -> dict:
@@ -582,6 +610,7 @@ class TestDataFile:
             "publishedAt": "2025-01-01T00:00:00Z",
         }
         transport.push({"records": [{"uri": DOC_URI, "value": existing_rec}]})
+        _no_books(tmp_path)
         before = sorted(tmp_path.iterdir())
 
         preview_sync(client, tmp_path, PUB_URI, TEST_CONFIG)
@@ -662,15 +691,6 @@ class TestSyncSiteTimeCutoff:
 
 
 class TestSyncErrorMessages:
-    def test_empty_publication_uri_message_names_the_uri(self, tmp_path: Path) -> None:
-        transport = MockTransport()
-        client = make_client(transport)
-
-        with pytest.raises(publish.PublishError) as exc_info:
-            sync_documents(client, tmp_path, tmp_path / "out.json", "", TEST_CONFIG)
-
-        assert "publication_uri" in str(exc_info.value)
-
     def test_duplicate_remote_path_message_names_path_and_both_rkeys(self, tmp_path: Path) -> None:
         write_existing_post(tmp_path)
         transport = MockTransport()
@@ -1096,10 +1116,12 @@ class TestLoadConfig:
 
 class TestPublicationUriGuards:
     def test_sync_documents_requires_publication_uri(self, tmp_path: Path) -> None:
+        write_existing_post(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
-        with pytest.raises(publish.PublishError):
+        with pytest.raises(publish.PublishError, match="publication_uri is malformed"):
             sync_documents(client, tmp_path, tmp_path / "out.json", "", TEST_CONFIG)
+        assert [c for c in transport.calls if "com.atproto.repo" in c[1]] == []
 
     def test_created_records_include_site(self, tmp_path: Path) -> None:
         (tmp_path / "2025-01-01-alpha.md").write_text("---\ntitle: Alpha\n---\n")
@@ -1949,24 +1971,6 @@ class TestSyncEmptyCorpus:
         assert [c for c in transport.calls if c[0] == "POST" and "createSession" not in c[1]] == []
 
 
-class TestDeleteOrphansBlastRadius:
-    def test_refuses_when_no_local_documents(self, tmp_path: Path, capsys) -> None:
-        # An existing but empty directory must never classify the whole
-        # remote corpus as orphans.
-        posts = tmp_path / "posts"
-        books = tmp_path / "books"
-        posts.mkdir()
-        books.mkdir()
-        transport = MockTransport()
-        client = make_client(transport)
-
-        with pytest.raises(publish.PublishError) as exc_info:
-            publish.delete_orphans(client, posts, books, PUB_URI, confirmed=True)
-        assert "refusing" in str(exc_info.value)
-        delete_calls = [c for c in transport.calls if "deleteRecord" in c[1]]
-        assert len(delete_calls) == 0
-
-
 def _orphan_dirs(tmp_path: Path) -> tuple[Path, Path]:
     posts = tmp_path / "posts"
     books = tmp_path / "books"
@@ -2024,12 +2028,12 @@ class TestDeleteOrphansGuards:
         transport = MockTransport()
         client = make_client(transport)
 
-        with pytest.raises(publish.PublishError, match="publication_uri"):
+        with pytest.raises(publish.PublishError, match="publication_uri is malformed"):
             publish.delete_orphans(client, posts, books, "", confirmed=True)
 
         assert [c for c in transport.calls if "com.atproto.repo" in c[1]] == []
 
-    def test_empty_local_corpus_refusal_names_flags(self, tmp_path: Path) -> None:
+    def test_empty_local_corpus_is_refused_and_names_the_directories(self, tmp_path: Path) -> None:
         posts, books = _orphan_dirs(tmp_path)
         transport = MockTransport()
         client = make_client(transport)
@@ -2039,8 +2043,9 @@ class TestDeleteOrphansGuards:
             publish.delete_orphans(client, posts, books, PUB_URI, confirmed=True)
 
         message = str(exc_info.value)
-        assert "no local documents found" in message.lower()
-        assert "_posts" in message
+        assert "no local documents found" in message
+        assert str(posts) in message
+        assert str(books) in message
         assert _calls(transport, "POST", "deleteRecord") == []
 
     def test_book_review_counts_as_local_document(self, tmp_path: Path, capsys) -> None:
@@ -2276,7 +2281,7 @@ class TestFutureDatedPosts:
                 return before if len(clock_reads) == 1 else after
 
         monkeypatch.setattr(publish, "datetime", AdvancingDatetime)
-        assert list(publish._collect_documents(tmp_path, None)) == []
+        assert list(publish._collect_documents(tmp_path, _no_books(tmp_path))) == []
         assert len(clock_reads) == 1
 
     def test_document_instant_rejects_unknown_formats(self) -> None:
@@ -3531,6 +3536,25 @@ class TestAdminCommands:
         (create,) = _calls(transport, "POST", "createRecord")
         assert create[2]["record"] == PUB_RECORD_RESPONSE["value"]
 
+    @pytest.mark.parametrize(
+        ("command", "named"),
+        [(["delete-orphans", "--yes"], "/blog/"), (["init-publication"], "publication record")],
+    )
+    def test_a_lost_connection_is_reported_without_a_traceback(
+        self, site, capsys, transport, command: list[str], named: str
+    ) -> None:
+        if command == ["init-publication"]:
+            config = {**TEST_CONFIG, "standard_site": {}}
+            (site / "_config.yml").write_text(yaml.safe_dump(config))
+        else:
+            transport.routes["listRecords"] = MockResponse(ORPHAN_PAGE)
+        transport.drop_connection()
+
+        assert _run(_admin.main, *command, "--root", site) == 1
+        error = capsys.readouterr().err
+        assert named in error
+        assert "may have made the change" in error
+
     @pytest.mark.parametrize("missing", ["BSKY_HANDLE", "BSKY_APP_PASSWORD"])
     @pytest.mark.parametrize("command", ["publish", "delete-orphans", "init-publication"])
     def test_a_missing_credential_prevents_login(
@@ -3576,7 +3600,7 @@ class TestCollectDocumentsTriage:
         posts.mkdir()
         (posts / "2024-01-01-a.md").write_text("---\ntitle: A\nslug: custom\n---\n")
         (posts / "2024-01-02-b.md").write_text("---\ntitle: B\n---\n")
-        results = list(publish._collect_documents(posts, None))
+        results = list(publish._collect_documents(posts, _no_books(posts)))
         assert [f.name for f, _, _ in results] == ["2024-01-01-a.md", "2024-01-02-b.md"]
         assert results[0][1] is None
         assert results[1][1] is not None
@@ -3585,7 +3609,7 @@ class TestCollectDocumentsTriage:
         posts = tmp_path / "posts"
         posts.mkdir()
         (posts / "2024-01-01-blank.md").write_text('---\ntitle: "   "\n---\n')
-        ((_, rec, errors),) = publish._collect_documents(posts, None)
+        ((_, rec, errors),) = publish._collect_documents(posts, _no_books(posts))
         assert rec is not None
         assert any(isinstance(e, str) and "'title'" in e for e in errors)
 
@@ -3593,7 +3617,7 @@ class TestCollectDocumentsTriage:
         posts = tmp_path / "posts"
         posts.mkdir()
         (posts / "2024-01-01-undated.md").write_text("---\ntitle: T\ndate: soon\n---\n")
-        ((_, rec, errors),) = publish._collect_documents(posts, None)
+        ((_, rec, errors),) = publish._collect_documents(posts, _no_books(posts))
         assert rec is not None
         assert any(isinstance(e, str) and "publishedAt" in e for e in errors)
 

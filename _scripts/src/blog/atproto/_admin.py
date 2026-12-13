@@ -100,10 +100,10 @@ def _publish(args: argparse.Namespace, root: Path, config: dict) -> None:
     sync_documents(
         _log_in(),
         root / POSTS,
+        root / BOOKS,
         args.data_out,
         publication_uri,
         config,
-        books_dir=root / BOOKS,
         site_time=args.site_time,
     )
 

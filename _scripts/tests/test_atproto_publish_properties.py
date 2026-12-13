@@ -162,7 +162,7 @@ class FakePds:
     # Faults. Each stays on until it is reset.
     fail_last_page = False  # the last listRecords page returns an error
     without_cid: str | None = None  # the path, or PUB_URI, returned without a cid
-    lose_create_response = False  # createRecord succeeds, then the connection drops
+    lost_write: int | None = None  # the n-th write succeeds, then the connection drops
     edited_during_sync: str | None = None  # a path another client edits before our write
 
     def __init__(self) -> None:
@@ -250,6 +250,10 @@ class FakePds:
         self._writes += 1
         return self._fail_at == self._writes
 
+    def _lose_response(self) -> None:
+        if self.lost_write == self._writes:
+            raise requests.ConnectionError("connection dropped after the write")
+
     def post(
         self,
         url: str,
@@ -273,8 +277,7 @@ class FakePds:
                 "value": copy.deepcopy(record),
                 "cid": self._new_cid(),
             }
-            if self.lose_create_response:
-                raise requests.ConnectionError("connection dropped after the write")
+            self._lose_response()
             return MockResponse({"uri": f"at://{DID}/{json['collection']}/{rkey}"})
 
         if url.endswith("com.atproto.repo.putRecord"):
@@ -292,6 +295,7 @@ class FakePds:
                 return MockResponse({"error": "InvalidSwap"}, 400)
             entry["value"] = copy.deepcopy(record)
             entry["cid"] = self._new_cid()
+            self._lose_response()
             return MockResponse({})
 
         return MockResponse({"error": "UnknownMethod"}, 404)
@@ -471,15 +475,15 @@ class PublishSyncMachine(RuleBasedStateMachine):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
             if dry_run:
-                preview_sync(client, self.posts_dir, PUB_URI, TEST_CONFIG, books_dir=self.books_dir)
+                preview_sync(client, self.posts_dir, self.books_dir, PUB_URI, TEST_CONFIG)
             else:
                 sync_documents(
                     client,
                     self.posts_dir,
+                    self.books_dir,
                     self.data_out,
                     PUB_URI,
                     TEST_CONFIG,
-                    books_dir=self.books_dir,
                 )
         return out.getvalue(), err.getvalue()
 
@@ -769,22 +773,25 @@ def test_preview_of_an_all_new_site_matches_the_sync(machine) -> None:
     assert machine.fake.log == [("create", path) for path in WRITE_ORDER]
 
 
-def test_lost_create_response_is_not_retried_and_a_rerun_converges(machine) -> None:
-    for path in PATHS:
-        machine.add_or_edit_doc(path, "First")
+@pytest.mark.parametrize("lost", range(1, len(MIXED_WRITES) + 1))
+def test_lost_response_is_not_retried_and_a_rerun_converges(machine, lost: int) -> None:
+    _mixed_site(machine)
+    data_before = machine._data_bytes()
     machine.fake.begin_sync()
-    machine.fake.lose_create_response = True
+    machine.fake.lost_write = lost
 
-    with pytest.raises((PublishError, requests.RequestException)):
+    kind, path = MIXED_WRITES[lost - 1]
+    name = "publication record" if kind == "publication" else path
+    with pytest.raises(PublishError, match=f"{name} failed.*may have made the change"):
         machine._run_sync(machine.client)
 
-    first = WRITE_ORDER[0]
-    assert machine.fake.log == [("create", first)]
-    assert not machine.data_out.exists()
+    assert machine.fake.log == MIXED_WRITES[:lost]
+    assert machine._data_bytes() == data_before
 
-    # The record exists although the publisher never saw its URI.
-    machine._apply("create", first)
-    machine.fake.lose_create_response = False
+    # The write happened, although the publisher never saw the answer.
+    for write in MIXED_WRITES[:lost]:
+        machine._apply(*write)
+    machine.fake.lost_write = None
     machine.sync()
 
 

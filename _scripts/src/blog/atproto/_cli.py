@@ -82,7 +82,7 @@ def _validate(args: argparse.Namespace) -> None:
     root = find_root(args.root)
     valid = validate_documents(
         root / POSTS,
-        books_dir=root / BOOKS,
+        root / BOOKS,
         site_dir=args.site_dir,
         expected_publication_uri=get_publication_uri(load_config(root / CONFIG)),
         site_time=args.site_time,
@@ -100,8 +100,8 @@ def _preview(args: argparse.Namespace) -> None:
     preview_sync(
         client,
         root / POSTS,
+        root / BOOKS,
         publication_uri,
         config,
-        books_dir=root / BOOKS,
         site_time=args.site_time,
     )
