@@ -2481,12 +2481,10 @@ class TestRetries:
     def test_login_connection_error_is_not_retried(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # createSession mints a session per call and is rate-limited, so a
         # failed login stops the run instead of trying again.
-        import requests as _requests
-
         monkeypatch.setattr(publish.time, "sleep", lambda s: None)
         transport = self.FlakyTransport("createSession", failures=1)
         transport.push(LOGIN_RESPONSE)
-        with pytest.raises(_requests.ConnectionError):
+        with pytest.raises(publish.PublishError, match=r"log in to the PDS.*transient"):
             AtprotoClient("https://bsky.social", "h", "p", _session=transport)
         assert transport._failures == 0
         assert [c for c in transport.calls if "createSession" in c[1]] == []
@@ -2507,6 +2505,27 @@ class TestRetries:
         client = AtprotoClient("https://bsky.social", "h", "p", _session=transport)
         transport.push({"records": []})
         assert client.list_records("site.standard.document") == []
+
+    @pytest.mark.parametrize("failures", [publish.READ_RETRIES - 1, publish.READ_RETRIES])
+    def test_read_connection_errors_are_reported_after_the_last_attempt(
+        self, monkeypatch: pytest.MonkeyPatch, failures: int
+    ) -> None:
+        delays: list[float] = []
+        monkeypatch.setattr(publish.time, "sleep", delays.append)
+        transport = self.FlakyTransport("getRecord", failures)
+        transport.push({"value": "found"})
+        client = AtprotoClient.read_only("https://bsky.social", "did:plc:x", _session=transport)
+
+        def read() -> dict | None:
+            return client.get_record("did:plc:x", "site.standard.publication", "rkey")
+
+        if failures < publish.READ_RETRIES:
+            assert read() == {"value": "found"}
+        else:
+            with pytest.raises(publish.PublishError, match=r"read from the PDS.*transient"):
+                read()
+        assert transport._failures == 0
+        assert delays == [1, 2]
 
 
 class RecordingTransport(MockTransport):
@@ -3010,6 +3029,20 @@ class TestPreviewCommand:
         out = capsys.readouterr().out
         assert "Would create: /blog/future/" in out
         assert "Would create: /books/book/" in out
+
+    def test_an_unreachable_pds_is_reported_without_a_traceback(
+        self, site: Path, monkeypatch: pytest.MonkeyPatch, capsys
+    ) -> None:
+        monkeypatch.setattr(publish.time, "sleep", lambda s: None)
+        transport = _cli_transport(monkeypatch)
+        del transport.routes["getRecord"]
+        for _ in range(publish.READ_RETRIES):
+            transport.drop_connection()
+
+        assert _run(cli.main, "publish", "preview", "--root", site) == 1
+        (line,) = capsys.readouterr().err.splitlines()
+        assert line.startswith("ERROR: ")
+        assert "connection dropped" in line
 
 
 class TestPublicCommands:
@@ -3524,6 +3557,23 @@ class TestAdminCommands:
         assert _run(_admin.main, *argv) == 0
         deleted = _calls(transport, "POST", "deleteRecord")
         assert [call[2]["rkey"] for call in deleted] == (["rkeydoc1"] if confirmed else [])
+
+    @pytest.mark.parametrize("option", ["--y", "--ye", "--yes=no"])
+    def test_only_the_complete_confirmation_is_accepted(self, site, transport, option) -> None:
+        transport.routes["listRecords"] = MockResponse(ORPHAN_PAGE)
+
+        assert _run(_admin.main, "delete-orphans", "--root", site, option) == 2
+        assert transport.calls == []
+
+    def test_a_failed_login_is_reported_without_a_traceback(self, site, capsys, transport) -> None:
+        del transport.routes["createSession"]
+        transport.drop_connection()
+
+        assert _run(_admin.main, "delete-orphans", "--root", site) == 1
+        (line,) = capsys.readouterr().err.splitlines()
+        assert line.startswith("ERROR: ")
+        assert "connection dropped" in line
+        assert "app-password" not in line
 
     def test_init_uses_environment_and_site_config(self, site, transport) -> None:
         (site / "_config.yml").write_text(yaml.safe_dump({**TEST_CONFIG, "standard_site": {}}))

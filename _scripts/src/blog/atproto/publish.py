@@ -368,11 +368,14 @@ class AtprotoClient:
     def _login(self, handle: str, password: str) -> None:
         # One attempt only: createSession is not idempotent (each call mints
         # a session) and the PDS rate-limits it, so a failure stops the run.
-        resp = self._http.post(
-            f"{self._pds}/xrpc/com.atproto.server.createSession",
-            json={"identifier": handle, "password": password},
-            timeout=HTTP_TIMEOUT,
-        )
+        try:
+            resp = self._http.post(
+                f"{self._pds}/xrpc/com.atproto.server.createSession",
+                json={"identifier": handle, "password": password},
+                timeout=HTTP_TIMEOUT,
+            )
+        except requests.RequestException as error:
+            raise PublishError(f"could not log in to the PDS: {error}") from error
         _check(resp)
         data = resp.json()
         self.did = data["did"]
@@ -388,9 +391,9 @@ class AtprotoClient:
             last = attempt == READ_RETRIES - 1
             try:
                 resp = send()
-            except requests.RequestException:
+            except requests.RequestException as error:
                 if last:
-                    raise
+                    raise PublishError(f"could not read from the PDS: {error}") from error
             else:
                 if resp.status_code < 500 or last:
                     return resp

@@ -61,6 +61,7 @@ def _parser() -> argparse.ArgumentParser:
     orphans = commands.add_parser(
         "delete-orphans",
         help="list the records that match no local document",
+        allow_abbrev=False,  # argparse would accept --y as the confirmation
     )
     orphans.add_argument(
         "--yes",

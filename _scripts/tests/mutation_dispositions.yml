@@ -54,8 +54,8 @@ functions:
   blog.atproto.publish.x_did_from_publication_uri: a328c01eae5f
   blog.atproto.publish.xǁAtprotoClientǁ__init__: f62a2de58101
   blog.atproto.publish.xǁAtprotoClientǁ_init_transport: 23ac8b5815a8
-  blog.atproto.publish.xǁAtprotoClientǁ_login: 99d0a122f7e0
-  blog.atproto.publish.xǁAtprotoClientǁ_retry_request: e1a3cc765e6c
+  blog.atproto.publish.xǁAtprotoClientǁ_login: 4878a8ffc668
+  blog.atproto.publish.xǁAtprotoClientǁ_retry_request: 44c193d410d1
   blog.atproto.publish.xǁAtprotoClientǁlist_records: b0bcc4467e58
   blog.atproto.publish.xǁAtprotoClientǁget_record: 21cc0477d27d
   blog.atproto.publish.xǁAtprotoClientǁput_record: 5f52478caf82
@@ -70,6 +70,7 @@ functions:
   blog.atproto.publish.x__local_records: 3b864f845d2f
   blog.atproto.publish.x__own_documents: '041e3503e38e'
   blog.atproto.publish.x__write_error: 393d0c85a8fb
+  blog.atproto._admin.x__parser: f9a6bcba58c8
 survivors:
 - mutant: blog.atproto.publish.x_sync_documents__mutmut_28
   mutation: Pass `encoding=None` to `write_text`
@@ -426,25 +427,15 @@ survivors:
   mutation: Set the initial `self._read_only` to None
   disposition: equivalent
   reason: _read_only is read only for truthiness in _auth and _refuse_write, and None is falsy like False.
-- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_11
-  mutation: Change the backoff to `2 * attempt` seconds
-  disposition: out_of_scope
-  reason: Only the sleep duration changes, while the retry count and the retried responses stay the same,
-    and no test asserts delays.
-- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_12
-  mutation: Change the backoff to `3**attempt` seconds
-  disposition: out_of_scope
-  reason: Only the sleep duration changes, while the retry count and the retried responses stay the same,
-    and no test asserts delays.
-- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_13
+- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_14
   mutation: Set the unreachable AssertionError message to None
   disposition: equivalent
   reason: The line cannot run because READ_RETRIES is 3 and the last attempt always returns or raises.
-- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_14
+- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_15
   mutation: Change the unreachable AssertionError message to "XXunreachableXX"
   disposition: equivalent
   reason: The line cannot run because READ_RETRIES is 3 and the last attempt always returns or raises.
-- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_15
+- mutant: blog.atproto.publish.xǁAtprotoClientǁ_retry_request__mutmut_16
   mutation: Change the unreachable AssertionError message to "UNREACHABLE"
   disposition: equivalent
   reason: The line cannot run because READ_RETRIES is 3 and the last attempt always returns or raises.
@@ -515,3 +506,7 @@ survivors:
   mutation: Lower-case the publication-swap hint
   disposition: out_of_scope
   reason: The instruction to rerun is asserted. Capitalization is prose.
+- mutant: blog.atproto._admin.x__parser__mutmut_22
+  mutation: Pass `allow_abbrev=None` to the delete-orphans parser
+  disposition: equivalent
+  reason: argparse tests the option for truthiness, and `None` is falsy like `False`.
