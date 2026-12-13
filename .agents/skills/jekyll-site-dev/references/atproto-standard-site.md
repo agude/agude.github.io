@@ -44,8 +44,7 @@ lexicons. It explains how the pieces connect and what to do when they change.
 - **Edit a post**: the record updates automatically (`putRecord` with
   compare-and-swap; unmanaged fields like `bskyPostRef` survive).
 - **Edit the site title, description, or URL** in `_config.yml`: `publish`
-  updates the publication record, but only after every local document
-  validates, and only with a compare-and-swap on the `cid` that
+  updates the publication record with a compare-and-swap on the `cid` that
   `getRecord` returned. A missing `cid` stops the sync rather than risk a
   non-atomic overwrite. An `InvalidSwap` error means the record changed on
   the PDS after it was read; rerun.
@@ -124,6 +123,12 @@ lexicons. It explains how the pieces connect and what to do when they change.
   capture the current clock once per document scan: they have no built
   site to agree with. To reproduce a CI cutoff locally, build with the same
   `time:` overlay and pass the same `--site-time` to `validate`.
+- **A sync checks everything before it writes anything.** It validates every
+  local document, reads every remote record, and decides each change. An
+  invalid document, a failed read, a duplicate remote path, or a missing
+  `cid` therefore stops it with no record changed. The dry run prints the
+  same decisions. A write can still fail after earlier writes succeeded;
+  rerun to continue.
 - **The data file is written only by a sync that succeeds.** A failed sync
   (any PDS error, invalid document, or swap conflict) raises before the
   write and leaves `_data/standard_site.json` as it was; a dry run never
