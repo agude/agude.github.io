@@ -155,11 +155,6 @@ test-mutations suite *options:
 test-mutations-python *glob:
     _bin/test_mutations_python.sh "$@"
 
-# List every line in _plugins/ that raises.
-[group('code')]
-raise-sites:
-    {{ ruby }} ruby _tests/support/raise_sites.rb
-
 # List code objects that carry a documentation tag, or match a YARD query.
 [group('code')]
 doc-index *query:

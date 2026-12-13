@@ -17,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-FORWARDED=(JEKYLL_ENV COVERAGE RAISE_EVENTS_FILE)
+FORWARDED=(JEKYLL_ENV COVERAGE)
 
 usage_error() {
   echo "ERROR: $1" >&2

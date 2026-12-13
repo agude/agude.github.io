@@ -45,7 +45,7 @@ class Checkout:
         stubs.mkdir()
         (stubs / "docker").write_text(STUB)
         (stubs / "docker").chmod(0o755)
-        dropped = ("RUBY_MODE", "JEKYLL_ENV", "COVERAGE", "RAISE_EVENTS_FILE")
+        dropped = ("RUBY_MODE", "JEKYLL_ENV", "COVERAGE")
         self.env = {key: value for key, value in os.environ.items() if key not in dropped}
         self.env.update(PATH=f"{stubs}{os.pathsep}{os.environ['PATH']}", STUB_LOG=str(self.log))
 
