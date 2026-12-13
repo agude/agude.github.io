@@ -1,8 +1,8 @@
 """Tests for what the justfile and its small scripts add to the tools they run.
 
 Recipes run in a scratch copy with stub `ruby`, `bundle`, `uv`, and `docker` commands
-that record their arguments. The tests run on the host, so they cover macOS's
-Bash 3.2.
+that record their arguments and JEKYLL_ENV. The tests run on the host, so they
+cover macOS's Bash 3.2.
 """
 
 import json
@@ -21,7 +21,8 @@ import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 with open(os.environ["STUB_LOG"], "a") as log:
-    log.write(json.dumps([Path(sys.argv[0]).name, *args]) + "\\n")
+    command = [Path(sys.argv[0]).name, *args]
+    log.write(json.dumps([command, os.environ.get("JEKYLL_ENV")]) + "\\n")
 if os.environ["STUB_FAIL"] in " ".join(args):
     sys.exit(3)
 if args[0] == "build":
@@ -49,7 +50,7 @@ class Checkout:
             (stubs / name).write_text(STUB)
             (stubs / name).chmod(0o755)
         self.env = {
-            **os.environ,
+            **{key: value for key, value in os.environ.items() if key != "JEKYLL_ENV"},
             "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}",
             "STUB_LOG": str(self.log),
         }
@@ -69,9 +70,14 @@ class Checkout:
     ) -> subprocess.CompletedProcess:
         return self.execute(["just", *arguments], fail, mode)
 
-    def commands(self, containing: str = "") -> list[list[str]]:
+    def calls(self, containing: str = "") -> list[tuple[list[str], str | None]]:
+        """Return each command that ran, with its JEKYLL_ENV."""
         lines = self.log.read_text().splitlines() if self.log.exists() else []
-        return [command for command in map(json.loads, lines) if containing in " ".join(command)]
+        calls = [tuple(json.loads(line)) for line in lines]
+        return [call for call in calls if containing in " ".join(call[0])]
+
+    def commands(self, containing: str = "") -> list[list[str]]:
+        return [command for command, _ in self.calls(containing)]
 
 
 @pytest.fixture
@@ -239,9 +245,8 @@ class TestWorkflow:
 
         assert checkout.execute(command, "no failure", mode).returncode == 0
         assert checkout.commands("docker") == []
-        prepare, jekyll = checkout.commands()
-        assert prepare[-2:] == ["_bin/prepare_build.rb", "production"]
-        assert jekyll[2:4] == ["jekyll", "build"]
+        ((_, jekyll_env),) = checkout.calls("jekyll build")
+        assert jekyll_env == "production"
         assert checkout.execute(command, "jekyll build", mode).returncode != 0
 
     def test_only_the_deploy_job_can_write(self) -> None:
