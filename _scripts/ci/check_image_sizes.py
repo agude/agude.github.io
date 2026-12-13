@@ -10,8 +10,10 @@ and at 1x, 2x, and 3x pixel density, and records three widths per image:
 - delivered: the width of the file the browser chose (`currentSrc`).
 
 A slot is the CSS context an image sits in, named by the image's id or
-class, or by its nearest ancestor with a class (`.card-book-cover img`).
-Every image in a slot is sized by the same CSS rule, so each slot is
+class, or by its nearest ancestor with a class (`.card-book-cover img`), with
+`figure` if it is in one, because a figure has margins of its own. Images with
+`srcset` are a slot apart (`.post img[srcset]`), so that the others cannot stand
+for them. Every image in a slot is sized by the same CSS rule, so each slot is
 sampled on a few pages rather than every page.
 
 Images with `srcset` fail the check when:
@@ -191,7 +193,8 @@ class _SlotScanner(HTMLParser):
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.stack: list[list[str]] = []
+        # The tag and the classes of each open element.
+        self.stack: list[tuple[str, list[str]]] = []
         self.slots: set[str] = set()
         # Slots with an image that is not lazy, whose `sizes` is compared.
         self.eager_slots: set[str] = set()
@@ -201,31 +204,39 @@ class _SlotScanner(HTMLParser):
         values = dict(attrs)
         classes = (values.get("class") or "").split()
         if tag == "img":
-            slot = slot_key(values.get("id"), classes, reversed(self.stack))
+            responsive = bool(values.get("srcset"))
+            slot = slot_key(values.get("id"), classes, reversed(self.stack), responsive)
             self.slots.add(slot)
             if (values.get("loading") or "").strip().lower() != "lazy":
                 self.eager_slots.add(slot)
             self.first = self.first or slot
         elif tag not in VOID_ELEMENTS:
-            self.stack.append(classes)
+            self.stack.append((tag, classes))
 
     def handle_endtag(self, tag: str) -> None:
         if tag not in VOID_ELEMENTS and self.stack:
             self.stack.pop()
 
 
-def slot_key(img_id, img_classes, ancestor_classes) -> str:
-    """Name an image's slot; must match SLOT_KEY_JS."""
+def slot_key(img_id, img_classes, ancestors, responsive=False) -> str:
+    """Name an image's slot, as a CSS selector; must match SLOT_KEY_JS.
+
+    `ancestors` are (tag, classes) pairs, from the nearest one out.
+    """
+    suffix = "[srcset]" if responsive else ""
     if img_id:
-        return f"#{img_id}"
+        return f"#{img_id}{suffix}"
     if img_classes:
-        return "img." + ".".join(img_classes)
-    for depth, classes in enumerate(ancestor_classes):
+        return f"img.{'.'.join(img_classes)}{suffix}"
+    image = f"img{suffix}"
+    for depth, (tag, classes) in enumerate(ancestors):
         if depth >= 4:
             break
         if classes:
-            return "." + ".".join(classes) + " img"
-    return "img"
+            return f".{'.'.join(classes)} {image}"
+        if tag == "figure":
+            image = f"figure {image}"
+    return image
 
 
 def scan_pages(site: Path):
@@ -273,13 +284,16 @@ def sample_paint_pages(site: Path, per_group: int = PAGES_PER_GROUP) -> list[str
 
 SLOT_KEY_JS = """
 img => {
-  if (img.id) return '#' + img.id;
-  if (img.classList.length) return 'img.' + [...img.classList].join('.');
+  const suffix = img.getAttribute('srcset') ? '[srcset]' : '';
+  if (img.id) return '#' + img.id + suffix;
+  if (img.classList.length) return 'img.' + [...img.classList].join('.') + suffix;
+  let image = 'img' + suffix;
   let e = img.parentElement;
   for (let i = 0; i < 4 && e; i++, e = e.parentElement) {
-    if (e.classList.length) return '.' + [...e.classList].join('.') + ' img';
+    if (e.classList.length) return '.' + [...e.classList].join('.') + ' ' + image;
+    if (e.tagName === 'FIGURE') image = 'figure ' + image;
   }
-  return 'img';
+  return image;
 }
 """
 

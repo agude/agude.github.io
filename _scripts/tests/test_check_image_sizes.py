@@ -196,12 +196,23 @@ def test_real_stylesheet_has_breakpoints():
 
 
 def test_slot_key_prefers_id_then_class_then_ancestor():
-    assert slot_key("lead-image", ["x"], [["post"]]) == "#lead-image"
-    assert slot_key(None, ["book-cover-lead"], [["post"]]) == "img.book-cover-lead"
-    assert slot_key(None, [], [[], ["card-element", "card-image"]]) == (
-        ".card-element.card-image img"
-    )
-    assert slot_key(None, [], [[]] * 4 + [["far"]]) == "img"
+    post = ("div", ["post"])
+    plain = ("div", [])
+    card = ("a", ["card-element", "card-image"])
+    assert slot_key("lead-image", ["x"], [post]) == "#lead-image"
+    assert slot_key(None, ["book-cover-lead"], [post]) == "img.book-cover-lead"
+    assert slot_key(None, [], [plain, card]) == ".card-element.card-image img"
+    assert slot_key(None, [], [plain] * 4 + [post]) == "img"
+
+
+def test_slot_key_tells_figures_and_responsive_images_apart():
+    ancestors = [("a", []), ("figure", []), ("div", ["post"])]
+    assert slot_key(None, [], ancestors) == ".post figure img"
+    assert slot_key(None, [], ancestors, responsive=True) == ".post figure img[srcset]"
+    assert slot_key("lead-image", [], ancestors, responsive=True) == "#lead-image[srcset]"
+    assert slot_key(None, ["cover"], ancestors, responsive=True) == "img.cover[srcset]"
+    # A figure with a class names the slot by itself.
+    assert slot_key(None, [], [("figure", ["quote"]), ("div", ["post"])]) == ".quote img"
 
 
 def write_page(site: Path, path: str, body: str) -> None:
@@ -252,3 +263,17 @@ def test_sample_pages_adds_a_page_with_an_eager_image(tmp_path):
     write_page(tmp_path, "e", eager)
 
     assert sample_pages(tmp_path, per_slot=2) == {".card img": ["/a/", "/b/", "/d/"]}
+
+
+def test_sample_pages_finds_a_responsive_image_behind_others(tmp_path):
+    # The pages that come first have only images without a srcset.
+    plain = '<div class="post"><img src="/a.svg"></div>'
+    both = '<div class="post"><img src="/a.svg"><img src="/b.jpg" srcset="/b-300.webp 300w"></div>'
+    for name in ("a", "b", "c"):
+        write_page(tmp_path, name, plain)
+    write_page(tmp_path, "z", both)
+
+    assert sample_pages(tmp_path, per_slot=2) == {
+        ".post img": ["/a/", "/b/"],
+        ".post img[srcset]": ["/z/"],
+    }
