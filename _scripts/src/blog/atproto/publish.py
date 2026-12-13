@@ -1,31 +1,11 @@
 """
 Sync blog posts and book reviews to AT Protocol via standard.site lexicons.
 
-Subcommands
-  publish          Sync _posts/ and _books/ to PDS document records (and the
-                   publication record from _config.yml); write
-                   _data/standard_site.json. Requires publication_uri and
-                   BSKY_HANDLE/BSKY_APP_PASSWORD. With --dry-run it needs no
-                   credentials: it never logs in, reads only public records,
-                   refuses every write, and writes no data file.
-  validate         Check posts/books parse cleanly (no network, no creds);
-                   with --site-dir, cross-check derived paths against the
-                   built site in both directions.
-  delete-orphans   List (and with --yes, delete) remote records that match
-                   no local document. Manual use only — never run in CI.
-  init-publication Create the site.standard.publication record (one-time setup).
-
-Run from _scripts/:
-  uv run python -m blog.atproto.publish publish \\
-      --posts-dir ../_posts --books-dir ../_books \\
-      --data-out ../_data/standard_site.json [--dry-run]
-
-  uv run python -m blog.atproto.publish validate --posts-dir ../_posts --books-dir ../_books
-
-  uv run python -m blog.atproto.publish init-publication
+This module holds the rules and the PDS client. `_cli` has the public commands,
+which never write: `blog publish validate` and `blog publish preview`. `_admin`
+has the commands that log in, for CI and manual recovery.
 """
 
-import argparse
 import html
 import json
 import os
@@ -42,11 +22,17 @@ from zoneinfo import ZoneInfo
 import requests
 import yaml
 
+from blog.errors import BlogError
 from blog.front_matter import parse_front_matter
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
+
+# Where a checkout keeps what is published.
+POSTS = "_posts"
+BOOKS = "_books"
+CONFIG = "_config.yml"
 
 PDS_URL = "https://bsky.social"
 HTTP_TIMEOUT = 30  # seconds; a hung PDS must not stall the deploy job
@@ -97,22 +83,9 @@ def document_instant(date_val: Any) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=SITE_TZ)
 
 
-def parse_site_time(text: str) -> datetime:
-    """Parse --site-time: ISO 8601 with a UTC offset, as Jekyll's `time:` takes."""
-    try:
-        value = datetime.fromisoformat(text)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(f"not an ISO 8601 timestamp: {text!r}") from exc
-    if value.tzinfo is None:
-        raise argparse.ArgumentTypeError(f"needs a UTC offset: {text!r}")
-    return value
+class PublishError(BlogError):
+    """Fatal pipeline error; the commands report it and exit 1."""
 
-
-class PublishError(Exception):
-    """Fatal pipeline error; main() converts it to a message and exit 1."""
-
-
-_CONFIG_FILE = Path(__file__).parents[4] / "_config.yml"
 
 POST_FILENAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
 
@@ -158,13 +131,24 @@ def desired_publication_record(config: dict) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def load_config(config_path: Path = _CONFIG_FILE) -> dict:
+def load_config(config_path: Path) -> dict:
     with config_path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
 
 
 def get_publication_uri(config: dict) -> str:
     return config.get("standard_site", {}).get("publication_uri", "") or ""
+
+
+def require_publication_uri(config: dict) -> str:
+    """
+    Return the configured publication URI. It is committed, and it is the key
+    that separates our records from others, so a blank one is an error.
+    """
+    uri = get_publication_uri(config)
+    if not uri:
+        raise PublishError("standard_site.publication_uri is not set in _config.yml")
+    return uri
 
 
 def did_from_publication_uri(uri: str) -> str:
@@ -418,7 +402,7 @@ class AtprotoClient:
         return {"Authorization": f"Bearer {self._jwt}"}
 
     def _refuse_write(self, method: str) -> None:
-        # Backstop for dry runs: a missed dry_run check in sync_documents
+        # Backstop for previews: a write that one reaches by mistake
         # must fail here, before any request reaches the PDS.
         if self._read_only:
             raise PublishError(f"read-only client: refusing {method}")
@@ -725,6 +709,9 @@ def _print_preview(decisions: SyncDecisions) -> None:
         print("[dry-run] Would update publication record")
     for path_key, _record, replaces in decisions.documents:
         print(f"[dry-run] Would {'update' if replaces else 'create'}: {path_key}")
+    # Count the links, but list none: a record to create has no URI yet.
+    created = sum(replaces is None for _, _, replaces in decisions.documents)
+    print(f"[dry-run] Would write {len(decisions.links) + created} document links")
 
 
 def _apply_sync(
@@ -763,26 +750,19 @@ def _apply_sync(
     return links
 
 
-def sync_documents(
+def _read_decisions(
     client: AtprotoClient,
     posts_dir: Path,
-    data_out: Path,
     publication_uri: str,
     config: dict,
-    books_dir: Path | None = None,
-    dry_run: bool = False,
-    site_time: datetime | None = None,
-) -> None:
-    """
-    Sync local posts (and books) to PDS document records; write data file.
-
-    Every local and remote check finishes before the first write.
-    """
-
+    books_dir: Path | None,
+    site_time: datetime | None,
+) -> SyncDecisions:
+    """Read and check every local document and remote record, and decide the sync."""
     if not publication_uri:
         # site is a required document field, and an empty value here would
         # also make the merge strip site from existing remote records.
-        raise PublishError("sync_documents requires a publication_uri")
+        raise PublishError("a sync requires a publication_uri")
 
     if not (_require_dir(posts_dir, "posts dir") and _require_dir(books_dir, "books dir")):
         raise PublishError("missing input directory")
@@ -807,10 +787,10 @@ def sync_documents(
         # and write an empty data file, dropping every document link tag.
         raise PublishError(
             "no local documents found — refusing to sync and write an empty "
-            "data file (check --posts-dir/--books-dir)"
+            "data file (check the checkout's _posts and _books)"
         )
 
-    decisions = _decide_sync(
+    return _decide_sync(
         local,
         remote_publication,
         client.list_records("site.standard.document"),
@@ -819,16 +799,9 @@ def sync_documents(
         client.did,
     )
 
-    if dry_run:
-        _print_preview(decisions)
-        # A preview has no URI for a record it would create, and a partial
-        # map would change the next local build, so it only counts the links.
-        print(f"[dry-run] Would write {len(local)} entries to {data_out}")
-    else:
-        links = _apply_sync(client, publication_uri, decisions)
-        data_out.parent.mkdir(parents=True, exist_ok=True)
-        data_out.write_text(json.dumps(links, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
+def _report(decisions: SyncDecisions) -> None:
+    """Warn about orphans and print the totals."""
     for path_key in decisions.orphans:
         msg = f"orphan remote record (no matching local post): {path_key}"
         print(f"WARNING: {msg}", file=sys.stderr)
@@ -839,11 +812,46 @@ def sync_documents(
 
     updated = sum(replaces is not None for _, _, replaces in decisions.documents)
     created = len(decisions.documents) - updated
-    unchanged = len(local) - len(decisions.documents)
+    unchanged = len(decisions.links) - updated
     print(
         f"created={created} updated={updated} unchanged={unchanged} "
         f"orphaned={len(decisions.orphans)}"
     )
+
+
+def preview_sync(
+    client: AtprotoClient,
+    posts_dir: Path,
+    publication_uri: str,
+    config: dict,
+    books_dir: Path | None = None,
+    site_time: datetime | None = None,
+) -> None:
+    """Print what sync_documents would do now, and change nothing."""
+    decisions = _read_decisions(client, posts_dir, publication_uri, config, books_dir, site_time)
+    _print_preview(decisions)
+    _report(decisions)
+
+
+def sync_documents(
+    client: AtprotoClient,
+    posts_dir: Path,
+    data_out: Path,
+    publication_uri: str,
+    config: dict,
+    books_dir: Path | None = None,
+    site_time: datetime | None = None,
+) -> None:
+    """
+    Sync local posts (and books) to PDS document records; write data file.
+
+    Every local and remote check finishes before the first write.
+    """
+    decisions = _read_decisions(client, posts_dir, publication_uri, config, books_dir, site_time)
+    links = _apply_sync(client, publication_uri, decisions)
+    data_out.parent.mkdir(parents=True, exist_ok=True)
+    data_out.write_text(json.dumps(links, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _report(decisions)
 
 
 # ---------------------------------------------------------------------------
@@ -997,12 +1005,12 @@ def delete_orphans(
         local_paths.add(rec["path"])
 
     if not local_paths:
-        # An existing-but-wrong --posts-dir would classify every remote
+        # An existing but empty directory would classify every remote
         # record as an orphan; never treat an empty local corpus as license
         # to delete everything.
         raise PublishError(
             "no local documents found — refusing to treat every remote "
-            "record as an orphan (check --posts-dir/--books-dir)"
+            "record as an orphan (check the checkout's _posts and _books)"
         )
 
     orphans: list[tuple[str, str]] = []  # (path, rkey)
@@ -1049,157 +1057,3 @@ def init_publication(client: AtprotoClient, config: dict) -> None:
     at_uri = client.create_record("site.standard.publication", desired_publication_record(config))
     print(f"Publication record created: {at_uri}")
     print("Add this URI to _config.yml → standard_site.publication_uri and commit.")
-
-
-# ---------------------------------------------------------------------------
-# CLI
-# ---------------------------------------------------------------------------
-
-
-def _get_env(name: str) -> str:
-    val = os.environ.get(name, "")
-    if not val:
-        raise PublishError(f"environment variable {name!r} is not set")
-    return val
-
-
-def main(argv: list[str] | None = None) -> None:
-    try:
-        _dispatch(argv)
-    except PublishError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        sys.exit(1)
-
-
-# CLI help text. Each help= and description= argument in _dispatch sits on
-# its own line, which mutmut skips (do_not_mutate_patterns in
-# pyproject.toml): help wording is not a contract. Text longer than one line
-# lives here, outside any function, where mutmut does not mutate.
-_SITE_TIME_HELP = (
-    "Jekyll's site.time for the build being checked (ISO 8601 with "
-    "offset); documents dated after it are skipped. Default: now"
-)
-_DRY_RUN_HELP = (
-    "Print the plan without credentials: never log in, read only public "
-    "records, refuse every write, and write no data file"
-)
-
-
-def _dispatch(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        description=__doc__,
-    )
-    sub = parser.add_subparsers(dest="cmd", required=True)
-
-    # publish and validate must apply the same cutoff as the build they
-    # check, so both take Jekyll's site.time from one definition.
-    site_time_p = argparse.ArgumentParser(add_help=False)
-    site_time_p.add_argument(
-        "--site-time",
-        type=parse_site_time,
-        default=None,
-        help=_SITE_TIME_HELP,
-    )
-
-    pub_p = sub.add_parser(
-        "publish",
-        parents=[site_time_p],
-        help="Sync posts and books to PDS document records",
-    )
-    pub_p.add_argument("--posts-dir", required=True, type=Path)
-    pub_p.add_argument("--books-dir", required=True, type=Path)
-    pub_p.add_argument("--data-out", required=True, type=Path)
-    pub_p.add_argument(
-        "--dry-run",
-        action="store_true",
-        help=_DRY_RUN_HELP,
-    )
-
-    sub.add_parser(
-        "init-publication",
-        help="Create publication record (one-time)",
-    )
-
-    val_p = sub.add_parser(
-        "validate",
-        parents=[site_time_p],
-        help="Validate posts and books for AT Protocol compatibility (no network, no credentials)",
-    )
-    val_p.add_argument("--posts-dir", required=True, type=Path)
-    val_p.add_argument("--books-dir", required=True, type=Path)
-    val_p.add_argument("--site-dir", type=Path, default=None)
-
-    del_p = sub.add_parser(
-        "delete-orphans",
-        help="List/delete remote records with no local document (manual only)",
-    )
-    del_p.add_argument("--posts-dir", required=True, type=Path)
-    del_p.add_argument("--books-dir", required=True, type=Path)
-    del_p.add_argument(
-        "--yes",
-        action="store_true",
-        help="Actually delete",
-    )
-
-    args = parser.parse_args(argv)
-
-    # validate needs no credentials or network; it reads only local files
-    # (including _config.yml for the expected publication URI).
-    if args.cmd == "validate":
-        ok = validate_documents(
-            args.posts_dir,
-            books_dir=args.books_dir,
-            site_dir=args.site_dir,
-            expected_publication_uri=get_publication_uri(load_config()),
-            site_time=args.site_time,
-        )
-        if not ok:
-            sys.exit(1)
-        return
-
-    config = load_config()
-    publication_uri = get_publication_uri(config)
-
-    # The pre-Phase-3 "skip when unconfigured" grace path is gone: the URI
-    # is committed, so an empty value now means a broken config and must
-    # fail the build, not silently un-publish everything (repo rule 5).
-    if args.cmd == "publish" and not publication_uri:
-        raise PublishError(
-            "standard_site.publication_uri is not set in _config.yml — "
-            "refusing to publish with a blank partition key"
-        )
-
-    # A dry run only reads public records, so it never logs in, even when
-    # BSKY_* is set: its behavior must not depend on the caller's shell.
-    if args.cmd == "publish" and args.dry_run:
-        client = AtprotoClient.read_only(PDS_URL, did_from_publication_uri(publication_uri))
-    else:
-        handle = _get_env("BSKY_HANDLE")
-        password = _get_env("BSKY_APP_PASSWORD")
-        client = AtprotoClient(PDS_URL, handle, password)
-
-    if args.cmd == "publish":
-        sync_documents(
-            client,
-            args.posts_dir,
-            args.data_out,
-            publication_uri,
-            config,
-            books_dir=args.books_dir,
-            dry_run=args.dry_run,
-            site_time=args.site_time,
-        )
-    elif args.cmd == "delete-orphans":
-        delete_orphans(
-            client,
-            args.posts_dir,
-            args.books_dir,
-            publication_uri,
-            confirmed=args.yes,
-        )
-    elif args.cmd == "init-publication":
-        init_publication(client, config)
-
-
-if __name__ == "__main__":
-    main()

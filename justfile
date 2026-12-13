@@ -84,13 +84,12 @@ check-liquid:
 # Check that every post and review can be published to AT Protocol.
 [group('check')]
 check-publish:
-    {{ python }} python -m blog.atproto.publish validate --posts-dir _posts --books-dir _books
+    {{ python }} blog publish validate
 
 # Show what a merge would publish. Reads public records from bsky.social.
 [group('check')]
 preview-publish:
-    {{ python }} python -m blog.atproto.publish publish --dry-run \
-        --posts-dir _posts --books-dir _books --data-out .jekyll-cache/preview_standard_site.json
+    {{ python }} blog publish preview
 
 # Rehearse CI's rebuild after publication, without credentials.
 [group('check')]

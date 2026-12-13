@@ -19,7 +19,7 @@ SCRIPT = REPO_ROOT / "_bin" / "check_built.sh"
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "jekyll.yml"
 # A command that runs one check -> the check's name.
 COMMANDS = {
-    "blog.atproto.publish validate": "publication",
+    "blog publish validate": "publication",
     "blog ranking validate": "ranking",
     "check_html_structure.rb": "html",
     "check_feeds.rb": "feeds",
@@ -143,7 +143,7 @@ def test_every_check_gets_the_requested_site(checkout: Checkout) -> None:
     for command in commands:
         assert "other_site" in command
         assert "_site" not in command.replace("other_site", "")
-    (publication,) = [command for command in commands if "blog.atproto.publish validate" in command]
+    (publication,) = [command for command in commands if "blog publish validate" in command]
     assert f"--site-dir {site.resolve()}" in publication
     assert publication.endswith("--site-time 2026-01-02T03:04:05Z")
     browser = [command for command in commands if "--group browser" in command]
@@ -196,7 +196,7 @@ def test_ci_checks_both_builds_around_the_publish_step(checkout: Checkout) -> No
             command = command.replace(expression, value)
         checkout.log.unlink(missing_ok=True)
         assert checkout.execute(["bash", "-e", "-c", command]).returncode == 0
-        (publication,) = [c for c in checkout.commands() if "blog.atproto.publish validate" in c]
+        (publication,) = [c for c in checkout.commands() if "blog publish validate" in c]
         assert "--site-time 2026-01-02T03:04:05Z" in publication
         runs.append((index, checkout.checks_run(), checkout.commands()))
 
@@ -205,7 +205,7 @@ def test_ci_checks_both_builds_around_the_publish_step(checkout: Checkout) -> No
     assert sum("--baseurl /base" in command for command in commands) == 2
     assert {"publication", "html", "feeds", "links"} <= set(final_checks)
     (publish,) = [
-        i for i, step in enumerate(steps) if "blog.atproto.publish publish" in step.get("run", "")
+        i for i, step in enumerate(steps) if "blog.atproto._admin publish" in step.get("run", "")
     ]
     assert first < publish < final
     # Records cannot be withdrawn automatically: nothing may skip the first run.

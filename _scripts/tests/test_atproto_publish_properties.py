@@ -43,7 +43,13 @@ from test_atproto_publish import (
     MockResponse,
 )
 
-from blog.atproto.publish import MANAGED_FIELDS, AtprotoClient, PublishError, sync_documents
+from blog.atproto.publish import (
+    MANAGED_FIELDS,
+    AtprotoClient,
+    PublishError,
+    preview_sync,
+    sync_documents,
+)
 
 # ---------------------------------------------------------------------------
 # Profiles
@@ -464,15 +470,17 @@ class PublishSyncMachine(RuleBasedStateMachine):
     def _run_sync(self, client: AtprotoClient, dry_run: bool = False) -> tuple[str, str]:
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
-            sync_documents(
-                client,
-                self.posts_dir,
-                self.data_out,
-                PUB_URI,
-                TEST_CONFIG,
-                books_dir=self.books_dir,
-                dry_run=dry_run,
-            )
+            if dry_run:
+                preview_sync(client, self.posts_dir, PUB_URI, TEST_CONFIG, books_dir=self.books_dir)
+            else:
+                sync_documents(
+                    client,
+                    self.posts_dir,
+                    self.data_out,
+                    PUB_URI,
+                    TEST_CONFIG,
+                    books_dir=self.books_dir,
+                )
         return out.getvalue(), err.getvalue()
 
     def _check_preview(self, client: AtprotoClient) -> None:

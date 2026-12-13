@@ -74,9 +74,9 @@ pythonpath = ["diagnostics", "ci"]
 # sys.path, so the tests import the copy. Only the publisher is mutated.
 source_paths = ["src"]
 only_mutate = ["src/blog/atproto/*"]
-# No mutants on lines that only pass CLI help text (see _dispatch): wording
+# No mutants on lines that only pass CLI help text (see _cli and _admin): wording
 # is not a contract, and each line would otherwise yield several survivors.
-do_not_mutate_patterns = ['^\s*(help|description)=']
+do_not_mutate_patterns = ['^\s*(help|description|summary|example|prog|metavar)=']
 pytest_add_cli_args_test_selection = [
     "tests/test_atproto_publish.py",
     "tests/test_atproto_publish_properties.py",

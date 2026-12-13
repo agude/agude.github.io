@@ -19,11 +19,13 @@ lexicons. It explains how the pieces connect and what to do when they change.
 
 | Piece | Where | Role |
 | --- | --- | --- |
-| Publish/validate script | `_scripts/src/blog/atproto/publish.py` | `publish` syncs `_posts/` + `_books/` to `site.standard.document` records (PDS is the state store — no AT-URIs in the repo); `validate` is the credential-free CI gate; `delete-orphans` is manual cleanup; `init-publication` was one-time setup |
+| Rules and PDS client | `_scripts/src/blog/atproto/publish.py` | Derives a `site.standard.document` record from each file in `_posts/` and `_books/`, decides what a sync changes, and talks to the PDS. The PDS is the state store: no document AT-URIs are in the repo |
+| Public commands | `_cli.py` beside it | `just check-publish` (`just blog publish validate`) checks local files only. `just preview-publish` (`just blog publish preview`) also reads public records. Neither can log in or write |
+| Privileged commands | `_admin.py` beside it | `publish`, which only the deploy workflow runs, and `delete-orphans` and `init-publication` for manual recovery. No recipe runs them |
 | Well-known generator | `_plugins/src/seo/standard_site_well_known_generator.rb` | Emits `_site/.well-known/site.standard.publication` (bare AT-URI, no trailing newline) |
 | Link tags | `_includes/head.html` | `rel="site.standard.publication"` on every page; `rel="site.standard.document"` on pages with an entry in the data file |
 | Data file | `_data/standard_site.json` | URL → AT-URI map, written by the publish step in CI, gitignored; absent locally and on branches (document tags simply don't render) |
-| CI wiring | `.github/workflows/jekyll.yml` (header comment is the authoritative doc) | Every branch: validate + build + five site gates. Branches other than main: blocking `publish --dry-run`, no secrets. Main only: publish → rebuild with tags → re-run gates → deploy → post-deploy `.well-known` smoke test |
+| CI wiring | `.github/workflows/jekyll.yml` (header comment is the authoritative doc) | Every branch: validate, build, and every built-site check. Branches other than main: blocking preview, no secrets. Main only: publish → rebuild with tags → the `publication`, `html`, `feeds`, and `links` checks again → compare with the first build → deploy → `.well-known` smoke test |
 | Secret | `BSKY_APP_PASSWORD` repo secret | App password (created without DM access) for the owner's account |
 
 ## Path derivation (must match Jekyll exactly)
@@ -33,7 +35,7 @@ lexicons. It explains how the pieces connect and what to do when they change.
   `_config.yml` (`permalink: /blog/:slug/`).
 - Books: `/books/<filename-stem>/` **verbatim** (underscores kept).
   Permalink pinned (`collections: books: permalink: /books/:path/`).
-- The CI cross-check (`validate --site-dir`) enforces the match in
+- The CI cross-check (`blog publish validate --site-dir`) enforces the match in
   both directions on every branch, so drift fails loudly pre-publish.
 
 ## Routine operations
@@ -43,38 +45,38 @@ lexicons. It explains how the pieces connect and what to do when they change.
   [Content Authoring](content-authoring.md).
 - **Edit a post**: the record updates automatically (`putRecord` with
   compare-and-swap; unmanaged fields like `bskyPostRef` survive).
-- **Edit the site title, description, or URL** in `_config.yml`: `publish`
-  updates the publication record with a compare-and-swap on the `cid` that
+- **Edit the site title, description, or URL** in `_config.yml`: the
+  next sync updates the publication record with a compare-and-swap on the `cid` that
   `getRecord` returned. A missing `cid` stops the sync rather than risk a
   non-atomic overwrite. An `InvalidSwap` error means the record changed on
   the PDS after it was read; rerun.
 - **Delete/rename a post**: CI warns (`::warning::` annotation) about
-  the orphaned record; clean up manually from `_scripts/`:
-  `uv run python -m blog.atproto.publish delete-orphans --posts-dir ../_posts --books-dir ../_books` (add `--yes` to delete).
-- **Local dry run** (no credentials): from `_scripts/`,
-  `uv run python -m blog.atproto.publish publish --posts-dir ../_posts --books-dir ../_books --data-out ../_data/standard_site.json --dry-run`.
+  the orphaned record. Clean up manually from the checkout:
+  `uv run --locked --project _scripts python -m blog.atproto._admin delete-orphans`
+  lists the orphans. Add `--yes` to delete them. See
+  [Credentials](#credentials).
+- **Local preview** (no credentials): `just preview-publish`.
   It never logs in, even when `BSKY_*` is set. It reads the publication
   and document records through the public `getRecord` and `listRecords`
   endpoints, using the DID in `standard_site.publication_uri`. Its client
-  refuses every write, so it cannot change the PDS, and it writes no data
+  refuses every write, so it cannot change the PDS, and it writes no
   file. It prints the plan and ends with the
   `created=… updated=… unchanged=… orphaned=…` line. Branch CI runs the
-  same dry run, as the blocking **Dry-run AT Protocol publish** step, on
+  same preview, as the blocking **Preview AT Protocol publish** step, on
   every push to a branch other than `main`.
 - **PDS outage blocking a deploy**: run the workflow manually
   (Actions tab) with `skip_publish: true`.
-- **PDS outage failing branch CI**: the branch dry run reads
+- **PDS outage failing branch CI**: the branch preview reads
   bsky.social, so an outage fails it. Rerun the job once bsky.social
-  recovers. `main` does not run the dry run, so deploys are not affected.
+  recovers. `main` does not run the preview, so deploys are not affected.
 - **Rotate the secret**: new app password at bsky.app → Settings →
   App Passwords (no DM access) → update the `BSKY_APP_PASSWORD` repo
   secret. Nothing else changes.
 
 ## Credentials
 
-- **Dry run.** `publish --dry-run` needs no credentials. Never export
-  `BSKY_*` to run it.
-- **Writes.** `publish` writes, and runs only in CI on `main` with the
+- **Preview.** It needs no credentials. Never export `BSKY_*` to run it.
+- **Writes.** `_admin publish` writes, and runs only in CI on `main` with the
   `BSKY_APP_PASSWORD` repo secret. For any other write, add a
   `workflow_dispatch` input in the style of `skip_publish`, so the secret
   stays in GitHub and the run is logged.
@@ -92,7 +94,7 @@ lexicons. It explains how the pieces connect and what to do when they change.
 - **Ambient credentials.** The client ignores `~/.netrc`, `$NETRC`, and
   proxy environment variables (`trust_env = False`). Requests would
   otherwise send a matching `.netrc` entry, replacing the bearer token and
-  adding Basic auth to the dry run's public reads.
+  adding Basic auth to the preview's public reads.
 
 ## Gotchas
 
@@ -116,32 +118,32 @@ lexicons. It explains how the pieces connect and what to do when they change.
 - **One cutoff time per CI run.** The `build` job's **Fix the build time**
   step fixes one UTC `time:` before the first build and writes it to a
   config overlay. Both Jekyll builds read that overlay, and both
-  `validate --site-dir` cross-checks and `publish` take the same instant
+  `validate --site-dir` cross-checks and `_admin publish` take the same instant
   through `--site-time`. Without it, a document that becomes due between
   two steps gets a record without a page, or a page without a record, and
-  the cross-check fails. The `test` job's validate and the branch dry run
+  the cross-check fails. The `test` job's validate and the branch preview
   capture the current clock once per document scan: they have no built
   site to agree with. To reproduce a CI cutoff locally, build with the same
   `time:` overlay and pass the same `--site-time` to `validate`.
 - **A sync checks everything before it writes anything.** It validates every
   local document, reads every remote record, and decides each change. An
   invalid document, a failed read, a duplicate remote path, or a missing
-  `cid` therefore stops it with no record changed. The dry run prints the
+  `cid` therefore stops it with no record changed. The preview prints the
   same decisions. A write can still fail after earlier writes succeeded;
   rerun to continue.
 - **The data file is written only by a sync that succeeds.** A failed sync
   (any PDS error, invalid document, or swap conflict) raises before the
-  write and leaves `_data/standard_site.json` as it was; a dry run never
+  write and leaves `_data/standard_site.json` as it was; a preview never
   writes it. In CI the file does not exist before the publish step, so a
   failed publish fails the `build` job and nothing deploys. Records created
   before the failure are found by `listRecords` on the next run and mapped
   then; no cleanup is needed. The sync state machine in
   `_scripts/tests/test_atproto_publish_properties.py` asserts this.
 - **An empty local corpus is refused.** When the posts and books
-  directories yield no documents, `sync_documents` raises
+  directories yield no documents, a sync raises
   `no local documents found` before any write and keeps the data file,
-  the same guard `delete_orphans` uses. Without it, an existing but wrong
-  `--posts-dir` would mark every remote record as an orphan and write `{}`,
+  the same guard `delete-orphans` uses. Without it, an existing but empty
+  directory would mark every remote record as an orphan and write `{}`,
   removing every document link tag from the deployed site.
 - Other apps (Leaflet, pckt) may write `site.standard.document`
   records into the same PDS collection; everything here is scoped by
