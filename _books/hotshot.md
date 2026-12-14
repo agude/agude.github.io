@@ -19,7 +19,7 @@ same_as_urls:
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the first book in {% series_text page.series link=false %}. It follows
 Sunday Ahzmundin, a teenager genetically engineered to crew one of the
-wormhole construction ships humanity is launching as a last-ditch effort to
+wormhole construction ships humanity is launching in a last-ditch effort to
 escape a dying Earth.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
@@ -47,12 +47,12 @@ escape a dying Earth.
 
 In {{ this_book }}, {{ the_authors_lastname }} packs a lot of worldbuilding
 into a few pages, just like he did in {{ the_colonel }}. And just like {{
-the_colonel }}, this story serves more as a prologue than its own work. Set in
-the near future, humanity's answer to our self-inflicted ecological collapse
-is to launch massive asteroid ships on a 100-million year mission to build a
-wormhole network, allowing whomever is left to follow in the far future. Each
-ship is crewed by an AI and thousands of humans genetically engineered for the
-mission since birth. Sunday Ahzmundin is one of these crew members.
+the_colonel }}, this story serves more as a prologue than its own work. In the
+near future, humanity's answer to our self-inflicted ecological collapse is to
+launch massive asteroid ships on a 100-million-year mission to build a
+wormhole network that the survivors can use to escape. Each ship is crewed by
+an AI and thousands of humans genetically engineered for the mission since
+birth. Sunday Ahzmundin is one of these crew members.
 
 The theme {{ the_authors_lastname }} explores in {{ this_book }} is free will.
 Sunday has been told "it has to be your choice" to go, but she sees the
@@ -62,19 +62,19 @@ to _want_ to go. In an effort to prove that she can quit, she goes on a trip
 deep into the Sun's magnetic field, which should produce a
 quantum-technobabble effect that lets her neurons fire of their own accord.
 Instead, it gives her access to her unconscious mind. With it she can see the
-secrets written on the faces of her superiors, and realizes the universe is in
-fact a deterministic straitjacket.
+secrets written on the faces of her superiors, and she realizes the universe
+is in fact a deterministic straitjacket.
 
 {{ the_authors_lastname }} explored similar ideas in {{ firefall }}: that a
 smarter mind can always out-think a lesser one, that consciousness slows down
 our thinking. In {{ this_book }}, the only reason they need a human crew is
-they know if they make an AI too smart, it will be unpredictable. Humans,
+because if they make an AI too smart, it will be unpredictable. Humans,
 through their millions of years of evolution, are predictable biological
 machines, just as Sunday worries she is. And just like in {{ blindsight }},
 when she gains access to her subconscious she can out-think everyone.
 
 Free will is a subject that comes up in a few other books I've read. In {{
-vonneguts_lastname }} {{ the_sirens_of_titan }}, it's entirely an illusion
+vonneguts_lastname }} {{ the_sirens_of_titan }}, it's entirely an illusion,
 with the whole human race set in motion to solve one alien's problem. {{
 chiangs_lastname }} {{ story_of_your_life }} depicts a universe that is
 completely deterministic, and how people "choose" to go along with it. {{
