@@ -3,7 +3,7 @@ date: 2026-12-10 17:44:05 -0800
 title: Hotshot
 book_authors: Peter Watts
 series: Sunflower Cycle
-book_number: 2
+book_number: 1
 is_anthology: false
 rating: 4
 image: /books/covers/reach_for_infinity_cover.jpg
@@ -17,7 +17,10 @@ same_as_urls:
 ---
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
-is the second book in {% series_text page.series link=false %}.
+is the first book in {% series_text page.series link=false %}. It follows
+Sunday Ahzmundin, a teenager genetically engineered to crew one of the
+wormhole construction ships humanity is launching as a last ditch effort to
+escape a dying Earth.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
