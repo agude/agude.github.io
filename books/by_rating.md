@@ -42,6 +42,7 @@ ranked_list:
   - "Childhood's End"
   - Excession
   - Roadside Picnic
+  - Hotshot
   - A Desolation Called Peace
   - Salamandastron
   - Mattimeo
