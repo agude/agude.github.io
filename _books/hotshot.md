@@ -97,6 +97,15 @@ is the second book in {% series_text page.series link=false %}.
 {% capture chiangs_lastname %}{% author_link "Ted Chiang" link_text="Chiang" possessive %}{% endcapture %}
 {% capture stories_of_your_life_and_others %}{% book_link "Stories of Your Life and Others" %}{% endcapture %}
 {% capture the_evolution_of_human_science %}{% short_story_link "The Evolution of Human Science" %}{% endcapture %}
+{% capture story_of_your_life %}{% short_story_link "Story of Your Life" %}{% endcapture %}
+
+{% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
+{% capture bankss %}{% author_link "Iain M. Banks" possessive %}{% endcapture %}
+{% capture banks_lastname %}{% author_link "Iain M. Banks" link_text="Banks" %}{% endcapture %}
+{% capture bankss_lastname %}{% author_link "Iain M. Banks" link_text="Banks" possessive %}{% endcapture %}
+{% capture culture %}{% series_link "Culture" %}{% endcapture %}
+{% capture the_player_of_games %}{% book_link "The Player of Games" %}{% endcapture %}
+{% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
 
 {% capture keyes %}{% author_link "Daniel Keyes" %}{% endcapture %}
 {% capture keyess %}{% author_link "Daniel Keyes" possessive %}{% endcapture %}
@@ -152,26 +161,42 @@ In {{ this_book }}, {{ the_authors_lastname }} packs a lot of world building
 into a few pages, just like he did in {{ the_colonel }}. And just like {{
 the_colonel }}, this story serves more as an prologue than it's own work. It's
 set in our solar system in the near future, where humanity has done
-irreversible ecological damage and Earth is dying. They decide the best path
-forward is to send out a series of massive asteroid ships to build wormhole
-gates, allowing whatever is left of humanity to follow in the far future. The
-ships are crewed by both an AI and by humans tailored for the mission.
+irreversible ecological damage and Earth is dying. They decide their only hope
+is to send out massive asteroid ships to build a web of wormhole gates to
+allow the rest of humanity to follow in the far future. Each ships is crewed
+by an AI and thousands of humans genetically engineered for the mission since
+birth. Sunday Ahzmundin is one of these crew members.
 
-The reason they need a human crew at all is they can't make the AI too smart
-without it becoming unpredictable. This follows the same rules {{
-the_authors_lastname }} set up in {{ firefall }}: Smarter minds completely
-out-predict dumber ones, and consciousness is a hindrance. But humans are
-predictable; a million years of evolution has made them little more than
-biological machines. And that is the main idea {{ this_book }} builds around:
-what is free will when your neurons fire deterministicly? And worse, when you
-were genetically engineered from before your birth to _want_ to go on the
-mission?
+The theme {{ the_authors_lastname }} explores in {{ this_book }} is free will.
+Sunday has been told "it has to be your choice" to go, but she see the
+contradiction. Her neurons---like everyones'!---only fire in response to
+stimuli. How can that be said to be a choice? And worse, she was genetically
+engineered to _want_ to go. In an effort to prove that she can quit, she goes
+on a trip deep into the Sun's magnetic field, which should produce a
+quantum-technobabble effect that lets her neurons fire of their own accord,
+but instead gives he access to her unconscious mind. With it she can see the
+secrets written on the faces of her superiors, and realizes the universe is in
+fact a strict, deterministic straitjacket.
 
-Sunday Ahzmundin has been raised from birth for the mission, but is constantly
-told she can quit at anytime. She tries to prove it to herself by scrambling
-her neurons in the suns magnetic field, which should allow her neurons to fire
-of their own accord instead of in response to stimuli via a
-quantum-technobabble process. Instead, it gives her access to her unconscious
-mind for a few hours, allowing her to understand all the secrets her superiors
-kept from her just by the looks on their faces. It's the {{ firefall }}
-consciousness rules all over again.
+{{ the_authors_lastname }} explored similar ideas in {{ firefall }}: that a
+smarter mind can always out-think a lesser one, that consciousness slows down
+our thinking. In {{ this_book }} the only reason they need human crew is they
+know if they make too smart an AI it will be unpredictable. Humans, through
+their millions of years of evolution, are predictable biological machines,
+just as Sunday worries she is. And just like {{ blindsight }}, when she gains
+access to her subconscious she is able to out-think everyone.
+
+Free will is a subject that comes up in a few other books I've read. In {{
+vonneguts_lastname }} {{ the_sirens_of_titan }}, its entirely an illusion with
+the whole human race set in motion to solve one alien's problem. {{
+chiangs_lastname }} {{ story_of_your_life }} depicts a universe that is
+completely deterministic, and how the people "choose" to go along with it. {{
+bankss_lastname }} {{ the_player_of_games }} and {{ use_of_weapons }} focus on
+agency, with characters that appear to be making free choices but who are
+actually set in motion by the Minds. And of course, {{ the_authors_lastname }}
+own {{ echopraxia }} looks at how humans are easily control by their
+transhuman rivals.
+
+{{ this_book }} was a fun, fast introduction the {{ this_series }} universe.
+I'm jumping right into the next one, {{ the_freeze_frame_revolution }}. Look
+for that review soon!
