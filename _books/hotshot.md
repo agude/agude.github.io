@@ -61,17 +61,17 @@ stimuli. How can that be a choice? And worse, she was genetically engineered
 to _want_ to go. In an effort to prove that she can quit, she goes on a trip
 deep into the Sun's magnetic field, which should produce a
 quantum-technobabble effect that lets her neurons fire of their own accord.
-Instead, it gives her access to her unconscious mind. With it she can see the
+Instead, it gives her access to her unconscious mind. With it, she can see the
 secrets written on the faces of her superiors, and she realizes the universe
 is in fact a deterministic straitjacket.
 
 {{ the_authors_lastname }} explored similar ideas in {{ firefall }}: that a
 smarter mind can always out-think a lesser one, that consciousness slows down
 our thinking. In {{ this_book }}, the only reason they need a human crew is
-because if they make an AI too smart, it will be unpredictable. Humans,
+that if they make an AI too smart, it will be unpredictable. Humans,
 through their millions of years of evolution, are predictable biological
 machines, just as Sunday worries she is. And just like in {{ blindsight }},
-when she gains access to her subconscious she can out-think everyone.
+when she gains access to her subconscious, she can out-think everyone.
 
 Free will is a subject that comes up in a few other books I've read. In {{
 vonneguts_lastname }} {{ the_sirens_of_titan }}, it's entirely an illusion,
