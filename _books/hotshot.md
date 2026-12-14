@@ -19,7 +19,7 @@ same_as_urls:
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the first book in {% series_text page.series link=false %}. It follows
 Sunday Ahzmundin, a teenager genetically engineered to crew one of the
-wormhole construction ships humanity is launching as a last ditch effort to
+wormhole construction ships humanity is launching as a last-ditch effort to
 escape a dying Earth.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
@@ -160,46 +160,46 @@ escape a dying Earth.
 {% capture strahans_lastname %}{% author_link "Jonathan Strahan" link_text="Strahan" possessive %}{% endcapture %}
 {% capture reach_for_infinity %}{% book_link "Reach for Infinity" %}{% endcapture %}
 
-In {{ this_book }}, {{ the_authors_lastname }} packs a lot of world building
+In {{ this_book }}, {{ the_authors_lastname }} packs a lot of worldbuilding
 into a few pages, just like he did in {{ the_colonel }}. And just like {{
-the_colonel }}, this story serves more as an prologue than it's own work. It's
+the_colonel }}, this story serves more as a prologue than its own work. It's
 set in our solar system in the near future, where humanity has done
 irreversible ecological damage and Earth is dying. They decide their only hope
 is to send out massive asteroid ships to build a web of wormhole gates to
-allow the rest of humanity to follow in the far future. Each ships is crewed
-by an AI and thousands of humans genetically engineered for the mission since
+allow the rest of humanity to follow in the far future. Each ship is crewed by
+an AI and thousands of humans genetically engineered for the mission since
 birth. Sunday Ahzmundin is one of these crew members.
 
 The theme {{ the_authors_lastname }} explores in {{ this_book }} is free will.
-Sunday has been told "it has to be your choice" to go, but she see the
-contradiction. Her neurons---like everyones'!---only fire in response to
+Sunday has been told "it has to be your choice" to go, but she sees the
+contradiction. Her neurons---like everyone's!---only fire in response to
 stimuli. How can that be said to be a choice? And worse, she was genetically
 engineered to _want_ to go. In an effort to prove that she can quit, she goes
 on a trip deep into the Sun's magnetic field, which should produce a
 quantum-technobabble effect that lets her neurons fire of their own accord,
-but instead gives he access to her unconscious mind. With it she can see the
+but instead gives her access to her unconscious mind. With it she can see the
 secrets written on the faces of her superiors, and realizes the universe is in
 fact a strict, deterministic straitjacket.
 
 {{ the_authors_lastname }} explored similar ideas in {{ firefall }}: that a
 smarter mind can always out-think a lesser one, that consciousness slows down
-our thinking. In {{ this_book }} the only reason they need human crew is they
-know if they make too smart an AI it will be unpredictable. Humans, through
-their millions of years of evolution, are predictable biological machines,
-just as Sunday worries she is. And just like {{ blindsight }}, when she gains
-access to her subconscious she is able to out-think everyone.
+our thinking. In {{ this_book }}, the only reason they need a human crew is
+they know if they make too smart an AI it will be unpredictable. Humans,
+through their millions of years of evolution, are predictable biological
+machines, just as Sunday worries she is. And just like {{ blindsight }}, when
+she gains access to her subconscious she is able to out-think everyone.
 
 Free will is a subject that comes up in a few other books I've read. In {{
-vonneguts_lastname }} {{ the_sirens_of_titan }}, its entirely an illusion with
-the whole human race set in motion to solve one alien's problem. {{
+vonneguts_lastname }} {{ the_sirens_of_titan }}, it's entirely an illusion
+with the whole human race set in motion to solve one alien's problem. {{
 chiangs_lastname }} {{ story_of_your_life }} depicts a universe that is
 completely deterministic, and how the people "choose" to go along with it. {{
 bankss_lastname }} {{ the_player_of_games }} and {{ use_of_weapons }} focus on
 agency, with characters that appear to be making free choices but who are
-actually set in motion by the Minds. And of course, {{ the_authors_lastname }}
-own {{ echopraxia }} looks at how humans are easily control by their
-transhuman rivals.
+actually set in motion by the Minds. And of course, {{
+the_authors_lastname_possessive }} own {{ echopraxia }} looks at how humans
+are easily controlled by their transhuman rivals.
 
-{{ this_book }} was a fun, fast introduction the {{ this_series }} universe.
-I'm jumping right into the next one, {{ the_freeze_frame_revolution }}. Look
-for that review soon!
+{{ this_book }} was a fun, fast introduction to the {{ this_series }}
+universe. I'm jumping right into the next one, {{ the_freeze_frame_revolution
+}}. Look for that review soon!
