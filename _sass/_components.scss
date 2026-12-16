@@ -98,6 +98,12 @@ figure img {
 }
 
 // Cited quotes ({% citedquote %} tag)
+// Drop the browser's 40px figure margins: the blockquote inside already
+// indents itself, and the doubled inset squeezes quotes on a phone.
+.cited-quote {
+  margin-inline: 0;
+}
+
 .cited-quote figcaption {
   font-size: $small-font-size;
 }
