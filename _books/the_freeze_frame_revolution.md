@@ -5,7 +5,7 @@ book_authors: Peter Watts
 series: Sunflower Cycle
 book_number: 2
 is_anthology: false
-rating: null
+rating: 4
 image: /books/covers/the_freeze_frame_revolution.jpg
 wikidata_qid: Q62604562
 isbn: 978-1-61696-252-4
