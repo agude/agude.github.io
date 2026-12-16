@@ -283,6 +283,8 @@ blockquote {
   margin-top: 0.8rem;
   margin-bottom: 0.8rem;
   margin-left: 0.2rem;
+  // Clear the browser's 40px default; padding-right sets the right inset.
+  margin-right: 0;
   color: var(--blockquote-color);
   border-left: .15rem solid var(--hairline-color);
 
