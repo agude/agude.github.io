@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "jekyll",
-      "runtimeExecutable": "make",
-      "runtimeArgs": ["serve", "PWD=/Users/agude/Projects/agude.github.io"],
+      "runtimeExecutable": "just",
+      "runtimeArgs": ["serve"],
       "port": 4000
     }
   ]
