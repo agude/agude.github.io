@@ -16,7 +16,11 @@ same_as_urls:
   - "https://www.librarything.com/work/20871867"
 ---
 
-{% book_link page.title %}, by {% author_link page.book_authors link=false %}, is the second book in {% series_text page.series link=false %}.
+{% book_link page.title %}, by {% author_link page.book_authors link=false %},
+is the second book in {% series_text page.series link=false %}. Set millions
+of years in the future, it follows Sunday Ahzmundin and the 30,000
+crew-members of the _Eriophora_ as they plot a million-year mutiny against
+their ship AI, Chimp.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -63,3 +67,15 @@ same_as_urls:
 {% capture reynolds_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" %}{% endcapture %}
 {% capture reynoldss_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" possessive %}{% endcapture %}
 {% capture house_of_suns %}{% book_link "House of Suns" %}{% endcapture %}
+
+A book that takes place over 66 million years immediately brings to mind {{
+reynoldss_lastname }} {{ house_of_suns }}, and in fact they both use a similar
+trick: taking a simple story (a mutiny for {{ this_book }}, a whodunit for {{
+house_of_suns }}) and smearing it across eons. But neither really uses deep
+time to drastically change things; {{ the_authors_lastname }} mostly uses it
+as a way to complicate the revolution (and introduce the gremlins). Still, the
+book works much better than {{ reynoldss_lastname }} because behind the simple
+story it has a complicated meta-structure and some interesting ideas about
+agency.
+
+[steganography]: https://en.wikipedia.org/wiki/Steganography
