@@ -1,5 +1,5 @@
 ---
-date: 2026-09-13
+date: 2026-12-16 11:43:44 -0800
 title: The Freeze-Frame Revolution
 book_authors: Peter Watts
 series: Sunflower Cycle
