@@ -30,3 +30,36 @@ same_as_urls:
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture this_series %}{% series_text page.series %}{% endcapture %}
+
+{% capture hotshot %}{% book_link "Hotshot" %}{% endcapture %}
+{% capture blindsight %}{% book_link "Blindsight" %}{% endcapture %}
+
+{% capture simmons %}{% author_link "Dan Simmons" %}{% endcapture %}
+{% capture simmonss %}{% author_link "Dan Simmons" possessive %}{% endcapture %}
+{% capture simmons_lastname %}{% author_link "Dan Simmons" link_text="Simmons" %}{% endcapture %}
+{% capture simmonss_lastname %}{% author_link "Dan Simmons" link_text="Simmons" possessive %}{% endcapture %}
+{% capture hyperion %}{% book_link "Hyperion" %}{% endcapture %}
+
+{% capture le_guin %}{% author_link "Ursula K. Le Guin" %}{% endcapture %}
+{% capture le_guins %}{% author_link "Ursula K. Le Guin" possessive %}{% endcapture %}
+{% capture le_guin_lastname %}{% author_link "Ursula K. Le Guin" link_text="Le Guin" %}{% endcapture %}
+{% capture le_guins_lastname %}{% author_link "Ursula K. Le Guin" link_text="Le Guin" possessive %}{% endcapture %}
+{% capture the_left_hand_of_darkness %}{% book_link "The Left Hand of Darkness" %}{% endcapture %}
+
+{% capture williams %}{% author_link "Walter Jon Williams" %}{% endcapture %}
+{% capture williamss %}{% author_link "Walter Jon Williams" possessive %}{% endcapture %}
+{% capture williams_lastname %}{% author_link "Walter Jon Williams" link_text="Williams" %}{% endcapture %}
+{% capture williamss_lastname %}{% author_link "Walter Jon Williams" link_text="Williams" possessive %}{% endcapture %}
+{% capture city_on_fire %}{% book_link "City on Fire" %}{% endcapture %}
+
+{% capture clarke %}{% author_link "Arthur C. Clarke" %}{% endcapture %}
+{% capture clarkes %}{% author_link "Arthur C. Clarke" possessive %}{% endcapture %}
+{% capture clarke_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" %}{% endcapture %}
+{% capture clarkes_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" possessive %}{% endcapture %}
+{% capture space_odyssey %}{% book_link "2001: A Space Odyssey" %}{% endcapture %}
+
+{% capture reynolds %}{% author_link "Alastair Reynolds" %}{% endcapture %}
+{% capture reynoldss %}{% author_link "Alastair Reynolds" possessive %}{% endcapture %}
+{% capture reynolds_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" %}{% endcapture %}
+{% capture reynoldss_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" possessive %}{% endcapture %}
+{% capture house_of_suns %}{% book_link "House of Suns" %}{% endcapture %}
