@@ -37,6 +37,40 @@ their ship AI, Chimp.
 
 {% capture hotshot %}{% book_link "Hotshot" %}{% endcapture %}
 {% capture blindsight %}{% book_link "Blindsight" %}{% endcapture %}
+{% capture echopraxia %}{% book_link "Echopraxia" %}{% endcapture %}
+{% capture hitchhiker %}{% short_story_link "Hitchhiker" %}{% endcapture %}
+
+{% capture fall %}{% author_link "Isabel Fall" %}{% endcapture %}
+{% capture falls %}{% author_link "Isabel Fall" possessive %}{% endcapture %}
+{% capture fall_lastname %}{% author_link "Isabel Fall" link_text="Fall" %}{% endcapture %}
+{% capture falls_lastname %}{% author_link "Isabel Fall" link_text="Fall" possessive %}{% endcapture %}
+{% capture attack_helicopter %}{% book_link "I Sexually Identify as an Attack Helicopter" %}{% endcapture %}
+
+{% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
+{% capture bankss %}{% author_link "Iain M. Banks" possessive %}{% endcapture %}
+{% capture banks_lastname %}{% author_link "Iain M. Banks" link_text="Banks" %}{% endcapture %}
+{% capture bankss_lastname %}{% author_link "Iain M. Banks" link_text="Banks" possessive %}{% endcapture %}
+{% capture use_of_weapons %}{% book_link "Use of Weapons" %}{% endcapture %}
+
+{% capture faulkner %}{% author_link "William Faulkner" %}{% endcapture %}
+{% capture faulkners %}{% author_link "William Faulkner" possessive %}{% endcapture %}
+{% capture faulkner_lastname %}{% author_link "William Faulkner" link_text="Faulkner" %}{% endcapture %}
+{% capture faulkners_lastname %}{% author_link "William Faulkner" link_text="Faulkner" possessive %}{% endcapture %}
+{% capture absalom_absalom %}{% book_link "Absalom, Absalom!" %}{% endcapture %}
+
+{% capture chiang %}{% author_link "Ted Chiang" %}{% endcapture %}
+{% capture chiangs %}{% author_link "Ted Chiang" possessive %}{% endcapture %}
+{% capture chiang_lastname %}{% author_link "Ted Chiang" link_text="Chiang" %}{% endcapture %}
+{% capture chiangs_lastname %}{% author_link "Ted Chiang" link_text="Chiang" possessive %}{% endcapture %}
+{% capture stories_of_your_life_and_others %}{% book_link "Stories of Your Life and Others" %}{% endcapture %}
+{% capture story_of_your_life %}{% short_story_link "Story of Your Life" %}{% endcapture %}
+{% capture hell_is_the_absence_of_god %}{% short_story_link "Hell Is the Absence of God" %}{% endcapture %}
+
+{% capture bradbury %}{% author_link "Ray Bradbury" %}{% endcapture %}
+{% capture bradburys %}{% author_link "Ray Bradbury" possessive %}{% endcapture %}
+{% capture bradbury_lastname %}{% author_link "Ray Bradbury" link_text="Bradbury" %}{% endcapture %}
+{% capture bradburys_lastname %}{% author_link "Ray Bradbury" link_text="Bradbury" possessive %}{% endcapture %}
+{% capture fahrenheit_451 %}{% book_link "Fahrenheit 451" %}{% endcapture %}
 
 {% capture simmons %}{% author_link "Dan Simmons" %}{% endcapture %}
 {% capture simmonss %}{% author_link "Dan Simmons" possessive %}{% endcapture %}
@@ -54,6 +88,8 @@ their ship AI, Chimp.
 {% capture williamss %}{% author_link "Walter Jon Williams" possessive %}{% endcapture %}
 {% capture williams_lastname %}{% author_link "Walter Jon Williams" link_text="Williams" %}{% endcapture %}
 {% capture williamss_lastname %}{% author_link "Walter Jon Williams" link_text="Williams" possessive %}{% endcapture %}
+{% capture metropolitan_series %}{% series_link "Metropolitan" %}{% endcapture %}
+{% capture metropolitan %}{% book_link "Metropolitan" %}{% endcapture %}
 {% capture city_on_fire %}{% book_link "City on Fire" %}{% endcapture %}
 
 {% capture clarke %}{% author_link "Arthur C. Clarke" %}{% endcapture %}
@@ -79,3 +115,59 @@ story it has a complicated meta-structure and some interesting ideas about
 agency.
 
 [steganography]: https://en.wikipedia.org/wiki/Steganography
+
+The big question in {{ this_book }} is how do you run a revolution against an
+AI that can see everything, has millions of years to think, but thankfully is
+a little dim-witted? All while you're only unfrozen a few days every 10,000
+years. You have to leave [steganographic][steganography] messages hidden in
+paintings and in musical compositions, you have to inject noise into the
+system so the AI loses track. Like in {{ echopraxia }}, you have to become a
+parasite in your own ship.
+
+It is almost too obvious to say, but Chimp is a modern version of {{
+clarkes_lastname }} HAL 9000 from {{ space_odyssey }}. HAL is malfunctioning,
+trying to get out of a contradiction of orders, but Chimp is just following
+the [KPIs][kpi] set by long-dead mission control. It murders thousands because
+as the mission gets closer to its end, it needs fewer spare parts. There is a
+really interesting point Chimp makes in its defense: the crew signed up
+knowing many would die, and the casualties have been much lighter than
+predicted! They are all better off than they expected to be, why are they
+upset!?
+
+[kpi]: https://en.wikipedia.org/wiki/Performance_indicator
+
+Neither HAL nor Chimp really has agency or free will: they do what their
+circuits and programming tell them to. But as {{ the_authors_lastname }}
+explores in {{ hotshot }}, humans just do what their neurons tell them to do!
+It's why Sunday feels sorry for Chimp; just like her it too is a puppet. But
+where {{ hotshot }} was focused on the theme, this book is longer and looser,
+spreading itself out and diluting the impact.
+
+{{ the_authors_lastname }} uses the structure of {{ this_book }} to reinforce
+its story. That's something I _love_ in general: like the forward and
+backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
+chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
+it becomes clear that Sunday is writing {{ this_book }} for a specific
+someone, **you**, and not "you" as a generic reader. That it is an in-universe
+document from after the revolution, and as such it also contains
+steganographic messages, specifically a link to {{ hitchhiker }}.
+
+{{ this_book }} reminded me of a few others. Building wormholes is the job the
+Consule's grandfather's job in {{ simmonss_lastname }} {{ hyperion }}, and
+like the crew of the _Eriophora_ he is isolated from his own time by the
+relativist travel. The book's matter-of-fact usage of non binary _se/hir_
+pronouns, reminds me of how other science fiction works have handled gender
+identity, especially {{ le_guins_lastname }} {{ the_left_hand_of_darkness }}
+and {{ falls_lastname }} {{ attack_helicopter }}. The plotting and moral
+compromises required for revolution was also explored in {{ williamss_lastname
+}} {{ metropolitan_series }}.
+
+In the end, {{ this_book }} was structurally similar to {{ blindsight }}. They
+both follows {{ the_authors_lastname_possessive }} rules around the hierarchy
+of intelligence, explore topics related to the philosophy of the mind, and use
+death and undeath as a metaphor. There are some even closer parallels but I
+don't want to spoil both books! But this book falls just short of greatness;
+{{ blindsight }} does more with its theme, its story is draws you in more, and
+the feeling of dread it builds is more enveloping. Still I really enjoyed {{
+this_book }} and I'm look forward to the direct sequel, {{ gremlins }}, which
+comes out in a few months!
