@@ -18,9 +18,9 @@ same_as_urls:
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the second book in {% series_text page.series link=false %}. Set millions
-of years in the future, it follows Sunday Ahzmundin and the 30,000
-crew-members of the _Eriophora_ as they plot a million-year mutiny against
-their ship AI, Chimp.
+of years in the future, it follows Sunday Ahzmundin and the 30,000 crew
+members of the _Eriophora_ as they plot a million-year mutiny against their
+ship AI, Chimp.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -36,6 +36,7 @@ their ship AI, Chimp.
 {% capture this_series %}{% series_text page.series %}{% endcapture %}
 
 {% capture hotshot %}{% book_link "Hotshot" %}{% endcapture %}
+{% capture gremlin %}{% book_link "Gremlin" %}{% endcapture %}
 {% capture blindsight %}{% book_link "Blindsight" %}{% endcapture %}
 {% capture echopraxia %}{% book_link "Echopraxia" %}{% endcapture %}
 {% capture hitchhiker %}{% short_story_link "Hitchhiker" %}{% endcapture %}
@@ -131,7 +132,7 @@ the [KPIs][kpi] set by long-dead mission control. It murders thousands because
 as the mission gets closer to its end, it needs fewer spare parts. There is a
 really interesting point Chimp makes in its defense: the crew signed up
 knowing many would die, and the casualties have been much lighter than
-predicted! They are all better off than they expected to be, why are they
+predicted! They are all better off than they expected to be; why are they
 upset!?
 
 [kpi]: https://en.wikipedia.org/wiki/Performance_indicator
@@ -148,26 +149,26 @@ its story. That's something I _love_ in general: like the forward and
 backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
 chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
 it becomes clear that Sunday is writing {{ this_book }} for a specific
-someone, **you**, and not "you" as a generic reader. That it is an in-universe
+someone, **you**, and not "you" as a generic reader. It is an in-universe
 document from after the revolution, and as such it also contains
 steganographic messages, specifically a link to {{ hitchhiker }}.
 
-{{ this_book }} reminded me of a few others. Building wormholes is the job the
-Consule's grandfather's job in {{ simmonss_lastname }} {{ hyperion }}, and
-like the crew of the _Eriophora_ he is isolated from his own time by the
-relativist travel. The book's matter-of-fact usage of non binary _se/hir_
-pronouns, reminds me of how other science fiction works have handled gender
-identity, especially {{ le_guins_lastname }} {{ the_left_hand_of_darkness }}
-and {{ falls_lastname }} {{ attack_helicopter }}. The plotting and moral
-compromises required for revolution was also explored in {{ williamss_lastname
-}} {{ metropolitan_series }}.
+{{ this_book }} reminded me of a few others. Building wormholes is the
+Consul's grandfather's job in {{ simmonss_lastname }} {{ hyperion }}, and like
+the crew of the _Eriophora_ he is isolated from his own time by relativistic
+travel. The book's matter-of-fact usage of non-binary _se/hir_ pronouns
+reminded me of how other science fiction works have handled gender identity,
+especially {{ le_guins_lastname }} {{ the_left_hand_of_darkness }} and {{
+falls_lastname }} {{ attack_helicopter }}. The plotting and moral compromises
+required for revolution were also explored in {{ williamss_lastname }} {{
+metropolitan_series }}.
 
 In the end, {{ this_book }} was structurally similar to {{ blindsight }}. They
-both follows {{ the_authors_lastname_possessive }} rules around the hierarchy
+both follow {{ the_authors_lastname_possessive }} rules around the hierarchy
 of intelligence, explore topics related to the philosophy of the mind, and use
-death and undeath as a metaphor. There are some even closer parallels but I
+death and undeath as a metaphor. There are some even closer parallels, but I
 don't want to spoil both books! But this book falls just short of greatness;
-{{ blindsight }} does more with its theme, its story is draws you in more, and
-the feeling of dread it builds is more enveloping. Still I really enjoyed {{
-this_book }} and I'm look forward to the direct sequel, {{ gremlins }}, which
-comes out in a few months!
+{{ blindsight }} does more with its theme, its story draws you in more, and
+the feeling of dread it builds is more enveloping. Still, I really enjoyed {{
+this_book }} and I'm looking forward to the direct sequel, {{ gremlin }},
+which comes out in a few months!
