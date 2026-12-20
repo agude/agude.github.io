@@ -19,7 +19,7 @@ same_as_urls:
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the second book in {% series_text page.series link=false %}. Set millions
 of years in the future, it follows Sunday Ahzmundin and the 30,000 crew
-members of the _Eriophora_ as they plot a million-year mutiny against their
+members of the _Eriophora_ as they plot a slow-motion mutiny against their
 ship AI, Chimp.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
@@ -57,18 +57,6 @@ ship AI, Chimp.
 {% capture reynoldss_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" possessive %}{% endcapture %}
 {% capture house_of_suns %}{% book_link "House of Suns" %}{% endcapture %}
 
-A book that takes place over 66 million years immediately brings to mind {{
-reynoldss_lastname }} {{ house_of_suns }}, and in fact they both use a similar
-trick: taking a simple story (a mutiny for {{ this_book }}, a whodunit for {{
-house_of_suns }}) and smearing it across eons. But neither really uses deep
-time to drastically change things; {{ the_authors_lastname }} mostly uses it
-as a way to complicate the revolution (and introduce the gremlins). Still, the
-book works much better than {{ reynoldss_lastname }} because behind the simple
-story it has a complicated meta-structure and some interesting ideas about
-agency.
-
-[steganography]: https://en.wikipedia.org/wiki/Steganography
-
 The big question in {{ this_book }} is how do you run a revolution against an
 AI that can see everything, has millions of years to think, but thankfully is
 a little dim-witted? All while you're only unfrozen a few days every 10,000
@@ -76,6 +64,17 @@ years. You have to leave [steganographic][steganography] messages hidden in
 paintings and in musical compositions, you have to inject noise into the
 system so the AI loses track. Like in {{ echopraxia }}, you have to become a
 parasite in your own ship.
+
+[steganography]: https://en.wikipedia.org/wiki/Steganography
+
+{{ the_authors_lastname }} uses the structure of {{ this_book }} to reinforce
+its story. That's something I _love_ in general: like the forward and
+backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
+chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
+it becomes clear that Sunday is writing {{ this_book }} for a specific
+someone, **you**, and not "you" as a generic reader. It is an in-universe
+document from after the revolution, and as such it also contains
+steganographic messages, specifically a link to {{ hitchhiker }}.
 
 It is almost too obvious to say, but Chimp is a modern version of {{
 clarkes_lastname }} HAL 9000 from {{ space_odyssey }}. HAL is malfunctioning,
@@ -96,14 +95,15 @@ It's why Sunday feels sorry for Chimp; just like her it too is a puppet. But
 where {{ hotshot }} was focused on the theme, this book is longer and looser,
 spreading itself out and diluting the impact.
 
-{{ the_authors_lastname }} uses the structure of {{ this_book }} to reinforce
-its story. That's something I _love_ in general: like the forward and
-backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
-chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
-it becomes clear that Sunday is writing {{ this_book }} for a specific
-someone, **you**, and not "you" as a generic reader. It is an in-universe
-document from after the revolution, and as such it also contains
-steganographic messages, specifically a link to {{ hitchhiker }}.
+A book that takes place over 66 million years immediately brings to mind {{
+reynoldss_lastname }} {{ house_of_suns }}, and in fact they both use a similar
+trick: taking a simple story (a mutiny for {{ this_book }}, a whodunit for {{
+house_of_suns }}) and smearing it across eons. But neither really uses deep
+time to drastically change things; {{ the_authors_lastname }} mostly uses it
+as a way to complicate the revolution (and introduce the gremlins). Still, the
+book works much better than {{ reynoldss_lastname }} because behind the simple
+story it has a complicated meta-structure and some interesting ideas about
+agency.
 
 {{ this_book }} reminded me of a few others. Building wormholes is the
 Consul's grandfather's job in {{ simmonss_lastname }} {{ hyperion }}, and like
