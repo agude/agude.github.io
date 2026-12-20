@@ -55,6 +55,7 @@ ranked_list:
   - A Canticle for Leibowitz
   - Destination Moon
   - "Dragon's Egg"
+  - The Freeze-Frame Revolution
   - Wild Seed
   - The Unconquerable
   - Burning Chrome
