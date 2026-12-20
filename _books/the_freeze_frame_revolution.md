@@ -68,21 +68,21 @@ parasite in your own ship.
 [steganography]: https://en.wikipedia.org/wiki/Steganography
 
 {{ the_authors_lastname }} uses the structure of {{ this_book }} to reinforce
-its story. That's something I _love_ in general: like the forward and
-backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
-chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
-it becomes clear that Sunday is writing {{ this_book }} for a specific
-someone, **you**, and not "you" as a generic reader. It is an in-universe
-document from after the revolution, and as such it contains its own
-steganographic messages, including a link to the story {{ hitchhiker }} on {{
-the_authors_lastname_possessive }} site.
+its story. That's something I _love_ in general: like the forward and backward
+narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{ chiangs_lastname
+}} nonlinear jumps in {{ story_of_your_life }}. As you read, it becomes clear
+that Sunday is writing {{ this_book }} for a specific someone, **you**, and
+not "you" as a generic reader. It is an in-universe document from after the
+revolution, and as such it contains its own steganographic messages, including
+a link to the story {{ hitchhiker }} on {{ the_authors_lastname_possessive }}
+site.
 
 It is almost too obvious to say, but Chimp is a modern version of {{
 clarkes_lastname }} HAL 9000 from {{ space_odyssey }}: both AIs act against
-their crew due to orders from a distant mission control. In HAL's case, a
+their crews due to orders from a distant mission control. In HAL's case, a
 contradiction in its orders forces it to act maliciously to resolve the
 paradox. But Chimp is just seeing things through to their logical, utilitarian
-conclusion. It murders thousands because as the mission gets closer to its
+conclusion. It murders thousands because, as the mission gets closer to its
 end, it needs fewer spare parts. There is a really interesting point Chimp
 makes in its defense: the crew signed up knowing many would die, and the
 casualties have been much lighter than predicted! They are all better off than
@@ -107,20 +107,20 @@ agency.
 
 {{ this_book }} reminded me of a few others. Building wormholes is the
 Consul's grandfather's job in {{ simmonss_lastname }} {{ hyperion }}, and like
-the crew of the _Eriophora_ he is isolated from his own time by relativistic
+the crew of the _Eriophora_, he is isolated from his own time by relativistic
 travel. The book's matter-of-fact usage of non-binary _se/hir_ pronouns
 reminded me of how other science fiction works have handled gender identity,
 especially {{ le_guins_lastname }} {{ the_left_hand_of_darkness }} and {{
 falls_lastname }} {{ attack_helicopter }}. In this book and {{
-williamss_lastname }} {{ metropolitan_series }} series the revolutionaries
+williamss_lastname }} {{ metropolitan_series }} series, the revolutionaries
 must use tactics that begin to mirror the atrocities they're fighting against.
 
 In the end, {{ this_book }} is thematically similar to {{ blindsight }}. They
 follow {{ the_authors_lastname_possessive }} rules around the hierarchy of
 intelligence, explore topics related to the philosophy of mind, and use death
 and undeath as a metaphor. There are some even closer parallels, but I don't
-want to spoil both books! But this book falls just short of greatness; {{
-blindsight }} does more with its theme, its story draws you in more, and the
-feeling of dread it builds is more enveloping. Still, I really enjoyed {{
-this_book }} and I'm looking forward to the direct sequel, {{ gremlin }},
-which comes out in a few months!
+want to spoil both books! Unfortunately, this book falls just short of
+greatness; {{ blindsight }} does more with its theme, its story draws you in
+more, and the feeling of dread it builds is more enveloping. Still, I really
+enjoyed {{ this_book }}, and I'm looking forward to the direct sequel, {{
+gremlin }}, which comes out in a few months!
