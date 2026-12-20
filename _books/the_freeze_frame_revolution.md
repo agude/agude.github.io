@@ -57,11 +57,11 @@ ship AI, Chimp.
 {% capture reynoldss_lastname %}{% author_link "Alastair Reynolds" link_text="Reynolds" possessive %}{% endcapture %}
 {% capture house_of_suns %}{% book_link "House of Suns" %}{% endcapture %}
 
-The big question in {{ this_book }} is how do you run a revolution against an
-AI that can see everything, has millions of years to think, but thankfully is
-a little dim-witted? All while you're only unfrozen a few days every 10,000
-years. You have to leave [steganographic][steganography] messages hidden in
-paintings and in musical compositions, you have to inject noise into the
+{{ this_book }} asks: how do you overthrow an AI that is a little dim, but has
+millions of years to think and can see almost everything happening on the
+ship? All while you're only unfrozen a few days every 10,000 years. The answer
+is you have to leave [steganographic][steganography] messages hidden in
+paintings and in musical compositions. You have to inject noise into the
 system so the AI loses track. Like in {{ echopraxia }}, you have to become a
 parasite in your own ship.
 
@@ -73,30 +73,30 @@ backwards narrative in {{ bankss_lastname }} {{ use_of_weapons }} or {{
 chiangs_lastname }} nonlinear jumps in {{ story_of_your_life }}. As you read,
 it becomes clear that Sunday is writing {{ this_book }} for a specific
 someone, **you**, and not "you" as a generic reader. It is an in-universe
-document from after the revolution, and as such it also contains
-steganographic messages, specifically a link to {{ hitchhiker }}.
+document from after the revolution, and as such it contains its own
+steganographic messages, including a link to the story {{ hitchhiker }} on {{
+the_authors_lastname_possessive }} site.
 
 It is almost too obvious to say, but Chimp is a modern version of {{
-clarkes_lastname }} HAL 9000 from {{ space_odyssey }}. HAL is malfunctioning,
-trying to get out of a contradiction of orders, but Chimp is just following
-the [KPIs][kpi] set by long-dead mission control. It murders thousands because
-as the mission gets closer to its end, it needs fewer spare parts. There is a
-really interesting point Chimp makes in its defense: the crew signed up
-knowing many would die, and the casualties have been much lighter than
-predicted! They are all better off than they expected to be; why are they
-upset!?
-
-[kpi]: https://en.wikipedia.org/wiki/Performance_indicator
+clarkes_lastname }} HAL 9000 from {{ space_odyssey }}: both AIs act against
+their crew due to orders from a distant mission control. In HAL's case, a
+contradiction in its orders forces it to act maliciously to resolve the
+paradox. But Chimp is just seeing things through to their logical, utilitarian
+conclusion. It murders thousands because as the mission gets closer to its
+end, it needs fewer spare parts. There is a really interesting point Chimp
+makes in its defense: the crew signed up knowing many would die, and the
+casualties have been much lighter than predicted! They are all better off than
+they expected to be; why are they upset!?
 
 Neither HAL nor Chimp really has agency or free will: they do what their
 circuits and programming tell them to. But as {{ the_authors_lastname }}
 explores in {{ hotshot }}, humans just do what their neurons tell them to do!
-It's why Sunday feels sorry for Chimp; just like her it too is a puppet. But
-where {{ hotshot }} was focused on the theme, this book is longer and looser,
+It's why Sunday feels sorry for Chimp; it is a puppet just like her. But where
+{{ hotshot }} was focused on that theme, this book is longer and looser,
 spreading itself out and diluting the impact.
 
 A book that takes place over 66 million years immediately brings to mind {{
-reynoldss_lastname }} {{ house_of_suns }}, and in fact they both use a similar
+reynoldss_lastname }} {{ house_of_suns }}, and in fact they use a similar
 trick: taking a simple story (a mutiny for {{ this_book }}, a whodunit for {{
 house_of_suns }}) and smearing it across eons. But neither really uses deep
 time to drastically change things; {{ the_authors_lastname }} mostly uses it
@@ -111,16 +111,16 @@ the crew of the _Eriophora_ he is isolated from his own time by relativistic
 travel. The book's matter-of-fact usage of non-binary _se/hir_ pronouns
 reminded me of how other science fiction works have handled gender identity,
 especially {{ le_guins_lastname }} {{ the_left_hand_of_darkness }} and {{
-falls_lastname }} {{ attack_helicopter }}. The plotting and moral compromises
-required for revolution were also explored in {{ williamss_lastname }} {{
-metropolitan_series }}.
+falls_lastname }} {{ attack_helicopter }}. In this book and {{
+williamss_lastname }} {{ metropolitan_series }} series the revolutionaries
+must use tactics that begin to mirror the atrocities they're fighting against.
 
-In the end, {{ this_book }} was structurally similar to {{ blindsight }}. They
-both follow {{ the_authors_lastname_possessive }} rules around the hierarchy
-of intelligence, explore topics related to the philosophy of the mind, and use
-death and undeath as a metaphor. There are some even closer parallels, but I
-don't want to spoil both books! But this book falls just short of greatness;
-{{ blindsight }} does more with its theme, its story draws you in more, and
-the feeling of dread it builds is more enveloping. Still, I really enjoyed {{
+In the end, {{ this_book }} is thematically similar to {{ blindsight }}. They
+follow {{ the_authors_lastname_possessive }} rules around the hierarchy of
+intelligence, explore topics related to the philosophy of mind, and use death
+and undeath as a metaphor. There are some even closer parallels, but I don't
+want to spoil both books! But this book falls just short of greatness; {{
+blindsight }} does more with its theme, its story draws you in more, and the
+feeling of dread it builds is more enveloping. Still, I really enjoyed {{
 this_book }} and I'm looking forward to the direct sequel, {{ gremlin }},
 which comes out in a few months!
