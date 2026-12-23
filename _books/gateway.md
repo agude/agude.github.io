@@ -1,11 +1,11 @@
 ---
-date: 2026-12-22
+date: 2026-12-22 18:15:14 -0800
 title: Gateway
 book_authors: Frederik Pohl
 series: Heechee Saga
 book_number: 1
 is_anthology: false
-rating: 3
+rating: 2
 image: /books/covers/gateway.jpg
 wikidata_qid: Q651682
 isbn: "978-0-345-31859-6"
