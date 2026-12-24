@@ -14,7 +14,7 @@ same_as_urls:
   - https://sf-encyclopedia.com/fe/heinlein_robert_a
   - https://www.britannica.com/biography/Robert-A-Heinlein
   - https://www.goodreads.com/author/show/205
-  - https://www.google.com/search?kgmid=/m/06bngtitle
+  - https://www.google.com/search?kgmid=/m/06bng
   - https://www.imdb.com/name/nm0374423/
   - https://www.isfdb.org/cgi-bin/ea.cgi?29
   - https://www.librarything.com/author/heinleinroberta
