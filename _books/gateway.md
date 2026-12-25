@@ -9,7 +9,7 @@ rating: 2
 image: /books/covers/gateway.jpg
 wikidata_qid: Q651682
 isbn: "978-0-345-31859-6"
-date_published: 1977
+date_published: 1977-04
 awards:
   - hugo
   - locus
@@ -24,7 +24,10 @@ same_as_urls:
   - "https://www.google.com/search?kgmid=/m/09__nf"
 ---
 
-{% book_link page.title %}, by {% author_link page.book_authors link=false %}, is the first book in {% series_text page.series link=false %}.
+{% book_link page.title %}, by {% author_link page.book_authors link=false %},
+is the first book in {% series_text page.series link=false %}. It's about
+Robinette Broadhead, a food-shale miner who escapes to the orbiting alien
+"Gateway" base where he
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -38,3 +41,105 @@ same_as_urls:
 {% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
 {% capture this_series %}{% series_text page.series %}{% endcapture %}
+
+{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
+{% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
+{% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
+{% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
+{% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
+{% capture burning_chrome %}{% book_link "Burning Chrome" %}{% endcapture %}
+{% capture hinterlands %}{% short_story_link "Hinterlands" %}{% endcapture %}
+
+{% capture brunner %}{% author_link "John Brunner" %}{% endcapture %}
+{% capture brunners %}{% author_link "John Brunner" possessive %}{% endcapture %}
+{% capture brunner_lastname %}{% author_link "John Brunner" link_text="Brunner" %}{% endcapture %}
+{% capture brunners_lastname %}{% author_link "John Brunner" link_text="Brunner" possessive %}{% endcapture %}
+{% capture stand_on_zanzibar %}{% book_link "Stand on Zanzibar" %}{% endcapture %}
+
+{% capture arkady_strugatsky %}{% author_link "Arkady Strugatsky" %}{% endcapture %}
+{% capture arkady_strugatskys %}{% author_link "Arkady Strugatsky" possessive %}{% endcapture %}
+{% capture arkady_strugatsky_lastname %}{% author_link "Arkady Strugatsky" link_text="Strugatsky" %}{% endcapture %}
+{% capture arkady_strugatskys_lastname %}{% author_link "Arkady Strugatsky" link_text="Strugatsky" possessive %}{% endcapture %}
+{% capture boris_strugatsky %}{% author_link "Boris Strugatsky" %}{% endcapture %}
+{% capture boris_strugatskys %}{% author_link "Boris Strugatsky" possessive %}{% endcapture %}
+{% capture boris_strugatsky_lastname %}{% author_link "Boris Strugatsky" link_text="Strugatsky" %}{% endcapture %}
+{% capture boris_strugatskys_lastname %}{% author_link "Boris Strugatsky" link_text="Strugatsky" possessive %}{% endcapture %}
+{% capture arkady_and_boris_strugatsky %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" %}{% endcapture %}
+{% capture arkady_and_boris_strugatskys %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" possessive %}{% endcapture %}
+{% capture roadside_picnic %}{% book_link "Roadside Picnic" %}{% endcapture %}
+
+{% capture wells %}{% author_link "Martha Wells" %}{% endcapture %}
+{% capture wellss %}{% author_link "Martha Wells" possessive %}{% endcapture %}
+{% capture wells_lastname %}{% author_link "Martha Wells" link_text="Wells" %}{% endcapture %}
+{% capture wellss_lastname %}{% author_link "Martha Wells" link_text="Wells" possessive %}{% endcapture %}
+{% capture the_murderbot_diaries %}{% series_link "The Murderbot Diaries" %}{% endcapture %}
+
+{% capture susanna_clarke %}{% author_link "Susanna Clarke" %}{% endcapture %}
+{% capture susanna_clarkes %}{% author_link "Susanna Clarke" possessive %}{% endcapture %}
+{% capture susanna_clarke_lastname %}{% author_link "Susanna Clarke" link_text="Clarke" %}{% endcapture %}
+{% capture susanna_clarkes_lastname %}{% author_link "Susanna Clarke" link_text="Clarke" possessive %}{% endcapture %}
+{% capture jonathan_strange_mr_norrell %}{% book_link "Jonathan Strange & Mr Norrell" %}{% endcapture %}
+
+{% capture arthur_clarke %}{% author_link "Arthur C. Clarke" %}{% endcapture %}
+{% capture arthur_clarkes %}{% author_link "Arthur C. Clarke" possessive %}{% endcapture %}
+{% capture arthur_clarke_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" %}{% endcapture %}
+{% capture arthur_clarkes_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" possessive %}{% endcapture %}
+{% capture rendezvous_with_rama %}{% book_link "Rendezvous with Rama" %}{% endcapture %}
+
+{% capture homer %}{% author_link "Homer" %}{% endcapture %}
+{% capture homers %}{% author_link "Homer" possessive %}{% endcapture %}
+{% capture homer_lastname %}{% author_link "Homer" link_text="Homer" %}{% endcapture %}
+{% capture homers_lastname %}{% author_link "Homer" link_text="Homer" possessive %}{% endcapture %}
+{% capture the_odyssey %}{% book_link "The Odyssey" %}{% endcapture %}
+
+{% capture one_thousand_and_one_nights %}{% book_link "One Thousand and One Nights" %}{% endcapture %}
+
+{% capture asimov %}{% author_link "Isaac Asimov" %}{% endcapture %}
+{% capture asimovs %}{% author_link "Isaac Asimov" possessive %}{% endcapture %}
+{% capture asimov_lastname %}{% author_link "Isaac Asimov" link_text="Asimov" %}{% endcapture %}
+{% capture asimovs_lastname %}{% author_link "Isaac Asimov" link_text="Asimov" possessive %}{% endcapture %}
+
+{% capture delany %}{% author_link "Samuel R. Delany" %}{% endcapture %}
+{% capture delanys %}{% author_link "Samuel R. Delany" possessive %}{% endcapture %}
+{% capture delany_lastname %}{% author_link "Samuel R. Delany" link_text="Delany" %}{% endcapture %}
+{% capture delanys_lastname %}{% author_link "Samuel R. Delany" link_text="Delany" possessive %}{% endcapture %}
+{% capture dhalgren %}{% book_link "Dhalgren" %}{% endcapture %}
+
+{% capture russ %}{% author_link "Joanna Russ" %}{% endcapture %}
+{% capture russs %}{% author_link "Joanna Russ" possessive %}{% endcapture %}
+{% capture russ_lastname %}{% author_link "Joanna Russ" link_text="Russ" %}{% endcapture %}
+{% capture russs_lastname %}{% author_link "Joanna Russ" link_text="Russ" possessive %}{% endcapture %}
+{% capture the_female_man %}{% book_link "The Female Man" %}{% endcapture %}
+
+I was looking for a great book to close out a mediocre reading year and {{
+this_book }} seemed perfect: it won every major science fiction award and its
+concept is similar to two stories I loved---{{ gibsons_lastname }} {{
+hinterlands }} and {{ arkady_and_boris_strugatskys }} {{ roadside_picnic }}.
+And while the book has a lot of interesting elements---including how it mixes
+golden-age pulp, 70s new-wave, while presaging modern science fiction---it
+wasn't for me.
+
+{{ the_author }} shaped 1940s and 50s sci fi. He was {{ asimovs_lastname }}
+literary agent, he was the editor of several science fiction magazines, and he
+wrote dozens of works under pseudonyms. So of course he brings the feeling of
+that era directly into {{ this_book }}. The story is told via a simple,
+first-person narrative where Rob explains what he's thinking and how things
+work. Things are human scale, with the planets of the solar system like a
+large wild-west frontier. Analog tech is everywhere, even in the
+hyper-advanced alien ships. There is a _legibility_ to the universe, the
+promise that given enough time humanity could figure everything out. But {{
+the_authors_lastname }} _also_ helped define the later new wave movement,
+including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
+russs_lastname }} {{ the_female_man }} for Bantam Books. He brings those ideas
+into {{ this_book }} with its focus on Robin's psychology, on breaking taboos
+around drugs and sex, and interjecting in-world media into the text (just like
+{{ brunners_lastname }} {{ stand_on_zanzibar }}).
+
+The novel is full of broken people, physically or mentally, and even though
+they try no one is able to fix themselves. Well, except perhaps for Robin, who
+spends half the book talking to his robot therapist whom he nicknames Sigfrid
+von Shrink. That dual focus on space and the frontier, but also on mental
+health and therapy, feels like a proto-modern novel, almost as if {{
+the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
+the_murderbot_diaries }} 40 years early. <!-- Needs more, maybe about the
+people (Shicky maybe?). And the queer members. -->
