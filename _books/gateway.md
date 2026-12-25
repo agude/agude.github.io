@@ -153,5 +153,7 @@ hinterlands }}, the passage exposes the people to some undescribed cosmic
 horror that leads them to suicide, and the technology they bring back doesn't
 make them rich but changes civilization. Focusing the story on the people who
 care for the astronauts and keeping the trips themselves completely in the
-background allows space for dread and awe to creep in. {{ the_authors_lastname
-}} never builds the required tension.
+background allows space for dread and awe to creep in. The universe is
+inscrutable, there are things no human could ever understand. {{
+the_authors_lastname }} is never able to build the required tension that comes
+naturally to {{ gibson_lastname }}.
