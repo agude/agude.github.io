@@ -143,3 +143,15 @@ health and therapy, feels like a proto-modern novel, almost as if {{
 the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
 the_murderbot_diaries }} 40 years early. <!-- Needs more, maybe about the
 people (Shicky maybe?). And the queer members. -->
+
+It's impossible not to compare this book to {{ gibsons_lastname }} {{
+hinterlands }}, which also follows astronauts taking a trips through an
+incomprehensible alien system and coming back with life-changing technology.
+{{ gibsons_lastname }} story is more successful because it takes the ideas of
+{{ the_authors_lastname_possessive }} and turns each one up to 11. In {{
+hinterlands }}, the passage exposes the people to some undescribed cosmic
+horror that leads them to suicide, and the technology they bring back doesn't
+make them rich but changes civilization. By focusing the story on the people
+who care for the astronauts and keeping the trips themselves completely in the
+background allows space for dread and awe to creep in. {{ the_authors_lastname
+}} never builds the required tension.
