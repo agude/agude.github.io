@@ -116,14 +116,14 @@ this_book }} seemed perfect: it won every major science fiction award and its
 concept is similar to two stories I loved---{{ gibsons_lastname }} {{
 hinterlands }} and {{ arkady_and_boris_strugatskys }} {{ roadside_picnic }}.
 And while the book has a lot of interesting elements---including how it mixes
-golden-age pulp, 70s new-wave, while presaging modern science fiction---it
+golden-age pulp and 70s new wave while presaging modern science fiction---it
 wasn't for me.
 
-{{ the_author }} shaped 1940s and 50s sci fi. He was {{ asimovs_lastname }}
+{{ the_author }} shaped 1940s and 50s sci-fi. He was {{ asimovs_lastname }}
 literary agent, he was the editor of several science fiction magazines, and he
 wrote dozens of works under pseudonyms. So of course he brings the feeling of
 that era directly into {{ this_book }}. The story is told via a simple,
-first-person narrative where Rob explains what he's thinking and how things
+first-person narrative where Robin explains what he's thinking and how things
 work. Things are human scale, with the planets of the solar system like a
 large wild-west frontier. Analog tech is everywhere, even in the
 hyper-advanced alien ships. There is a _legibility_ to the universe, the
@@ -145,13 +145,13 @@ the_murderbot_diaries }} 40 years early. <!-- Needs more, maybe about the
 people (Shicky maybe?). And the queer members. -->
 
 It's impossible not to compare this book to {{ gibsons_lastname }} {{
-hinterlands }}, which also follows astronauts taking a trips through an
+hinterlands }}, which also follows astronauts taking trips through an
 incomprehensible alien system and coming back with life-changing technology.
-{{ gibsons_lastname }} story is more successful because it takes the ideas of
-{{ the_authors_lastname_possessive }} and turns each one up to 11. In {{
+{{ gibsons_lastname }} story is more successful because it takes {{
+the_authors_lastname_possessive }} ideas and turns each one up to 11. In {{
 hinterlands }}, the passage exposes the people to some undescribed cosmic
 horror that leads them to suicide, and the technology they bring back doesn't
-make them rich but changes civilization. By focusing the story on the people
-who care for the astronauts and keeping the trips themselves completely in the
+make them rich but changes civilization. Focusing the story on the people who
+care for the astronauts and keeping the trips themselves completely in the
 background allows space for dread and awe to creep in. {{ the_authors_lastname
 }} never builds the required tension.
