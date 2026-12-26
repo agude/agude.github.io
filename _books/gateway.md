@@ -104,7 +104,7 @@ it's what {{ the_authors_lastname }} thinks science fiction is about: the
 psychological toll the adventure takes, and the people who carry their
 problems with them into the frontier. The novel is full of broken people,
 physically or mentally, and the technology and wealth aren't enough to fix
-them. For example, Shicky, the legless janitor, has enough money to replace
+them. For example, Shicky, the legless garbageman, has enough money to replace
 his legs but would rather be rich. Well everyone stays broken except perhaps
 for Robin, who spends half the book talking to his robot therapist whom he
 nicknames Sigfrid von Shrink. Focusing a space frontier story on a character
@@ -113,18 +113,19 @@ proto-modern, almost as if {{ the_authors_lastname }} was trying to write {{
 wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
 
 It's impossible not to compare this book to {{ gibsons_lastname }} {{
-hinterlands }}, which also follows astronauts taking trips through an
-incomprehensible alien system and coming back with life-changing technology.
-{{ gibsons_lastname }} story is more successful because it takes {{
-the_authors_lastname_possessive }} ideas and turns each one up to 11. In {{
-hinterlands }}, the passage exposes the people to some undescribed cosmic
-horror that leads them to suicide, and the technology they bring back doesn't
-make them rich but changes civilization. Focusing the story on the people who
-care for the astronauts and keeping the trips themselves completely in the
-background allows space for dread and awe to creep in. The universe is
-inscrutable; there are things no human could ever understand. {{
-the_authors_lastname }} is never able to build the required tension that comes
-naturally to {{ gibson_lastname }}.
+hinterlands }}, published just 4 years later. Both are about explorers sent
+through incomprehensible alien systems, hoping to bring back life-changing
+technology, but {{ gibsons_lastname }} story is more successful because it
+takes {{ the_authors_lastname_possessive }} ideas and turns each one up to 11.
+In {{ hinterlands }}, the astronauts are exposed to some unknown cosmic
+horror. We never learn anything about it, but we observe the horrendous things
+they do to themselves afterward, and _every single one_ eventually commits
+suicide. And somehow the reward is worth it, those who are rejected feel a
+profound sense of loss. {{ gibson_lastname }} focuses the story on the people
+who care for the returning astronauts, keeping the trips themselves completely
+in the background. This builds a mix of real dread---from the human
+impact---and awe at the inscrutable universe. {{ the_authors_lastname }} never
+gets close to that feeling, because his universe is legible.
 
 In the end what really held this book back was Robin. He's an asshole, and not
 just by modern standards. I think even in 1977 a man who slept around, beat
