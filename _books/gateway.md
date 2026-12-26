@@ -26,8 +26,9 @@ same_as_urls:
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the first book in {% series_text page.series link=false %}. It's about
-Robinette Broadhead, a food-shale miner who escapes to the orbiting alien
-"Gateway" base where he
+Robinette Broadhead, a food-shale miner who wins the lottery and escapes to
+the orbiting alien "Gateway" base where prospectors risk their lives piloting
+alien spaceships, hoping to find lost technology and strike it rich.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
