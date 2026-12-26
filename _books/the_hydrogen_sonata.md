@@ -19,7 +19,7 @@ same_as_urls:
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the tenth and final book in {% series_text page.series link=false %}. It
-explores the last days of the Glitz people as they prepare to Sublime.
+explores the last days of the Gzilt people as they prepare to Sublime.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -69,12 +69,12 @@ Ngaroe QiRia immerses himself in sound.
     "{{ iain_banks }}".
 
 {{ this_book }} includes callbacks to previous books in the series: a meteor
-storm devastates the early Glitz civilization just as in {{ c6 }}. Music and
+storm devastates the early Gzilt civilization just as in {{ c6 }}. Music and
 composers play a central role, as in {{ c7 }}. The Interesting Times Gang from
-{{ c5 }} is mentioned, and the group of ships meddling with the Glitz is
+{{ c5 }} is mentioned, and the group of ships meddling with the Gzilt is
 reminiscent of them. The virtual heavens and hells of {{ c9 }} echo the real
 heaven of Subliming. The debate over whether the ships can ethically intervene
-in the Glitz civilization mirrors themes from {{ c2 }}, {{ c3 }}, {{ c4 }},
+in the Gzilt civilization mirrors themes from {{ c2 }}, {{ c3 }}, {{ c4 }},
 and many others mentioned earlier---one could almost say this is a constant
 theme in {{ the_authors_link }} works.
 

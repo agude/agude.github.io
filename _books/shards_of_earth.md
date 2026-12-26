@@ -118,8 +118,8 @@ Sororitas's fleur-de-lis.
 
 The Architects are a mash-up of the whale probe from {{ star_trek_4 }} and the
 Reapers from {{ mass_effect }}. {{ the_authors_lastname }} makes the homage
-clear with a line about the Architects's signal being "...solitary and
-singular as a whale song..."
+clear with a line about the Architects' signal being "...solitary and
+singular as whalesong..."
 
 The Essiel Hegemony is a lot like the Covenant from {{ halo }}---both are
 multi-species empires, more advanced than humanity, with each species filling
@@ -127,7 +127,7 @@ a set role. The huge alien cast also gave me strong {{ mass_effect }} vibes.
 
 The book also borrows from early 20th-century history. The dueling culture and
 honorable scars come straight from [academic fencing][ds] in Germany and
-Austria. The Boyar from Magdan are lifted from [Eastern European
+Austria. The Boyarin from Magda are lifted from [Eastern European
 nobility][boyars]. The Nativists and their extremist faction, The Betrayed,
 are the [Nazis][nazis], complete with the ["stab-in-the-back" myth][sitb]. The
 apocalyptic war, followed by shaky peace and then another war, is basically

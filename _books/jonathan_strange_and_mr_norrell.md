@@ -119,7 +119,7 @@ regional politics feel further from my life than actual magic.
 {{ this_book }} reminded me of a few other works. The power of names features
 in {{ le_guins_lastname }} {{ wizard_of_earthsea }} and in {{ arthur_clarkes
 }} {{ nine_billion_names }}. The way magic prevents things from being
-perceived or remembered, such as how a magicians house becomes impossible to
+perceived or remembered, such as how a magician's house becomes impossible to
 find once they're gone, or how Mr. Segundus can't remember the details of his
 visit to Hurtfew Abbey, is similar to antimemes from {{ qntms }} {{
 antimemetics }}.[^taboo] Norrell's claim that magicians are always tempted to

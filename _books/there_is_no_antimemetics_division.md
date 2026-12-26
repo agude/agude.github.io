@@ -77,7 +77,7 @@ directly into the main storyline. Everything builds toward the same conclusion
 instead of pulling in different directions. The added signposts also make the
 cyclical nature of the conflict clearer---how people keep trying the same
 thing, keep losing, and how multiple Antimemetics Divisions have already been
-wiped out by UO-3125.
+wiped out by U-3125.
 
 {{ this_book }} is a book you read for the ideas and concepts, and they're
 fantastic: that there are antimemes, ideas which cannot be remembered. How do
@@ -119,7 +119,7 @@ echo {{ lovecrafts_lastname }} {{ cthulhu }}. Struggling with things beyond
 understanding is a core theme of {{ arkady_and_boris_strugatskys }} {{
 roadside_picnic }}, and a key influence of the [SCP Foundation][scp], which
 this book is based on. Adam walking through an abandoned English city
-devastated by UO-3125 parallels {{ days_later }}. UO-3125 itself felt like the
+devastated by U-3125 parallels {{ days_later }}. U-3125 itself felt like the
 Blight in {{ vinges_lastname }} {{ fire_upon_the_deep }} in how it spreads via
 hazardous information. Hix and Adam talking in lawn chairs in the memory of a
 barbecue they both attended reminded me of how the Bobs meet in virtual

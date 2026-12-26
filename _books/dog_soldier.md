@@ -50,7 +50,7 @@ have high stakes. {{ the_author }} has done a good job of scaling up the mimic
 threat, making it pivotal to both taking the capital and covering up Helene's
 assassination.
 
-The book plants several seeds for future storylines: Vandel's developing
+The book plants several seeds for future storylines: Vandal's developing
 relationship with Duri; Duri's company's work on revolutionary power-armor
 that could shake up the balance of power in the region; the introduction of
 the Romans as a mysteriously vanished advanced civilization; and deeper

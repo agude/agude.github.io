@@ -35,7 +35,7 @@ Station security.
 
 {{ this_book }} is a stand-alone story set between {{ mb4 }} and {{ mb5 }}. As
 Murderbot and station security investigate, they discover the dead man was
-helping slaves escape from the Corporate Rim, smuggling them through various
+helping slaves escape from the Corporation Rim, smuggling them through various
 neutral stations.
 
 The book is good fun. Murderbot is its normally anxious, depressed,

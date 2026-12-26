@@ -118,7 +118,7 @@ towering zaibatsu, like the Panther Moderns or the Rastafarians or even the
 console cowboys. {{ the_authors_lastname }} has done away with all that.
 Culture in {{ this_book }} comes top-down, packaged in a franchise container
 and sold the same everywhere. Your ethnicity? Turned into a stereotype-filled
-franchise like Mr. Lee's Hong Kong or NarcoColombia. Your neighborhood? A
+franchise like Mr. Lee's Hong Kong or Narcolombia. Your neighborhood? A
 burbclave patterned on apartheid South Africa with a copy/paste HOA
 constitution. Your religion? Televangelism-cum-conspiracy theory with a
 subscription plan. Even the pirate gangs have stolen their identity from

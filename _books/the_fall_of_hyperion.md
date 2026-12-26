@@ -192,7 +192,7 @@ The planet-wide inferno on God's Grove was like the tsunamis of flame in {{
 the_player_of_games }}. Gladstone sacrificing billions to save humanity
 reminds me of the choice Ozymandias makes in {{ moore_and_gibbonss }} {{
 watchmen }}, although Ozymandias builds a lie whereas Gladstone exposes the
-truth. The struggles of the Catholic Church during civilizations collapse is
+truth. The struggles of the Catholic Church during civilization's collapse are
 like {{ millers_lastname }} {{ canticle }}. Both this book and {{
 el_mohtar_and_gladstones }} {{ this_is_how_you_lose_the_time_war }} deal with
 a war being fought over possible futures.

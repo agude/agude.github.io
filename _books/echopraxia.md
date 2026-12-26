@@ -39,7 +39,7 @@ The major characters are:
 - Daniel Brüks, a parasitologist and baseline human who has chosen not to get
   any enhancements.
 
-- Jim Keaton, a human soldier and the father of Siri Keaton from {{ blindsight
+- Jim Moore, a human soldier and the father of Siri Keeton from {{ blindsight
   }}.
 
 - Rakshi Sengupta, an augmented human serving as a backup pilot for the ship.
@@ -83,7 +83,7 @@ Oregon. Portia is a parasite in its own right, surviving only within hosts
 like _Icarus_ or the _Crown of Thorns_.
 
 Loss is another major theme. Brüks lost his wife to the virtual world of
-"heaven." Keaton lost his wife the same way---and his son Siri to the mission
+"heaven." Moore lost his wife the same way---and his son Siri to the mission
 in {{ blindsight }}. Sengupta lost her wife to a virus that Brüks's
 simulations failed to catch before it killed thousands. Each character is
 shaped by their losses and, in the end, undone by what they do in response to

@@ -55,7 +55,7 @@ narrative even though I could for each piece. In that way, it felt like a
 
 There is another way in which the {{ bobiverse }} and the {{ commonwealth_saga
 }} are similar: both make heavy use of memory backups to cheat death. However,
-each takes a different views of what it means. In the Commonwealth universe, a
+each takes a different view of what it means. In the Commonwealth universe, a
 backup is as good as the original you (even if multiple of them can run around
 at the same time, as in {{ night }}). Bob, on the other hand, does not
 consider a backup to be himself, but a new being that shares the same

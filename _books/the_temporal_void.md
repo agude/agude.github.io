@@ -30,7 +30,7 @@ multiple, massive, 200-page chapters following Edeard in the Void.
 At the climax of {{ dreaming_void }}, Edeard earned his nickname of
 "Waterwalker" when he unlocked his true psychic ability. In this book we
 follow his attempts to clean up his city using his new powers. These stories
-are fun, but very very long: some are almost 200 pages.
+are fun, but very, very long: some are almost 200 pages.
 
 By the time I was halfway through these gigantic chapters, I was generally
 anxious to get back to the action outside the Void. Still, the chapters always

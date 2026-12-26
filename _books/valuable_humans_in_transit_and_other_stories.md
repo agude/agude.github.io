@@ -62,7 +62,7 @@ menial tasks.
 
 The title, {{ lena_title }}, references model [Lena Forsén][lena_wiki] whose
 [picture is commonly used as a test image][lenna_wiki] without her permission,
-mirroring how _MMAcevedo_ is used without Miguel Álvarez Acevedo's consent.
+mirroring how _MMAcevedo_ is used without Miguel Acevedo Álvarez's consent.
 
 Reading {{ lena_title }} again while reading the {{ bobiverse }} series is
 interesting, as this short story shows the potential horrors of brain

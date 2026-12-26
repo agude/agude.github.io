@@ -149,7 +149,7 @@ fend off an invasion by Christian religious fanatics.[^mormons]
 
 But the army coordinator doesn't trust the Mk. XX Bolos, believing honor and
 grit win wars, not firepower. Unit JSN (Jason) is the only Bolo operational
-when the fanatics push through the mountains toward New Denver. It's deployed
+when the fanatics push through the mountains toward Denver Prime. It's deployed
 as a last-ditch effort against explicit orders. The Bolo rallies the troops
 after they're betrayed by their colonel, charges the enemy, and holds the pass
 until reinforcements arrive. Its selflessness and honor---and quoting

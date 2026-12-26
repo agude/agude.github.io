@@ -43,7 +43,7 @@ Some of my favorite scenes were:
 
 - The village of the sorcerers and the "magic" duel.
 
-- Lake Diurna and its lake-dwellers who live on floating islands.
+- Lake Diuturna and its lake-dwellers who live on floating islands.
 
 - The castle of Baldanders, his disturbing human experiments, and his fight
   with Severian.

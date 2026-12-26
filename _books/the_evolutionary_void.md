@@ -37,7 +37,7 @@ Edeard brings peace to his city, for a time. Soon he runs into other psychics
 with powers even greater than his own. Edeard is forced to take more and more
 drastic measures, including stopping one of them from being born, and his
 actions weigh heavily on him. This burden alienates him from his friends and
-family, and leads to him become the same despot he overthrew earlier. These
+family, and leads to him becoming the same despot he overthrew earlier. These
 chapters are tough to read because, after two books, I had grown attached to
 Edeard, the hero who never faltered.
 
@@ -49,7 +49,7 @@ weave together until, suddenly, they are all in the right places and save the
 universe. I did not predict the ending this time, unlike for {{
 judas_unchained }}, but in a way that is why it felt abrupt: it was
 foreshadowed but more subtly. Still, there are some satisfying moments, like
-when Qutax gets revenge against The Cat[^adama], and when all the mysteries of
+when Qatux gets revenge against The Cat[^adama], and when all the mysteries of
 Edeard's city are revealed.
 
 All in all, the series does not quite meet the expectations set by {{

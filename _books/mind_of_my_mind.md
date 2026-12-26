@@ -31,7 +31,7 @@ the book is a violent and dangerous place, filled with gangs, murders, fatal
 traffic collisions, and other accidental deaths. The danger is amplified by
 the presence of Doro and his telepathic children, who react violently to one
 another. The story is told from multiple perspectives, including Doro, Emma,
-Mary, Karl, Seth, Rachael, Jesse, Ada, and Jan. Seth is the brother of Clay
+Mary, Karl, Seth, Rachel, Jesse, Ada, and Jan. Seth is the brother of Clay
 Dana, the titular character from {{ p3 }}. In the book, Mary undergoes her
 transition, discovers her ability to control and shield other telepaths, and
 establishes a massive community called the Patternists.

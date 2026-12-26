@@ -48,7 +48,7 @@ inspired by {{ this_book }}. The similarities are:
   being literally [antediluvian][antediluvian_wiki], while {{ that_city }} was
   unearthed beneath the Hyeng-zhar waterfall.
 
-- Both contain ancient sarcophagi housing primeval evils that lingers across
+- Both contain ancient sarcophagi housing primeval evils that linger across
   uncountable eons.
 
 - Both stories emphasize humanity's insignificance when confronted with these

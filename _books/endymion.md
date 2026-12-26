@@ -174,7 +174,7 @@ acts like the Mobile Infantry in {{ heinleins_lastname }} {{ starship_troopers
 }}. The Schrödinger's Cat Box execution method reminded me of the unorthodox
 execution used on Horza in {{ bankss_lastname }} {{ consider_phlebas }}. I
 loved that androids have "Asimotivation", modeled after {{ asimovs_lastname }}
-Three Laws from {{ i_robot }}. The river journey felt like Ozzy's trip with
+Three Laws from {{ i_robot }}. The river journey felt like Ozzie's trip with
 the Silfen in {{ pandoras_star }} and {{ judas_unchained }}. The A. and M.
 honorifics to indicate species were similar to the hand gestures used to
 indicate pronouns in {{ alexs_lastname }} {{ mote }}. Being trapped in the ice

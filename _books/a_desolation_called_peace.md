@@ -59,7 +59,7 @@ Teixcalaanli Empire and a mysterious alien race.
 the events of the first book, following the same characters, and continuing to
 develop the same themes and motifs.
 
-The theme of "What is the definition of _you_?" carriers over from {{ teix1
+The theme of "What is the definition of _you_?" carries over from {{ teix1
 }}. In the first book, "_you_" was expanded to Mahit with her chain of
 memories from the Imago machine, the group-mind of the Sunlit, and even the
 culture of the Teixcalaanli Empire itself. In this book, {{ the_author }} adds
@@ -108,7 +108,7 @@ be with Three Seagrass makes her an outcast from her home.
   an homage to the Tribbles from {% tv_show_title "Star Trek" %}.
 
 - The Teixcalaanli Empire sent a poet to establish first contact with the
-  Ebrektia and regretted it when the poet sent back no scientific
+  Ebrekti and regretted it when the poet sent back no scientific
   observations, leading to the line: "We sent a poet where we ought to have
   sent a team of _ixplanatl_ researchers"---a reference to the movie
   {% movie_title "Contact" %}, based on {{ sagans }} novel {{ contact

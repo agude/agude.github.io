@@ -139,7 +139,7 @@ charge during crises.
 
 [^gulf]:
     The author intentionally hides the date at several points, but slips up
-    once and mentions "Since the Gulf War 32 years ago...".
+    once and mentions "Since the Gulf War of thirty-two years ago...".
 
 [alto]: https://en.wikipedia.org/wiki/Air-launch-to-orbit
 

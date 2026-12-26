@@ -24,16 +24,16 @@ deteriorate.
 {% capture lpm1 %}{% book_link "The Last Policeman" %}{% endcapture %}
 {% capture lpm3 %}{% book_link "World of Trouble" %}{% endcapture %}
 
-Bret has run away from his wife Martha on a crusade to stop atrocities the US
+Brett has run away from his wife Martha on a crusade to stop atrocities the US
 government is committing against refugees. Detective Palace pursues and finds
-him, only for Bret to be murdered by a man in love with Martha who doesn't
-want Bret to return. When Palace gets back to Concord, he discovers Martha has
+him, only for Brett to be murdered by a man in love with Martha who doesn't
+want Brett to return. When Palace gets back to Concord, he discovers Martha has
 disappeared as well. This mystery is weaker than in {{ lpm1 }}, and the
 resolution---that Martha has run away with her father---is a letdown. I
 expected something cleverer, and it felt disappointingly simple.
 
 The Nico-saves-the-world storyline continues, with her appearing in a
-helicopter, a literal [_machina_][dem], to rescue Palace after he and Bret are
+helicopter, a literal [_machina_][dem], to rescue Palace after he and Brett are
 shot. At this point in the story, there isn't even running water or
 electricity, so a helicopter seems fantastical. It makes me even more
 concerned that Nico and her group are actually going to save the world, which

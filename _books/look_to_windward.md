@@ -91,7 +91,7 @@ as Zlepe dies in space with his body doomed to orbit the galaxy; and the eDust
 assassin embodies "_fear in a handful of dust_."
 
 {{ this_book }} shares {{ the_wasteland }}'s focus on death and rebirth. These
-themes are hammered home[^lampshade] through parallel stories: Ibm Dolince
+themes are hammered home[^lampshade] through parallel stories: Ilom Dolince
 choosing to let his physical body die and upload his mind, paired with Nisil
 Tchasole's rebirth into a new body. The Chelgrians back up their minds for
 heaven or rebirth, as we see with Admiral Huyler, while the Culture does it to
@@ -103,7 +103,7 @@ complete erasure---true death with no chance of rebirth.
 
 [^lampshade]: {{ the_author }} [lampshades][lampshade] this:
 
-    > The pairing of this [Misil Tchasole's] rebirth with Ibm Dolince's death
+    > The pairing of this [Nisil Tchasole's] rebirth with Ilom Dolince's death
     > was supposed to take some of the sadness out of the man's departure, but
     > Ziller found the very neatness of the pairing trite and contrived.
 

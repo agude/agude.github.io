@@ -19,7 +19,7 @@ same_as_urls:
 
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the first book in {% series_text page.series link=false %}. It tells the
-story of Mathias, a mouse who follows his destiny to become the warrior of
+story of Matthias, a mouse who follows his destiny to become the warrior of
 Redwall Abbey and defeat the evil rat Cluny the Scourge.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}

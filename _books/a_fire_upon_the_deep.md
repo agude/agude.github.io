@@ -176,7 +176,7 @@ the ship are:
   "Skrodes" that also enhance their limited short-term memory.
 
 They barely escape the attack on Relay by the Blight and begin their desperate
-attempt to reach the Tineworld. On the way they attract the attention of
+attempt to reach the Tines World. On the way they attract the attention of
 genocidal butterflies who blame the humans for the Blight, as well as the
 Blight itself. They are also betrayed by the Skroderiders, who it turns out
 were created by the Blight 5 billion years prior to act as a [fifth
@@ -185,7 +185,7 @@ column][5th_column].
 [5th_column]: https://en.wikipedia.org/wiki/Fifth_column
 
 One of the themes of {{ this_book }} is autonomy and the loss of it. Pham is
-puppeted by a Power, and even after the Power is destroyed the "god shatter"
+puppeted by a Power, and even after the Power is destroyed the "godshatter"
 controls his actions some of the time. The Skroderiders likewise are taken
 over by the Blight, with Greenstalk being used to try to assassinate Pham.
 Similarly, each Tine is an amalgamation of multiple "individuals", each

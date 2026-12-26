@@ -227,7 +227,7 @@ One---the monolith---in {{ odyssey }}.
 <div class="written-by">by {{ author_johnson }}</div>
 {% rating_stars 3 %}
 
-I love the concept of this story. A Bolo is ordered to "defend my people" and
+I love the concept of this story. A Bolo is ordered to "protect my people" and
 realizes that, even if they win the war, the mining colony will still be
 economically devastated, unable to grow or import enough food, and eventually
 destroyed by earthquakes. So it flees, triggering an investigation into its

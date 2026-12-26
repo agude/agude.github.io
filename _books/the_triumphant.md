@@ -223,7 +223,7 @@ throughout reminded me of {{ simmonss }} {{ hyperion }}.
 
 [^test]: Also directly referenced:
 
-    > _Yet my Main Memory contain ample documentation of the opposition Doctor
+    > _Yet my Main Memory contains ample documentation of the opposition Doctor
     > Chin and General Bates faced before Unit DNE was permitted to
     > demonstrate the feasibility of a self-directed Bolo against the People's
     > Republic._

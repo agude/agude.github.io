@@ -222,7 +222,7 @@ between awe and horror that I love so much in the best science fiction.
 And the idea of incomprehensible objects arriving from elsewhere isn't limited
 to {{ hinterlands }} or {{ roadside_picnic }}. {{ banks_lastname }} plays it
 for comedy in {{ cleaning_up }}, where aliens dump their trash on us, and {{
-qntm }} makes it deliberately hostile it in {{ a_powerful_culture }}, where
+qntm }} makes it deliberately hostile in {{ a_powerful_culture }}, where
 other dimensions dump toxic waste on Earth.
 
 ### {% short_story_title "Red Star, Winter Orbit" %}

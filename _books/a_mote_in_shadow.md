@@ -135,7 +135,7 @@ its black box that could hack anything. The solving of the Fermi
 Paradox---with oxygen---made me think of how {{ taylor }} handles it in {{
 lost }} with an alien federation that annexed everyone and then left, and how
 {{ liu }} approaches it in {{ three_body }} with hostile aliens. Cryptographic
-seals reminded me of the seals and (weak) encryption on infofeches in {{
+seals reminded me of the seals and (weak) encryption on infofiches in {{
 martines }} {{ memory_empire }}, and even more so to the cryptographic
 memories in {{ rajaniemis }} {{ quantum_thief }}. And the way the narrative
 flips between two timelines to preserve its surprises is like {{ banks }} {{
@@ -155,7 +155,7 @@ brought Fuligin to mind, the blacker-than-black worn by Severian in {{ wolfe
 
 Finally, the importance of time and distance---how Earth failed to govern its
 far-off colonies because it had to predict events months or years in
-advance---reminded me of the Shardlings in {{ reynoldss }} {{ house_suns }},
+advance---reminded me of the shatterlings in {{ reynoldss }} {{ house_suns }},
 forced to rely on actuarial estimates to guess whether their destinations
 would still exist 50,000 years later.
 

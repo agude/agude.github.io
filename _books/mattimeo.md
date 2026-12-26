@@ -19,7 +19,7 @@ same_as_urls:
 
 {% book_link page.title %} is the third book in {% series_text page.series
 link=false %}. It begins with the kidnapping of the abbey children by Slagar
-the cruel and follows Mathias as he tries to save them.
+the cruel and follows Matthias as he tries to save them.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -35,7 +35,7 @@ woodlanders of Mossflower. {{ this_book }} takes the series in a new
 direction.
 
 The threat isn't an evil leader and their army; it's the cunning fox Slagar,
-who uses stealth and guile to kidnap the children of Redwall. Mathias and his
+who uses stealth and guile to kidnap the children of Redwall. Matthias and his
 fellow warriors must leave the abbey to recover their children, leading them
 to the lost abbey of Loamhedge and the underground kingdom of Malkariss. While
 they're away, the "defenseless" abbey is occupied by birds from the North, who

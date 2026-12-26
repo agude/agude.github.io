@@ -80,10 +80,10 @@ beyond Murderbot's control.
 Modern science fiction is full of found family, and {{ this_series }} follows
 that trend. Murderbot is slowly realizing it has a place in Mensah's
 non-standard family and is willing to risk its life to defend them. The
-Corporate Rim has equally complex families, including Leonide's queer,
+Corporation Rim has equally complex families, including Leonide's queer,
 multi-parent one, but they operate very differently. Where Mensah's family
 rallies to save its members, Leonide's is torn apart from the inside. The
-Corporate Rim uses violence to keep its workers enslaved and enforce its
+Corporation Rim uses violence to keep its workers enslaved and enforce its
 hierarchies, and its families reproduce that same behavior.
 
 This book reminded me of a few others. The giant station with its natural
@@ -96,4 +96,4 @@ from {{ bankss_lastname }} {{ use_of_weapons }}.
 I thought I might be done with Murderbot after {{ mb7 }}, but {{ this_book }}
 won me back! I'm excited to see where {{ the_authors_lastname }} takes the
 SecUnit revolt and whether it causes the foreshadowed collapse of the
-Corporate Rim.
+Corporation Rim.

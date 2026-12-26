@@ -83,7 +83,7 @@ someday; his first run almost kills him. Case in {{ neuromancer }} was _also_
 a loser---he's a druggy trying to get the street to kill him because he's too
 scared to kill himself---but he _is_ a cowboy, he's good at his job, a vital
 part of the team. He's an anti-hero whereas Bobby isn't even that. Marly
-Krushkova doesn't have augmented vision or blades in her fingers; she sells
+Krushkhova doesn't have augmented vision or blades in her fingers; she sells
 art. Turner, the emotionally damaged mercenary, is the closest to a bad-ass
 who would have fit in {{ neuromancer }}. But {{ the_authors_lastname }} sets
 it up brilliantly: he gives Turner's team backstories, a meticulous plan...

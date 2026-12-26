@@ -181,7 +181,7 @@ signals the end of the age of Athena.
 [^eden]:
     > He did not ask why God would choose to raise up a creature of primal
     > innocence from the shoulder of Mrs. Grales, or why God gave to it the
-    > preternatural gifts of Eden---those gifts which Man had been trying to
+    > preternatural gifts of Eden---these gifts which Man had been trying to
     > seize by brute force again from Heaven since first he lost them.
 
 ### Legacy

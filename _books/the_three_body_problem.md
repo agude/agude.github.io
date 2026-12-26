@@ -19,7 +19,7 @@ awards:
   - hugo
 ---
 
-{% book_link page.title %} was recommended as a exciting, hard-scifi book full
+{% book_link page.title %} was recommended as an exciting, hard-scifi book full
 of new ideas. I was eager to read it, having just gotten back into fiction. I
 bought it for my flight from Melbourne to San Francisco and I threw it in the
 airport trash as I got off the plane.
@@ -37,7 +37,7 @@ on. The characters are 1-dimensional and unlikable. The Cultural Revolution
 part feels oddly romanticized. The video-game part is gimmicky. The writing is
 bad.
 
-I kept reading because I wanted unravel the mystery, but the explanation was
+I kept reading because I wanted to unravel the mystery, but the explanation was
 anticlimactic: aliens did it with a magic computer.
 
 {{ this_book }} is the last book I'll read by {{ the_author }}.

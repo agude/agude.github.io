@@ -68,7 +68,7 @@ this_book }} when he summons Vosill and Oelph to his master.
 I really enjoyed the two parallel stories, which only become clearly
 intertwined at the very end. The characters were compelling, especially how
 Vosill's true nature is revealed when it's insinuated that she was behind all
-the murders and poisoned the king to insure her own escape. UrLeyn's gradual
+the murders and poisoned the king to ensure her own escape. UrLeyn's gradual
 descent was also subtly portrayed, explaining why DeWar didn't see it coming.
 
 My one critique is how sexual violence is used against the two primary female

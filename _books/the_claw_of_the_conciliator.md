@@ -37,7 +37,7 @@ replaced by new ones.
 
 There are many scenes that I loved:
 
-- The fair, greenman, and executions in Saltus.
+- The fair, green man, and executions in Saltus.
 
 - The ape-men and the leviathan underground.
 

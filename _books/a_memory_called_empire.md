@@ -50,7 +50,7 @@ her home from being annexed by the Teixcalaanli empire.
 {% capture disco %}{% book_link "Disco Elysium" %}{% endcapture %}
 
 {{ this_book }} is a story of courtly intrigue in a science fiction empire.
-Mahit is summoned suddenly to Teixcalaan to replace her predecessor, Yskander
+Mahit is summoned suddenly to Teixcalaan to replace her predecessor, Yskandr
 Aghavn. She soon discovers he has been murdered, and that the empire is
 lurching toward a succession crisis. Mahit and her liaison, Three Seagrass,
 have to navigate the shifting allegiances and politics of the imperial court
@@ -71,7 +71,7 @@ and how much is the culture they live in.
 A subtler version of this theme plays out in the question of who belongs to the
 Empire, and who doesn't. Who's on Mahit's side, and who's not? The question
 "What is the definition of _you_?" comes up more than once, both in the context
-of Mahit and her Imago of Yskander, and in her relationships with others.
+of Mahit and her Imago of Yskandr, and in her relationships with others.
 
 There's a motif around star charts that ties into these themes. Star charts
 define what's part of the Empire and what isn't, and they also resemble maps of

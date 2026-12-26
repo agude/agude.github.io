@@ -44,7 +44,7 @@ beings that are trying to enslave humanity and who have enslaved the Ascians.
 Are they Lovecraftian horrors from beyond the void, or humans who became
 something more? Even here there are enough hints to let me ponder the question
 without feeling hopeless. I think the megatherians are post-humans, and that
-Balanders's ever increasing size and exit from the narrative into the water
+Baldanders's ever increasing size and exit from the narrative into the water
 hints he is on the way to becoming one.
 
 Overall I enjoyed The Book of the New Sun, although I don't rate it as highly

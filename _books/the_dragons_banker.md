@@ -31,7 +31,7 @@ fell squarely into this sub-genre; unfortunately I was wrong.
     it is one that is near and dear to my heart.
 
 The surface premise is this: the world is transitioning from [precious
-metal][cm] to [fiat currency][fiat]. The dragon lord Alkarzarian, unbeknownst
+metal][cm] to [fiat currency][fiat]. The dragon lord Alkazarian, unbeknownst
 to anyone, is the richest being in the world, but he is worried he will lose
 that spot if paper money takes off. So he sends his daughter, Arkelai, to find
 a banker to help put his hoard to work.
@@ -50,7 +50,7 @@ allowing the dragons to swoop in and pick up the pieces. But Kelstern was too
 honorable: taking care of his employees, treating people with respect, and
 paying taxes on his ventures.
 
-So the dragons try to provoke him into conflict. Alkarzarian's son turns the
+So the dragons try to provoke him into conflict. Alkazarian's son turns the
 other merchants against Kelstern, ensuring the failure of all his enterprises.
 Yet Kelstern persists, causing Arkelai to realize she couldn't continue to
 betray the honorable banker. Luckily, she had learned about

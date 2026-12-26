@@ -87,7 +87,7 @@ English instead of inventing them from scratch. The new words coined by {{
 the_author }} are just jarring.
 
 One thing I enjoyed in the novel was the inclusion of the "Context", "The
-Happening World", and "Tracking With Closeup" chapters, which flesh out the
+Happening World", and "Tracking With Closeups" chapters, which flesh out the
 setting with side-stories, characters, and bits of in-world media. However,
 because the main narrative is sparse and slow-moving, these extra chapters
 only serve to drag down the pace even further. Getting through {{ this_book }}
