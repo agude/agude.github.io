@@ -84,32 +84,33 @@ wasn't for me.
 {{ the_author }} shaped 1940s and 50s sci-fi. He was {{ asimovs_lastname }}
 literary agent, he was the editor of several science fiction magazines, and he
 wrote dozens of works under pseudonyms. So of course he brings the feeling of
-that era directly into {{ this_book }}. The story is told via a simple,
+that era directly into {{ this_book }}. The story is told via a simple
 first-person narrative where Robin explains what he's thinking and how things
 work. Things are human scale, with the planets of the solar system like a
 large wild-west frontier. Analog tech is everywhere, even in the
 hyper-advanced alien ships. There is a _legibility_ to the universe, the
-promise that given enough time humanity could figure everything out. But {{
-the_authors_lastname }} _also_ helped define the later new wave movement,
-including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
+promise that given enough time humanity could figure everything out.
+
+But {{ the_authors_lastname }} _also_ helped define the later new wave
+movement, including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
 russs_lastname }} {{ the_female_man }} for Bantam Books. He brings those ideas
-into {{ this_book }} with its focus on breaking taboos around drugs and sex,
-treating queer and polyamorous relationships as normal, overpopulation being a
-driving motivator, and interjecting in-world media into the text (just like {{
-brunners_lastname }} {{ stand_on_zanzibar }}).
+into {{ this_book }} by breaking taboos around drugs and sex, treating queer
+and polyamorous relationships as normal, making overpopulation the driving
+force behind humanity's trouble, and interjecting in-world media into the text
+(just like {{ brunners_lastname }} {{ stand_on_zanzibar }}).
 
 What feels modern, though, isn't just the LGBTQ+ characters or mental health;
 it's what {{ the_authors_lastname }} thinks science fiction is about: the
 psychological toll the adventure takes, and the people who carry their
 problems with them into the frontier. The novel is full of broken people,
-physically or mentally, and the technology and wealth don't allow them to fix
-themselves. For example, Shicky, the legless janitor, has enough money to
-replace his legs but would rather be rich. Well, except perhaps for Robin, who
-spends half the book talking to his robot therapist whom he nicknames Sigfrid
-von Shrink. Focusing a space frontier story on a character with psychological
-scars who would rather be doing anything else feels proto-modern, almost as if
-{{ the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
-the_murderbot_diaries }} 40 years early.
+physically or mentally, and the technology and wealth aren't enough to fix
+them. For example, Shicky, the legless janitor, has enough money to replace
+his legs but would rather be rich. Well everyone stays broken except perhaps
+for Robin, who spends half the book talking to his robot therapist whom he
+nicknames Sigfrid von Shrink. Focusing a space frontier story on a character
+with psychological scars who would rather be doing anything else feels
+proto-modern, almost as if {{ the_authors_lastname }} was trying to write {{
+wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
 
 It's impossible not to compare this book to {{ gibsons_lastname }} {{
 hinterlands }}, which also follows astronauts taking trips through an
