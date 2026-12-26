@@ -32,84 +32,41 @@ alien spaceships, hoping to find lost technology and strike it rich.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
-{% capture the_authors %}{% author_link page.book_authors link=false possessive %}{% endcapture %}
 {% capture author_last_name_text %}{{ page.book_authors | split: " " | last }}{% endcapture %}
 {% capture the_authors_lastname %}{% author_link page.book_authors link=false link_text=author_last_name_text %}{% endcapture %}
 {% capture the_authors_lastname_possessive %}{% author_link page.book_authors link=false link_text=author_last_name_text possessive %}{% endcapture %}
-{% capture the_author_link %}{% author_link page.book_authors %}{% endcapture %}
-{% capture the_authors_link %}{% author_link page.book_authors possessive %}{% endcapture %}
-{% capture the_authors_lastname_link %}{% author_link page.book_authors link_text=author_last_name_text %}{% endcapture %}
-{% capture the_authors_lastname_possessive_link %}{% author_link page.book_authors link_text=author_last_name_text possessive %}{% endcapture %}
 
-{% capture this_series %}{% series_text page.series %}{% endcapture %}
-
-{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
-{% capture gibsons %}{% author_link "William Gibson" possessive %}{% endcapture %}
 {% capture gibson_lastname %}{% author_link "William Gibson" link_text="Gibson" %}{% endcapture %}
 {% capture gibsons_lastname %}{% author_link "William Gibson" link_text="Gibson" possessive %}{% endcapture %}
 {% capture sprawl %}{% series_link "Sprawl" %}{% endcapture %}
-{% capture burning_chrome %}{% book_link "Burning Chrome" %}{% endcapture %}
 {% capture hinterlands %}{% short_story_link "Hinterlands" %}{% endcapture %}
 
-{% capture brunner %}{% author_link "John Brunner" %}{% endcapture %}
-{% capture brunners %}{% author_link "John Brunner" possessive %}{% endcapture %}
-{% capture brunner_lastname %}{% author_link "John Brunner" link_text="Brunner" %}{% endcapture %}
 {% capture brunners_lastname %}{% author_link "John Brunner" link_text="Brunner" possessive %}{% endcapture %}
 {% capture stand_on_zanzibar %}{% book_link "Stand on Zanzibar" %}{% endcapture %}
 
-{% capture arkady_strugatsky %}{% author_link "Arkady Strugatsky" %}{% endcapture %}
-{% capture arkady_strugatskys %}{% author_link "Arkady Strugatsky" possessive %}{% endcapture %}
-{% capture arkady_strugatsky_lastname %}{% author_link "Arkady Strugatsky" link_text="Strugatsky" %}{% endcapture %}
-{% capture arkady_strugatskys_lastname %}{% author_link "Arkady Strugatsky" link_text="Strugatsky" possessive %}{% endcapture %}
-{% capture boris_strugatsky %}{% author_link "Boris Strugatsky" %}{% endcapture %}
-{% capture boris_strugatskys %}{% author_link "Boris Strugatsky" possessive %}{% endcapture %}
-{% capture boris_strugatsky_lastname %}{% author_link "Boris Strugatsky" link_text="Strugatsky" %}{% endcapture %}
-{% capture boris_strugatskys_lastname %}{% author_link "Boris Strugatsky" link_text="Strugatsky" possessive %}{% endcapture %}
-{% capture arkady_and_boris_strugatsky %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" %}{% endcapture %}
 {% capture arkady_and_boris_strugatskys %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" possessive %}{% endcapture %}
 {% capture roadside_picnic %}{% book_link "Roadside Picnic" %}{% endcapture %}
 
-{% capture wells %}{% author_link "Martha Wells" %}{% endcapture %}
-{% capture wellss %}{% author_link "Martha Wells" possessive %}{% endcapture %}
-{% capture wells_lastname %}{% author_link "Martha Wells" link_text="Wells" %}{% endcapture %}
 {% capture wellss_lastname %}{% author_link "Martha Wells" link_text="Wells" possessive %}{% endcapture %}
 {% capture the_murderbot_diaries %}{% series_link "The Murderbot Diaries" %}{% endcapture %}
 
-{% capture susanna_clarke %}{% author_link "Susanna Clarke" %}{% endcapture %}
 {% capture susanna_clarkes %}{% author_link "Susanna Clarke" possessive %}{% endcapture %}
-{% capture susanna_clarke_lastname %}{% author_link "Susanna Clarke" link_text="Clarke" %}{% endcapture %}
-{% capture susanna_clarkes_lastname %}{% author_link "Susanna Clarke" link_text="Clarke" possessive %}{% endcapture %}
 {% capture jonathan_strange_mr_norrell %}{% book_link "Jonathan Strange & Mr Norrell" %}{% endcapture %}
 
-{% capture arthur_clarke %}{% author_link "Arthur C. Clarke" %}{% endcapture %}
 {% capture arthur_clarkes %}{% author_link "Arthur C. Clarke" possessive %}{% endcapture %}
-{% capture arthur_clarke_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" %}{% endcapture %}
-{% capture arthur_clarkes_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" possessive %}{% endcapture %}
 {% capture rendezvous_with_rama %}{% book_link "Rendezvous with Rama" %}{% endcapture %}
 {% capture space_odyssey %}{% book_link "2001: A Space Odyssey" %}{% endcapture %}
 
-{% capture homer %}{% author_link "Homer" %}{% endcapture %}
 {% capture homers %}{% author_link "Homer" possessive %}{% endcapture %}
-{% capture homer_lastname %}{% author_link "Homer" link_text="Homer" %}{% endcapture %}
-{% capture homers_lastname %}{% author_link "Homer" link_text="Homer" possessive %}{% endcapture %}
 {% capture the_odyssey %}{% book_link "The Odyssey" %}{% endcapture %}
 
 {% capture one_thousand_and_one_nights %}{% book_link "One Thousand and One Nights" %}{% endcapture %}
 
-{% capture asimov %}{% author_link "Isaac Asimov" %}{% endcapture %}
-{% capture asimovs %}{% author_link "Isaac Asimov" possessive %}{% endcapture %}
-{% capture asimov_lastname %}{% author_link "Isaac Asimov" link_text="Asimov" %}{% endcapture %}
 {% capture asimovs_lastname %}{% author_link "Isaac Asimov" link_text="Asimov" possessive %}{% endcapture %}
 
-{% capture delany %}{% author_link "Samuel R. Delany" %}{% endcapture %}
-{% capture delanys %}{% author_link "Samuel R. Delany" possessive %}{% endcapture %}
-{% capture delany_lastname %}{% author_link "Samuel R. Delany" link_text="Delany" %}{% endcapture %}
 {% capture delanys_lastname %}{% author_link "Samuel R. Delany" link_text="Delany" possessive %}{% endcapture %}
 {% capture dhalgren %}{% book_link "Dhalgren" %}{% endcapture %}
 
-{% capture russ %}{% author_link "Joanna Russ" %}{% endcapture %}
-{% capture russs %}{% author_link "Joanna Russ" possessive %}{% endcapture %}
-{% capture russ_lastname %}{% author_link "Joanna Russ" link_text="Russ" %}{% endcapture %}
 {% capture russs_lastname %}{% author_link "Joanna Russ" link_text="Russ" possessive %}{% endcapture %}
 {% capture the_female_man %}{% book_link "The Female Man" %}{% endcapture %}
 
