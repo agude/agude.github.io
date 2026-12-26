@@ -27,8 +27,9 @@ same_as_urls:
 {% book_link page.title %}, by {% author_link page.book_authors link=false %},
 is the first book in {% series_text page.series link=false %}. It's about
 Robinette Broadhead, a food-shale miner who wins the lottery and escapes to
-the orbiting alien "Gateway" base where prospectors risk their lives piloting
-alien spaceships, hoping to find lost technology and strike it rich.
+Gateway, an abandoned alien asteroid base where prospectors risk their lives
+riding pre-programmed spaceships, hoping to find lost technology and strike it
+rich.
 
 {% capture this_book %}{% book_link page.title %}{% endcapture %}
 {% capture the_author %}{% author_link page.book_authors link=false %}{% endcapture %}
@@ -47,8 +48,10 @@ alien spaceships, hoping to find lost technology and strike it rich.
 {% capture arkady_and_boris_strugatskys %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" possessive %}{% endcapture %}
 {% capture roadside_picnic %}{% book_link "Roadside Picnic" %}{% endcapture %}
 
+{% capture wells_lastname %}{% author_link "Martha Wells" link_text="Wells" %}{% endcapture %}
 {% capture wellss_lastname %}{% author_link "Martha Wells" link_text="Wells" possessive %}{% endcapture %}
 {% capture the_murderbot_diaries %}{% series_link "The Murderbot Diaries" %}{% endcapture %}
+{% capture system_collapse %}{% book_link "System Collapse" %}{% endcapture %}
 
 {% capture susanna_clarkes %}{% author_link "Susanna Clarke" possessive %}{% endcapture %}
 {% capture jonathan_strange_mr_norrell %}{% book_link "Jonathan Strange & Mr Norrell" %}{% endcapture %}
@@ -90,18 +93,23 @@ promise that given enough time humanity could figure everything out. But {{
 the_authors_lastname }} _also_ helped define the later new wave movement,
 including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
 russs_lastname }} {{ the_female_man }} for Bantam Books. He brings those ideas
-into {{ this_book }} with its focus on Robin's psychology, on breaking taboos
-around drugs and sex, and interjecting in-world media into the text (just like
-{{ brunners_lastname }} {{ stand_on_zanzibar }}).
+into {{ this_book }} with its focus on breaking taboos around drugs and sex,
+treating queer and polyamorous relationship as normal, overpopulation being a
+driving motivator, and interjecting in-world media into the text (just like {{
+brunners_lastname }} {{ stand_on_zanzibar }}).
 
-The novel is full of broken people, physically or mentally, and even though
-they try no one is able to fix themselves. Well, except perhaps for Robin, who
+What feels modern though isn't just the LGBTQ+ characters or mental health,
+it's what {{ the_authors_lastname }} thinks science fiction is about: the
+psychological toll the adventure takes, and the people who carry their
+problems with them into the frontier. The novel is full of broken people,
+physically or mentally, and the technology and wealth don't allow them to fix
+themselves. For example Shicky, the legless janitor, has enough money to
+replace his legs but would rather be rich. Well, except perhaps for Robin, who
 spends half the book talking to his robot therapist whom he nicknames Sigfrid
-von Shrink. That dual focus on space and the frontier, but also on mental
-health and therapy, feels like a proto-modern novel, almost as if {{
-the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
-the_murderbot_diaries }} 40 years early. <!-- Needs more, maybe about the
-people (Shicky maybe?). And the queer members. -->
+von Shrink. Focusing a space frontier story on a character with psychological
+scars who would rather being doing anything else feels proto-modern, almost as
+if {{ the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
+the_murderbot_diaries }} 40 years early.
 
 It's impossible not to compare this book to {{ gibsons_lastname }} {{
 hinterlands }}, which also follows astronauts taking trips through an
@@ -118,15 +126,19 @@ the_authors_lastname }} is never able to build the required tension that comes
 naturally to {{ gibson_lastname }}.
 
 In the end what really held this book back was Robin. He's an asshole, and not
-just because of the PTSD. Beyond that, he kept refusing the adventure,
-constantly---rightfully!---terrified of prospecting missions. I think, as the
-author, you either need to make the missions mysterious and leave the horror
-to the reader, like {{ gibson_lastname }}, or you have to make them the driver
-of the story. Instead, they're mostly just in the background, except when
-Robin finally relents and then they're just boring. It's the same problem I
-had with the first third of {{ susanna_clarkes }} {{
-jonathan_strange_mr_norrell }}, where the main character doesn't want to
-participate in the story.
+just by modern standards. I think even in 1977 a man who slept around, beat
+his partner, and betrayed his friends would qualify. But the biggest issue is
+that he is---rightfully!---terrified of prospecting, so he spends most of the
+book avoiding the call to adventure. It's the exact same trap that {{
+wells_lastname }} fell into with {{ system_collapse }}, where the protagonist
+spends half the book trying to hide its debilitating PTSD instead of taking
+action, and similar to my problem with {{ susanna_clarkes }} {{
+jonathan_strange_mr_norrell }}, where Norrell doesn't actually want to do any
+magic, the most exciting part of the book. I think {{ the_authors_lastname }}
+either needed to make the missions the driver of the story, and really _show_
+the horror on the page, or, like {{ gibson_lastname }}, leave them entirely to
+the reader's imagination. Instead, when Robin does relent and go on a mission,
+they're just boring.
 
 This book reminded me of a few others. The dome over New York City is similar
 to the dome in {{ gibsons_lastname }} {{ sprawl }} series. The exploring an
