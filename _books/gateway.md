@@ -143,11 +143,16 @@ the reader's imagination. Instead, when Robin does relent and go on a mission,
 it's just boring.
 
 This book reminded me of a few others. The dome over New York City is similar
-to the dome in {{ gibsons_lastname }} {{ sprawl }} series. Exploring an alien
-object reminded me of {{ arthur_clarkes }} {{ rendezvous_with_rama }}. And the
-dangerous voyages where crew members die horrifically are a little like {{
-homers }} {{ the_odyssey }} or {{ one_thousand_and_one_nights }}, _if_
-Odysseus or Sinbad had gone to therapy afterward.
+to the dome in {{ brunners_lastname }} {{ stand_on_zanzibar }} and {{
+gibsons_lastname }} {{ sprawl }} series, all presumably inspired by
+Buckminster Fuller and Thomas C. Howard's proposal to [dome Manhattan in the
+1960s][dome]. Exploring an alien object reminded me of {{ arthur_clarkes }} {{
+rendezvous_with_rama }}. And the dangerous voyages where crew members die
+horrifically are a little like {{ homers }} {{ the_odyssey }} or {{
+one_thousand_and_one_nights }}, _if_ Odysseus or Sinbad had gone to therapy
+afterward.
+
+[dome]: https://en.wikipedia.org/wiki/Dome_over_Manhattan
 
 {{ this_book }} didn't give me the ending to the year I was hoping for. So I'm
 going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }}, and
