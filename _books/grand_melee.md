@@ -53,7 +53,7 @@ ultimately disqualifies his own Chevaliers squad for a quick payday. He is
 becoming a true mercenary.
 
 {{ this_book }} starts to hint at an even broader universe with the
-introduction of new factions. There's an English mercenary company led by
+introduction of new factions. There's a British mercenary company led by
 Captain Tanith (possibly a nod to {{ abnetts }} {{ tanith }} or sci-fi author
 {{ tanith_lee }}), Gundam-style Japanese mechs, and French AI-driven mechs.
 Several characters also have their cultural heritages highlighted for the

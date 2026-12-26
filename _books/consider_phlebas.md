@@ -31,7 +31,7 @@ page.title %} was not a great introduction.
 
 The book is considered a "space opera", and there are some hints at
 interesting, grand ideas: a ship that can set off every warhead on board to
-send a coded message while still escaping the blast, a truly galactic scale
+send a coded message while its Mind escapes the blast, a truly galactic scale
 war, and giant trains used as underground command centers. But the story
 itself feels small compared to those ideas. It is the story of one man, Horza.
 

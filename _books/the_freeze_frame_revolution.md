@@ -59,11 +59,11 @@ ship AI, Chimp.
 
 {{ this_book }} asks: how do you overthrow an AI that is a little dim, but has
 millions of years to think and can see almost everything happening on the
-ship? All while you're only unfrozen a few days every 10,000 years. The answer
-is you have to leave [steganographic][steganography] messages hidden in
-paintings and in musical compositions. You have to inject noise into the
-system so the AI loses track. Like in {{ echopraxia }}, you have to become a
-parasite in your own ship.
+ship? All while you're only unfrozen a few days every couple thousand years.
+The answer is you have to leave [steganographic][steganography] messages
+hidden in paintings and in musical compositions. You have to inject noise into
+the system so the AI loses track. Like in {{ echopraxia }}, you have to become
+a parasite in your own ship.
 
 [steganography]: https://en.wikipedia.org/wiki/Steganography
 

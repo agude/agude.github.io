@@ -111,7 +111,7 @@ hereditary rulers is similar to {{ williamss_lastname }} {{
 metropolitan_series }}, though {{ the_authors_lastname }} is so far less
 interested in what comes after. The cover-ups and backroom dealings in Nouveau
 Paris have a {{ clancy_lastname }} feel, especially the assassination by
-shoulder-launched missile. And the "megs" of paperwork date the book the same
+rooftop missile. And the "megs" of paperwork date the book the same
 way pocket computers but no smartphones date {{ benfords_lastname }} {{ eater
 }}.
 

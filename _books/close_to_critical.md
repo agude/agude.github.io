@@ -27,7 +27,7 @@ collaborate with the primitive native aliens to rescue them.
 {% capture star %}{% book_link "Star Light" %}{% endcapture %}
 
 Easy Rich,[^easy] the 12-year-old daughter of a human diplomat, and 'Mina, the
-7-year-old son of a Drommian diplomat, crash-land on the planet Tenebra
+4-year-old son of a Drommian diplomat, crash-land on the planet Tenebra
 following an almost immersion-breakingly improbable series of events that
 starts with them playing in a spaceship and ends with them under an ocean of
 sulfuric acid. With the planet too inhospitable for humans, the only people
