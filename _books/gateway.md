@@ -94,21 +94,21 @@ the_authors_lastname }} _also_ helped define the later new wave movement,
 including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
 russs_lastname }} {{ the_female_man }} for Bantam Books. He brings those ideas
 into {{ this_book }} with its focus on breaking taboos around drugs and sex,
-treating queer and polyamorous relationship as normal, overpopulation being a
+treating queer and polyamorous relationships as normal, overpopulation being a
 driving motivator, and interjecting in-world media into the text (just like {{
 brunners_lastname }} {{ stand_on_zanzibar }}).
 
-What feels modern though isn't just the LGBTQ+ characters or mental health,
+What feels modern, though, isn't just the LGBTQ+ characters or mental health;
 it's what {{ the_authors_lastname }} thinks science fiction is about: the
 psychological toll the adventure takes, and the people who carry their
 problems with them into the frontier. The novel is full of broken people,
 physically or mentally, and the technology and wealth don't allow them to fix
-themselves. For example Shicky, the legless janitor, has enough money to
+themselves. For example, Shicky, the legless janitor, has enough money to
 replace his legs but would rather be rich. Well, except perhaps for Robin, who
 spends half the book talking to his robot therapist whom he nicknames Sigfrid
 von Shrink. Focusing a space frontier story on a character with psychological
-scars who would rather being doing anything else feels proto-modern, almost as
-if {{ the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
+scars who would rather be doing anything else feels proto-modern, almost as if
+{{ the_authors_lastname }} was trying to write {{ wellss_lastname }} {{
 the_murderbot_diaries }} 40 years early.
 
 It's impossible not to compare this book to {{ gibsons_lastname }} {{
@@ -121,7 +121,7 @@ horror that leads them to suicide, and the technology they bring back doesn't
 make them rich but changes civilization. Focusing the story on the people who
 care for the astronauts and keeping the trips themselves completely in the
 background allows space for dread and awe to creep in. The universe is
-inscrutable, there are things no human could ever understand. {{
+inscrutable; there are things no human could ever understand. {{
 the_authors_lastname }} is never able to build the required tension that comes
 naturally to {{ gibson_lastname }}.
 
@@ -138,13 +138,13 @@ magic, the most exciting part of the book. I think {{ the_authors_lastname }}
 either needed to make the missions the driver of the story, and really _show_
 the horror on the page, or, like {{ gibson_lastname }}, leave them entirely to
 the reader's imagination. Instead, when Robin does relent and go on a mission,
-they're just boring.
+it's just boring.
 
 This book reminded me of a few others. The dome over New York City is similar
-to the dome in {{ gibsons_lastname }} {{ sprawl }} series. The exploring an
-alien object reminded me of {{ arthur_clarkes }} {{ rendezvous_with_rama }}.
-And the dangerous voyages where crew members die horrifically is a little like
-{{ homers }} {{ the_odyssey }} or {{ one_thousand_and_one_nights }}, _if_
+to the dome in {{ gibsons_lastname }} {{ sprawl }} series. Exploring an alien
+object reminded me of {{ arthur_clarkes }} {{ rendezvous_with_rama }}. And the
+dangerous voyages where crew members die horrifically are a little like {{
+homers }} {{ the_odyssey }} or {{ one_thousand_and_one_nights }}, _if_
 Odysseus or Sinbad had gone to therapy afterward.
 
 {{ this_book }} didn't give me the ending to the year I was hoping for. So I'm
