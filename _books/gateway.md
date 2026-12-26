@@ -85,6 +85,7 @@ Robinette Broadhead, a food-shale miner who escapes to the orbiting alien
 {% capture arthur_clarke_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" %}{% endcapture %}
 {% capture arthur_clarkes_lastname %}{% author_link "Arthur C. Clarke" link_text="Clarke" possessive %}{% endcapture %}
 {% capture rendezvous_with_rama %}{% book_link "Rendezvous with Rama" %}{% endcapture %}
+{% capture space_odyssey %}{% book_link "2001: A Space Odyssey" %}{% endcapture %}
 
 {% capture homer %}{% author_link "Homer" %}{% endcapture %}
 {% capture homers %}{% author_link "Homer" possessive %}{% endcapture %}
@@ -157,3 +158,25 @@ background allows space for dread and awe to creep in. The universe is
 inscrutable, there are things no human could ever understand. {{
 the_authors_lastname }} is never able to build the required tension that comes
 naturally to {{ gibson_lastname }}.
+
+In the end what really held this book back was Robin. He's an asshole, and not
+just because of the PTSD. Beyond that, he kept refusing the adventure,
+constantly---rightfully!---terrified of prospecting missions. I think, as the
+author, you either need to make the missions mysterious and leave the horror
+to the reader, like {{ gibson_lastname }}, or you have to make them the driver
+of the story. Instead, they're mostly just in the background, except when
+Robin finally relents and then they're just boring. It's the same problem I
+had with the first third of {{ susanna_clarkes }} {{
+jonathan_strange_mr_norrell }}, where the main character doesn't want to
+participate in the story.
+
+This book reminded me of a few others. The dome over New York City is similar
+to the dome in {{ gibsons_lastname }} {{ sprawl }} series. The exploring an
+alien object reminded me of {{ arthur_clarkes }} {{ rendezvous_with_rama }}.
+And the dangerous voyages where crew members die horrifically is a little like
+{{ homers }} {{ the_odyssey }} or {{ one_thousand_and_one_nights }}, _if_
+Odysseus or Sinbad had gone to therapy afterward.
+
+{{ this_book }} didn't give me the ending to the year I was hoping for. So I'm
+going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }}, and
+hope to end the year with a bang!
