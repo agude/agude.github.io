@@ -117,6 +117,7 @@ ranked_list:
   - Red Rising
   - Monday Begins on Saturday
   - This Is How You Lose the Time War
+  - Gateway
   - The Temporal Void
   - The Evolutionary Void
   - Chevalier

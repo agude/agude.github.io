@@ -44,9 +44,16 @@ retrieve items for the black market.
 {% capture qntms %}{% author_link "qntm" possessive %}{% endcapture %}
 {% capture antimemetics %}{% book_link "There Is No Antimemetics Division" %}{% endcapture %}
 
+{% capture pohl %}{% author_link "Frederik Pohl" %}{% endcapture %}
+{% capture gateway %}{% book_link "Gateway" %}{% endcapture %}
+
+{% capture gibson %}{% author_link "William Gibson" %}{% endcapture %}
+{% capture burning_chrome %}{% book_link "Burning Chrome" %}{% endcapture %}
+{% capture hinterlands %}{% short_story_link "Hinterlands" %}{% endcapture %}
+
 {% capture disco_elysium %}{% book_link "Disco Elysium" %}{% endcapture %}
 
-{% capture bankss %}{% author_link "Iain M. Banks" possessive %}{% endcapture %}
+{% capture banks %}{% author_link "Iain M. Banks" %}{% endcapture %}
 {% capture cleaning %}{% short_story_link "Cleaning Up" %}{% endcapture %}
 {% capture art %}{% book_link "The State of the Art" %}{% endcapture %}
 
@@ -91,13 +98,15 @@ using a giant cannon. Dr. Pillman describes the Visitors' arrival by saying,
 "all six Visit Zones are positioned on the surface of the planet like bullet
 holes made by a gun located somewhere between Earth and Deneb."
 
-{{ this_book }} reminded me of other works. The institute trying to contain
-and study the Zone's artifacts is similar to the SCP Foundation from {{ qntms
-}} {{ antimemetics }}. The rundown town with supernatural elements is like
-Revachol in {{ disco_elysium }}. Alien trash appearing on Earth and being
-studied or weaponized is the same idea as {{ bankss }} {{ cleaning }} from {{
-art }}. Red, the red-headed, freckled, anti-authority figure, reminded me of
-Rorschach in {{ moore }} and {{ gibbonss }} {{ watchmen }}.
+{{ this_book }} reminded me of other works. Salvaging alien technology at
+great cost is an idea used by {{ pohl }} in {{ gateway }} and {{ gibson }} in
+{{ hinterlands }} from {{ burning_chrome }}. {{ banks }} uses the idea for
+comedy in {{ cleaning }} from {{ art }} by revealing the "technology" is
+actually the aliens' trash. The institute trying to contain and study the
+Zone's artifacts is similar to the SCP Foundation from {{ qntms }} {{
+antimemetics }}. The rundown town with supernatural elements is like Revachol
+in {{ disco_elysium }}. Red, the red-headed, freckled, anti-authority figure,
+reminded me of Rorschach in {{ moore }} and {{ gibbonss }} {{ watchmen }}.
 
 I really enjoyed {{ this_book }}, and I'll definitely be reading more of {{
 the_authors_possessive }} work. Their style feels so different from the
