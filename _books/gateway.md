@@ -74,21 +74,21 @@ rich.
 {% capture the_female_man %}{% book_link "The Female Man" %}{% endcapture %}
 
 I was looking for a great book to close out a mediocre reading year and {{
-this_book }} seemed perfect: it won every major science fiction award and its
-concept is similar to two stories I loved---{{ gibsons_lastname }} {{
+this_book }} seemed perfect. It won every major science fiction award and it
+shares a premise with two stories I loved: {{ gibsons_lastname }} {{
 hinterlands }} and {{ arkady_and_boris_strugatskys }} {{ roadside_picnic }}.
-And while the book has a lot of interesting elements---including how it mixes
-golden-age pulp and 70s new wave while presaging modern science fiction---it
-wasn't for me.
+Unfortunately, it was another miss. Still, it has some interesting elements,
+especially how it mixes golden-age storytelling with new wave themes while
+presaging modern science fiction.
 
 {{ the_author }} shaped 1940s and 50s sci-fi. He was {{ asimovs_lastname }}
 literary agent, he was the editor of several science fiction magazines, and he
 wrote dozens of works under pseudonyms. So of course he brings the feeling of
 that era directly into {{ this_book }}. The story is told via a simple
 first-person narrative where Robin explains what he's thinking and how things
-work. Things are human scale, with the planets of the solar system like a
-large wild-west frontier. Analog tech is everywhere, even in the
-hyper-advanced alien ships. There is a _legibility_ to the universe, the
+work. Everything is at a human scale. The inner solar-system is colonized,
+turning it into a wild-west-like frontier. Analog tech is everywhere, even in
+the hyper-advanced alien ships. There is a _legibility_ to the universe, the
 promise that given enough time humanity could figure everything out.
 
 But {{ the_authors_lastname }} _also_ helped define the later new wave
@@ -99,33 +99,33 @@ and polyamorous relationships as normal, making overpopulation the driving
 force behind humanity's trouble, and interjecting in-world media into the text
 (just like {{ brunners_lastname }} {{ stand_on_zanzibar }}).
 
-What feels modern, though, isn't just the LGBTQ+ characters or mental health;
-it's what {{ the_authors_lastname }} thinks science fiction is about: the
-psychological toll the adventure takes, and the people who carry their
-problems with them into the frontier. The novel is full of broken people,
-physically or mentally, and the technology and wealth aren't enough to fix
-them. For example, Shicky, the legless garbageman, has enough money to replace
-his legs but would rather be rich. Well everyone stays broken except perhaps
-for Robin, who spends half the book talking to his robot therapist whom he
-nicknames Sigfrid von Shrink. Focusing a space frontier story on a character
-with psychological scars who would rather be doing anything else feels
-proto-modern, almost as if {{ the_authors_lastname }} was trying to write {{
-wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
+What feels modern, though, isn't just the LGBTQ+ characters; it's what {{
+the_authors_lastname }} thinks science fiction is about. He focuses on the
+psychological toll the adventure takes and the broken-people who carry their
+problems with them into the frontier, where technology and wealth aren't
+enough to fix them. For example, Shicky, the legless garbage man, has enough
+money to replace his legs but would rather be rich. No one gets fixed, except
+perhaps for Robin, who spends half the book talking to his robot therapist
+whom he nicknames Sigfrid von Shrink. Focusing a space frontier story on a
+character with psychological scars who would rather be doing anything else
+feels proto-modern, almost as if {{ the_authors_lastname }} was trying to
+write {{ wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
 
-It's impossible not to compare this book to {{ gibsons_lastname }} {{
-hinterlands }}, published just 4 years later. Both are about explorers sent
-through incomprehensible alien systems, hoping to bring back life-changing
-technology, but {{ gibsons_lastname }} story is more successful because it
-takes {{ the_authors_lastname_possessive }} ideas and turns each one up to 11.
-In {{ hinterlands }}, the astronauts are exposed to some unknown cosmic
-horror. We never learn anything about it, but we observe the horrendous things
-they do to themselves afterward, and _every single one_ eventually commits
-suicide. And somehow the reward is worth it, those who are rejected feel a
-profound sense of loss. {{ gibson_lastname }} focuses the story on the people
-who care for the returning astronauts, keeping the trips themselves completely
-in the background. This builds a mix of real dread---from the human
-impact---and awe at the inscrutable universe. {{ the_authors_lastname }} never
-gets close to that feeling, because his universe is legible.
+Despite the interesting pieces, the book pales in comparison to {{
+gibsons_lastname }} {{ hinterlands }}, published just 4 years later. Both are
+about explorers sent through incomprehensible alien systems, hoping to bring
+back life-changing technology, but {{ gibsons_lastname }} story is more
+successful because it takes {{ the_authors_lastname_possessive }} ideas and
+turns each one up to 11. In {{ hinterlands }}, the astronauts are exposed to
+some unknown cosmic horror. We never learn anything about it, but we observe
+the horrendous things they do to themselves afterward, and _every single one_
+eventually commits suicide. Somehow the reward is worth it: those who are
+rejected feel a profound sense of loss. {{ gibson_lastname }} focuses the
+story on the people who care for the returning astronauts, keeping the trips
+themselves completely in the background. This builds a mix of real
+dread---from the human impact---and awe at the inscrutable universe. {{
+the_authors_lastname }} never gets close to that feeling, because his universe
+is legible.
 
 In the end what really held this book back was Robin. He's an asshole, and not
 just by modern standards. I think even in 1977 a man who slept around, beat
@@ -143,7 +143,7 @@ the reader's imagination. Instead, when Robin does relent and go on a mission,
 it's just boring.
 
 This book reminded me of a few others. The dome over New York City is similar
-to the dome in {{ brunners_lastname }} {{ stand_on_zanzibar }} and {{
+to the domes in {{ brunners_lastname }} {{ stand_on_zanzibar }} and {{
 gibsons_lastname }} {{ sprawl }} series, all presumably inspired by
 Buckminster Fuller and Thomas C. Howard's proposal to [dome Manhattan in the
 1960s][dome]. Exploring an alien object reminded me of {{ arthur_clarkes }} {{
@@ -155,5 +155,5 @@ afterward.
 [dome]: https://en.wikipedia.org/wiki/Dome_over_Manhattan
 
 {{ this_book }} didn't give me the ending to the year I was hoping for. So I'm
-going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }}, and
-hope to end the year with a bang!
+going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }}.
+Here's to a better finish!
