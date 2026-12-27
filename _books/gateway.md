@@ -86,10 +86,11 @@ literary agent, he was the editor of several science fiction magazines, and he
 wrote dozens of works under pseudonyms. So of course he brings the feeling of
 that era directly into {{ this_book }}. The story is told via a simple
 first-person narrative where Robin explains what he's thinking and how things
-work. Everything is at a human scale. The inner solar system is colonized,
-turning it into a wild-west-like frontier. Analog tech is everywhere, even in
-the hyper-advanced alien ships. There is a _legibility_ to the universe, the
-promise that given enough time humanity could figure everything out.
+work. Everything is at a human scale. The inner solar system is just being
+colonized, making it like a wild-west frontier. Analog tech is everywhere,
+even in the hyper-advanced alien ships. There is a _legibility_ to the
+universe, the promise that given enough time humanity could figure everything
+out.
 
 But {{ the_authors_lastname }} _also_ helped define the later new wave
 movement, including acquiring {{ delanys_lastname }} {{ dhalgren }} and {{
@@ -106,10 +107,10 @@ problems with them into the frontier, where technology and wealth aren't
 enough to fix them. For example, Shicky, the legless garbage man, has enough
 money to replace his legs but would rather be rich. No one gets fixed, except
 perhaps for Robin, who spends half the book talking to his robot therapist,
-whom he nicknames Sigfrid von Shrink. Focusing a space frontier story on a
-character with psychological scars who would rather be doing anything else
-feels proto-modern, almost as if {{ the_authors_lastname }} were trying to
-write {{ wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
+whom he nicknames Sigfrid von Shrink. Robin as a psychologically scarred
+protagonist who would rather be doing anything but exploring space, almost as
+if {{ the_authors_lastname }} were trying to write {{ wellss_lastname }} {{
+the_murderbot_diaries }} 40 years early.
 
 Despite the interesting pieces, the book pales in comparison to {{
 gibsons_lastname }} {{ hinterlands }}, published just 4 years later. Both are
@@ -134,13 +135,13 @@ issue is that he is---rightfully!---terrified of prospecting, so he spends
 most of the book avoiding the call to adventure. It's the exact same trap that
 {{ wells_lastname }} fell into with {{ system_collapse }}, where the
 protagonist spends half the book trying to hide its debilitating PTSD instead
-of taking action, and similar to my problem with {{ susanna_clarkes }} {{
+of taking action. I had similar problems with {{ susanna_clarkes }} {{
 jonathan_strange_mr_norrell }}, where Norrell doesn't actually want to do any
 magic, the most exciting part of the book. I think {{ the_authors_lastname }}
-needed to either make the missions the driver of the story, and really _show_
-the horror on the page, or, like {{ gibson_lastname }}, leave them entirely to
-the reader's imagination. Instead, when Robin does relent and go on a mission,
-it's just boring.
+needed to either make the missions the driver of the story and really _show_
+the horror on the page, or leave them entirely to the reader's imagination
+like {{ gibson_lastname }} did. Instead, when Robin does relent and go on a
+mission, it's just boring.
 
 This book reminded me of a few others. The dome over New York City is similar
 to the domes in {{ brunners_lastname }} {{ stand_on_zanzibar }} and {{
