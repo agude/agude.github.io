@@ -73,20 +73,20 @@ rich.
 {% capture russs_lastname %}{% author_link "Joanna Russ" link_text="Russ" possessive %}{% endcapture %}
 {% capture the_female_man %}{% book_link "The Female Man" %}{% endcapture %}
 
-I was looking for a great book to close out a mediocre reading year and {{
-this_book }} seemed perfect. It won every major science fiction award and it
+I was looking for a great book to close out a mediocre reading year, and {{
+this_book }} seemed perfect. It won every major science fiction award, and it
 shares a premise with two stories I loved: {{ gibsons_lastname }} {{
 hinterlands }} and {{ arkady_and_boris_strugatskys }} {{ roadside_picnic }}.
 Unfortunately, it was another miss. Still, it has some interesting elements,
 especially how it mixes golden-age storytelling with new wave themes while
 presaging modern science fiction.
 
-{{ the_author }} shaped 1940s and 50s sci-fi. He was {{ asimovs_lastname }}
+{{ the_author }} shaped 1940s and '50s sci-fi. He was {{ asimovs_lastname }}
 literary agent, he was the editor of several science fiction magazines, and he
 wrote dozens of works under pseudonyms. So of course he brings the feeling of
 that era directly into {{ this_book }}. The story is told via a simple
 first-person narrative where Robin explains what he's thinking and how things
-work. Everything is at a human scale. The inner solar-system is colonized,
+work. Everything is at a human scale. The inner solar system is colonized,
 turning it into a wild-west-like frontier. Analog tech is everywhere, even in
 the hyper-advanced alien ships. There is a _legibility_ to the universe, the
 promise that given enough time humanity could figure everything out.
@@ -101,14 +101,14 @@ force behind humanity's trouble, and interjecting in-world media into the text
 
 What feels modern, though, isn't just the LGBTQ+ characters; it's what {{
 the_authors_lastname }} thinks science fiction is about. He focuses on the
-psychological toll the adventure takes and the broken-people who carry their
+psychological toll the adventure takes and the broken people who carry their
 problems with them into the frontier, where technology and wealth aren't
 enough to fix them. For example, Shicky, the legless garbage man, has enough
 money to replace his legs but would rather be rich. No one gets fixed, except
-perhaps for Robin, who spends half the book talking to his robot therapist
+perhaps for Robin, who spends half the book talking to his robot therapist,
 whom he nicknames Sigfrid von Shrink. Focusing a space frontier story on a
 character with psychological scars who would rather be doing anything else
-feels proto-modern, almost as if {{ the_authors_lastname }} was trying to
+feels proto-modern, almost as if {{ the_authors_lastname }} were trying to
 write {{ wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
 
 Despite the interesting pieces, the book pales in comparison to {{
@@ -127,17 +127,17 @@ dread---from the human impact---and awe at the inscrutable universe. {{
 the_authors_lastname }} never gets close to that feeling, because his universe
 is legible.
 
-In the end what really held this book back was Robin. He's an asshole, and not
-just by modern standards. I think even in 1977 a man who slept around, beat
-his partner, and betrayed his friends would qualify. But the biggest issue is
-that he is---rightfully!---terrified of prospecting, so he spends most of the
-book avoiding the call to adventure. It's the exact same trap that {{
-wells_lastname }} fell into with {{ system_collapse }}, where the protagonist
-spends half the book trying to hide its debilitating PTSD instead of taking
-action, and similar to my problem with {{ susanna_clarkes }} {{
+In the end, what really held this book back was Robin. He's an asshole, and
+not just by modern standards. I think even in 1977 a man who slept around,
+beat his partner, and betrayed his friends would qualify. But the biggest
+issue is that he is---rightfully!---terrified of prospecting, so he spends
+most of the book avoiding the call to adventure. It's the exact same trap that
+{{ wells_lastname }} fell into with {{ system_collapse }}, where the
+protagonist spends half the book trying to hide its debilitating PTSD instead
+of taking action, and similar to my problem with {{ susanna_clarkes }} {{
 jonathan_strange_mr_norrell }}, where Norrell doesn't actually want to do any
 magic, the most exciting part of the book. I think {{ the_authors_lastname }}
-either needed to make the missions the driver of the story, and really _show_
+needed to either make the missions the driver of the story, and really _show_
 the horror on the page, or, like {{ gibson_lastname }}, leave them entirely to
 the reader's imagination. Instead, when Robin does relent and go on a mission,
 it's just boring.
