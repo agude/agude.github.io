@@ -87,7 +87,7 @@ wrote dozens of works under pseudonyms. So of course he brings the feeling of
 that era directly into {{ this_book }}. The story is told via a simple
 first-person narrative where Robin explains what he's thinking and how things
 work. Everything is at a human scale. The inner solar system is just being
-colonized, making it like a wild-west frontier. Analog tech is everywhere,
+colonized, making it like a Wild West frontier. Analog tech is everywhere,
 even in the hyper-advanced alien ships. There is a _legibility_ to the
 universe, the promise that given enough time humanity could figure everything
 out.
@@ -107,10 +107,10 @@ problems with them into the frontier, where technology and wealth aren't
 enough to fix them. For example, Shicky, the legless garbage man, has enough
 money to replace his legs but would rather be rich. No one gets fixed, except
 perhaps for Robin, who spends half the book talking to his robot therapist,
-whom he nicknames Sigfrid von Shrink. Robin as a psychologically scarred
-protagonist who would rather be doing anything but exploring space, almost as
-if {{ the_authors_lastname }} were trying to write {{ wellss_lastname }} {{
-the_murderbot_diaries }} 40 years early.
+whom he nicknames Sigfrid von Shrink. Robin is a psychologically scarred
+protagonist who would rather be doing anything but exploring space. It's
+almost as if {{ the_authors_lastname }} were trying to write {{
+wellss_lastname }} {{ the_murderbot_diaries }} 40 years early.
 
 Despite the interesting pieces, the book pales in comparison to {{
 gibsons_lastname }} {{ hinterlands }}, published just 4 years later. Both are
@@ -118,15 +118,15 @@ about explorers sent through incomprehensible alien systems, hoping to bring
 back life-changing technology, but {{ gibsons_lastname }} story is more
 successful because it takes {{ the_authors_lastname_possessive }} ideas and
 turns each one up to 11. In {{ hinterlands }}, the astronauts are exposed to
-some unknown cosmic horror. We never learn anything about it, but we observe
-the horrendous things they do to themselves afterward, and _every single one_
-eventually commits suicide. Somehow the reward is worth it: those who are
-rejected feel a profound sense of loss. {{ gibson_lastname }} focuses the
-story on the people who care for the returning astronauts, keeping the trips
-themselves completely in the background. This builds a mix of real
-dread---from the human impact---and awe at the inscrutable universe. {{
+some unknown cosmic horror. We never learn what they experience, but we
+observe the horrendous things they do to themselves afterward. And yet the
+astronauts who are rejected by the alien highway are so devastated they often
+attempt suicide _too_. These failed explorers, called surrogates, are the
+people who care for the returning astronauts. By focusing on the surrogates,
+{{ gibson_lastname }} keeps the trips themselves completely in the background.
+This creates the mix of dread and awe that I love in science fiction. {{
 the_authors_lastname }} never gets close to that feeling, because his universe
-is legible.
+is too legible.
 
 In the end, what really held this book back was Robin. He's an asshole, and
 not just by modern standards. I think even in 1977 a man who slept around,
@@ -150,11 +150,11 @@ Buckminster Fuller and Thomas C. Howard's proposal to [dome Manhattan in the
 1960s][dome]. Exploring an alien object reminded me of {{ arthur_clarkes }} {{
 rendezvous_with_rama }}. And the dangerous voyages where crew members die
 horrifically are a little like {{ homers }} {{ the_odyssey }} or {{
-one_thousand_and_one_nights }}, _if_ Odysseus or Sinbad had gone to therapy
+one_thousand_and_one_nights }}, if Odysseus or Sinbad had gone to therapy
 afterward.
 
 [dome]: https://en.wikipedia.org/wiki/Dome_over_Manhattan
 
 {{ this_book }} didn't give me the ending to the year I was hoping for. So I'm
-going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }}.
-Here's to a better finish!
+going to cram one last book in, {{ arthur_clarkes }} {{ space_odyssey }},
+which is one of the first sci-fi books I read as a teen. I hope it holds up!
