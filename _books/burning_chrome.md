@@ -67,6 +67,9 @@ universe.
 {% capture arkady_and_boris_strugatskys %}{% author_link "Arkady Strugatsky" link_text="Arkady" %} and {% author_link "Boris Strugatsky" possessive %}{% endcapture %}
 {% capture roadside_picnic %}{% book_link "Roadside Picnic" %}{% endcapture %}
 
+{% capture pohls_lastname %}{% author_link "Frederik Pohl" link_text="Pohl" possessive %}{% endcapture %}
+{% capture gateway %}{% book_link "Gateway" %}{% endcapture %}
+
 {% capture banks_lastname %}{% author_link "Iain M. Banks" link_text="Banks" %}{% endcapture %}
 {% capture bankss_lastname %}{% author_link "Iain M. Banks" link_text="Banks" possessive %}{% endcapture %}
 
@@ -220,10 +223,12 @@ wattss_lastname }} {{ firefall }}; {{ disco_elysium }}. It's this tension
 between awe and horror that I love so much in the best science fiction.
 
 And the idea of incomprehensible objects arriving from elsewhere isn't limited
-to {{ hinterlands }} or {{ roadside_picnic }}. {{ banks_lastname }} plays it
-for comedy in {{ cleaning_up }}, where aliens dump their trash on us, and {{
-qntm }} makes it deliberately hostile in {{ a_powerful_culture }}, where
-other dimensions dump toxic waste on Earth.
+to {{ hinterlands }} or {{ roadside_picnic }}. {{ pohls_lastname }} {{ gateway
+}} uses a similar setup with prospectors taking rides on pre-programmed
+spaceships, hoping to find alien technology and strike it rich. {{
+banks_lastname }} plays it for comedy in {{ cleaning_up }}, where aliens dump
+their trash on us, and {{ qntm }} makes it deliberately hostile in {{
+a_powerful_culture }}, where other dimensions dump toxic waste on Earth.
 
 ### {% short_story_title "Red Star, Winter Orbit" %}
 
