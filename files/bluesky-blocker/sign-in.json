@@ -1,0 +1,17 @@
+{
+  "client_id": "https://alexgude.com/files/bluesky-blocker/sign-in.json",
+  "client_name": "bluesky-blocker",
+  "application_type": "web",
+  "redirect_uris": [
+    "https://block.gudenet.com/sign-in/callback"
+  ],
+  "scope": "atproto",
+  "response_types": [
+    "code"
+  ],
+  "grant_types": [
+    "authorization_code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}
