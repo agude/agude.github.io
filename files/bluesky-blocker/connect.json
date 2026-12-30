@@ -1,0 +1,32 @@
+{
+  "client_id": "https://alexgude.com/files/bluesky-blocker/connect.json",
+  "client_name": "bluesky-blocker",
+  "application_type": "web",
+  "redirect_uris": [
+    "https://block.gudenet.com/connect/callback"
+  ],
+  "scope": "atproto repo:app.bsky.graph.block",
+  "response_types": [
+    "code"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "token_endpoint_auth_method": "private_key_jwt",
+  "token_endpoint_auth_signing_alg": "ES256",
+  "dpop_bound_access_tokens": true,
+  "jwks": {
+    "keys": [
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "ig6p1vilpR9UdulkhnXCqMQN944oHgtmFhKc2vFtrNE",
+        "y": "RfauPSUMl6FhwprUIp5LFDqXtzsK7rr_yaJbzgEJcN8",
+        "kid": "nvtkh2PPmC-MrW41dPYOGm4rNbedW432BPBGxyhstuk",
+        "alg": "ES256",
+        "use": "sig"
+      }
+    ]
+  }
+}
