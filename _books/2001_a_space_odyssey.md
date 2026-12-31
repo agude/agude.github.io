@@ -1,5 +1,5 @@
 ---
-date: 2026-12-23
+date: 2026-12-31 11:10:08 -0800
 title: "2001: A Space Odyssey"
 book_authors: Arthur C. Clarke
 series: Space Odyssey
