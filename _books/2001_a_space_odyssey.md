@@ -5,7 +5,7 @@ book_authors: Arthur C. Clarke
 series: Space Odyssey
 book_number: 1
 is_anthology: false
-rating: null
+rating: 4
 image: /books/covers/2001_a_space_odyssey.jpg
 wikidata_qid: Q835341
 isbn: "978-0-451-45799-8"
