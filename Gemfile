@@ -31,7 +31,7 @@ group :development, :test do
   gem 'mutant-minitest', '~> 0.17.0'
   gem 'prop_check', '~> 1.0'
   gem 'rubocop', '~> 1.93' # For Ruby linting
-  gem 'simplecov', '~> 1.3' # For code coverage
+  gem 'simplecov', '~> 1.4' # For code coverage
   gem 'simplecov-json', '~> 0.2.3' # For generating JSON coverage reports
   gem 'yard', '~> 0.9' # For querying/displaying code-resident docs
 end
