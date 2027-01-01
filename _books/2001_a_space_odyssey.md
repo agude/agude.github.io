@@ -106,31 +106,27 @@ is the first book in {% series_text page.series link=false %}.
 I started reading {{ this_book }} right after {{ pohls_lastname }} {{ gateway
 }} in an attempt to end the year on a high note. {{ the_authors_lastname }}
 was my first "favorite author" and, along with {{ bradbury_lastname }}, one of
-the authors that got me into reading science fiction in the first place. And I
-credit sci-fi, and therefore {{ the_authors_lastname }}, with putting me on
-the path to becoming a scientist. So I was very hopeful for my re-read of {{
-this_book_short }}. It's great, but it's missing that special something.
+the authors that got me into reading science fiction in the first place. I
+love how _simple_ his prose is. It's something I noticed during my re-read of
+{{ childhood_s_end }} and it's even more stark here: {{ this_book_short }}
+reads almost like a documentary. Entire chapters are just narrations about
+space, or ships, or stars. In a way it reminds me of the scientific chapters
+in {{ melvilles_lastname }} {{ moby_dick }} or {{ vernes_lastname }} {{
+twenty_thousand_leagues_under_the_seas }}. That focus on real science is what
+drew me to them, and I think set me on the path to becoming a scientist. So I
+was hopeful for this re-read, and it is great, but it's missing something.
 
-One of the things I love about {{ the_authors_lastname }} is how simple his
-prose is. It's something I noticed during my re-read of {{ childhood_s_end }}
-and it's even more stark here: {{ this_book }} reads almost like a science
-documentary. Entire chapters are just narrations about space, or ships, or
-stars. In a way it reminds me of the scientific chapters in {{
-melvilles_lastname }} {{ moby_dick }} or {{ vernes_lastname }} {{
-twenty_thousand_leagues_under_the_seas }}. <!-- I think we need to mix these
-two paragraphs together. The documentary reinforces the scientist part. -->
-But this leaves the book pretty light in terms of story. Much like {{
+The documentary-like narration and tour of science in such a short book leaves
+very little room for story. The famous part where HAL 9000 mutinies and
+murders the crew of the _Discovery_ is barely 40 pages! Much like {{
 bradburys_lastname }} {{ fahrenheit_451 }}, this book is a series of
-vignettes. But {{ the_authors_lastname_possessive }} work better because each
-one is essentially a self-contained story.[^story] First the ape-men, then the
-discovery of TMA-1, then _Discovery_'s trip to Saturn, and finally the Star
-Child section.
-
-The entirety of the section where HAL 9000 plots to and then kills the crew is
-about 40 pages from first hints to final shutting down.
+vignettes. But {{ the_authors_lastname_possessive }} vignettes work better
+because each one is essentially a self-contained story.[^story] First the
+ape-men, then the uncovering of TMA-1, then _Discovery_'s trip to Saturn, and
+finally the Star Child section.
 
 [^story]:
     It is not quite a fix up, but the ape-men section is based on {{
     the_authors_lastname_possessive }} earlier short story {{
     encounter_in_the_dawn }}, the TMA-1 section is based on {{ the_sentinel
-    }}, and the _Discovery_ is loosely based on {{ breaking_strain }}.
+    }}, and the _Discovery_ section is loosely based on {{ breaking_strain }}.
