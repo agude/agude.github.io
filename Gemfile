@@ -18,7 +18,7 @@ gem 'webrick', '~> 1.9'
 gem 'logger', '~> 1.7'
 
 # For parsing HTML in custom plugins
-gem 'nokogiri', '~> 1.19'
+gem 'nokogiri', '~> 1.20'
 
 # Raster image sizes (and EXIF orientation) for <img> width/height
 gem 'fastimage', '~> 2.4'
