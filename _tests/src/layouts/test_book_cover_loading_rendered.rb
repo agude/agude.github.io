@@ -79,7 +79,7 @@ class TestBookCoverLoadingRendered < Minitest::Test
   COVERS = {
     'books/covers/first_book.jpg' => [600, 900],
     'books/covers/second_book.jpg' => [500, 800],
-    'books/covers/third_book.jpg' => [400, 600],
+    'books/covers/third_book.jpg' => [1200, 1800],
   }.freeze
 
   CONFIG = {
@@ -108,6 +108,10 @@ class TestBookCoverLoadingRendered < Minitest::Test
 
   def self.author_page
     @author_page ||= parse('books/authors/fixture_author/index.html')
+  end
+
+  def self.third_page
+    @third_page ||= parse('books/third_book/index.html')
   end
 
   def self.parse(path)
@@ -159,6 +163,27 @@ class TestBookCoverLoadingRendered < Minitest::Test
     assert_equal 'high', self.class.page.at_css('img.book-cover-lead')['fetchpriority']
   end
 
+  # Clicking the lead cover opens the original file.
+  def test_lead_cover_links_to_original_file
+    lead = self.class.page.at_css('img.book-cover-lead')
+    link = lead.ancestors('a').first
+
+    refute_nil link, 'the lead cover should sit inside a link'
+    assert_equal '/books/covers/first_book.jpg', link['href']
+  end
+
+  # Third Book's cover is wider than the largest configured width (600), so
+  # its srcset has no original. A link that took the widest srcset candidate
+  # would open a WebP derivative instead of the full-size file.
+  def test_lead_cover_links_to_original_when_srcset_omits_it
+    lead = self.class.third_page.at_css('img.book-cover-lead')
+    link = lead.ancestors('a').first
+
+    assert_equal '/books/covers/derived/third_book-300.webp 300w, /books/covers/derived/third_book-600.webp 600w',
+                 lead['srcset']
+    assert_equal '/books/covers/third_book.jpg', link['href']
+  end
+
   # Width and height let the browser reserve each cover's box before the
   # file loads (ImageDimensionsInjector).
   def test_covers_carry_intrinsic_size
@@ -201,6 +226,7 @@ class TestBookCoverLoadingRendered < Minitest::Test
 
   def test_derivatives_are_published
     derived = File.join(self.class.destination, 'books', 'covers', 'derived')
-    assert_equal %w[first_book-300.webp second_book-300.webp third_book-300.webp], Dir.children(derived).sort
+    assert_equal %w[first_book-300.webp second_book-300.webp third_book-300.webp third_book-600.webp],
+                 Dir.children(derived).sort
   end
 end

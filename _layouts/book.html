@@ -9,12 +9,15 @@ layout: default
   {% assign image = page | optional: 'image' %}
   {% if image %}
   <div class="book-cover-float-container">
-    <img class="book-cover-lead"
-      src="{{ image }}"
-      alt="Book cover of {{ page.title }}."
-      decoding="async"
-      fetchpriority="high"
-    >
+    {% comment %} Links to the original, full-size file, not a srcset derivative {% endcomment %}
+    <a class="book-cover-link" href="{{ image }}">
+      <img class="book-cover-lead"
+        src="{{ image }}"
+        alt="Book cover of {{ page.title }}."
+        decoding="async"
+        fetchpriority="high"
+      >
+    </a>
   </div>
   {% endif %}
 

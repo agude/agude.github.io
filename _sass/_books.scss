@@ -12,6 +12,11 @@
   max-width: 100%;
 }
 
+// The link around the lead cover, which opens the full-size file
+.book-cover-link {
+  display: block;
+}
+
 // The book cover image itself
 .book-cover-lead {
   display: block;
