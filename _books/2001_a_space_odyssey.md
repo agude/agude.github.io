@@ -126,7 +126,23 @@ ape-men, then the uncovering of TMA-1, then _Discovery_'s trip to Saturn, and
 finally the Star Child section.
 
 [^story]:
-    It is not quite a fix up, but the ape-men section is based on {{
+    It is not quite a fix-up, but the ape-men section is based on {{
     the_authors_lastname_possessive }} earlier short story {{
     encounter_in_the_dawn }}, the TMA-1 section is based on {{ the_sentinel
     }}, and the _Discovery_ section is loosely based on {{ breaking_strain }}.
+
+{{ this_book }}'s main theme is the evolution of intelligence. The alien
+"gardeners", who uplifted our ancestors, left monoliths scattered throughout
+the solar system. We're told they evolved from biological bodies, to
+mechanical ones, and finally to pure energy. We see this same evolution in
+phases of the story, starting with the ape-men, progressing up through the
+robotic HAL 9000, and finally to the pure-energy Star Child. A motif that
+supports this is communication, and when it is withheld.
+
+The breakthrough the allows the ape-men to become humans is speech, which lets
+them pass on knowledge. As {{ the_authors_lastname }} so eloquently puts it:
+"They had learned to speak, and so had won their first great victory over
+Time. [...] Unlike the animals, who knew only the present, Man had acquired a
+past." And the monoliths themselves are a message. Their perfect 1<sup>2</sup>
+× 2<sup>2</sup> × 3<sup>2</sup> ratios clearly say "these were created by an
+intelligence".
